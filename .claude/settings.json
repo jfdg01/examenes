@@ -2,17 +2,11 @@
   "permissions": {
     "deny": [
       "Edit(examenes/asn/**)",
-      "Write(examenes/asn/**)",
       "Edit(examenes/ca/**)",
-      "Write(examenes/ca/**)",
       "Edit(examenes/*/respuestas.jsonl)",
-      "Write(examenes/*/respuestas.jsonl)",
       "Edit(examenes/*/desarrollo.jsonl)",
-      "Write(examenes/*/desarrollo.jsonl)",
       "Edit(examenes/*/ronda.json)",
-      "Write(examenes/*/ronda.json)",
-      "Edit(examenes/*/notas.json)",
-      "Write(examenes/*/notas.json)"
+      "Edit(examenes/*/notas.json)"
     ]
   },
   "hooks": {
