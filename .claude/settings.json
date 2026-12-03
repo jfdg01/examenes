@@ -1,12 +1,12 @@
 {
   "permissions": {
     "deny": [
-      "Edit(examenes/asn/**)",
-      "Edit(examenes/ca/**)",
-      "Edit(examenes/*/respuestas.jsonl)",
-      "Edit(examenes/*/desarrollo.jsonl)",
-      "Edit(examenes/*/ronda.json)",
-      "Edit(examenes/*/notas.json)"
+      "Edit(materias/asn/**)",
+      "Edit(materias/ca/**)",
+      "Edit(materias/*/respuestas.jsonl)",
+      "Edit(materias/*/desarrollo.jsonl)",
+      "Edit(materias/*/ronda.json)",
+      "Edit(materias/*/notas.json)"
     ]
   },
   "hooks": {
