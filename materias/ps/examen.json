@@ -4,6 +4,7 @@
   "opciones": 3,
   "minutos": 60,
   "penalizacion": 0.3333333333333333,
+  "congelado": true,
   "desarrollo": 5,
   "pesos": {"test": 5, "desarrollo": 5},
   "pdfs": {

@@ -3,6 +3,8 @@
     "deny": [
       "Edit(materias/asn/**)",
       "Edit(materias/ca/**)",
+      "Edit(materias/ps/**)",
+      "Edit(materias/ps-esencial/**)",
       "Edit(materias/*/respuestas.jsonl)",
       "Edit(materias/*/desarrollo.jsonl)",
       "Edit(materias/*/ronda.json)",
