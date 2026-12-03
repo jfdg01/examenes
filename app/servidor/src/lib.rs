@@ -97,13 +97,14 @@ fn clave_alfabetica(texto: &str) -> String {
     texto.nfd().filter(|c| !is_combining_mark(*c)).flat_map(char::to_lowercase).collect()
 }
 
-/// Cada carpeta de la raíz con `examen.json`, en orden alfabético por título.
+/// Cada carpeta de la raíz con `examen.json` y sin congelar, en orden alfabético por título.
 async fn examenes(State(carpetas): Estado) -> Result<axum::Json<Vec<ExamenDeLaLista>>, Response> {
     let mut lista = Vec::new();
     let mut entradas = tokio::fs::read_dir(&carpetas.raiz).await.map_err(error_interno)?;
     while let Some(entrada) = entradas.next_entry().await.map_err(error_interno)? {
         let Ok(carpeta) = entrada.file_name().into_string() else { continue };
         match leer_examen(&carpetas, &carpeta).await {
+            Ok(examen) if examen.congelado => {}
             Ok(examen) => lista.push(ExamenDeLaLista { carpeta, titulo: examen.titulo }),
             Err(e) if e.status() == StatusCode::NOT_FOUND => {}
             Err(e) => return Err(e),

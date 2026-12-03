@@ -318,6 +318,21 @@ async fn la_lista_da_cada_examen_por_su_titulo() {
 }
 
 #[tokio::test]
+async fn la_lista_deja_fuera_un_examen_congelado() {
+    let raiz = TempDir::new().unwrap();
+    crear_examen(raiz.path(), "ps", "PS", None);
+    crear_examen(raiz.path(), "asn", "ASN", None);
+    let examen = raiz.path().join("asn/examen.json");
+    let mut json: Value = serde_json::from_str(&fs::read_to_string(&examen).unwrap()).unwrap();
+    json["congelado"] = json!(true);
+    fs::write(&examen, json.to_string()).unwrap();
+    let url = arrancar(raiz.path()).await;
+
+    let lista: Value = reqwest::get(format!("{url}/api/examenes")).await.unwrap().json().await.unwrap();
+    assert_eq!(lista, json!([{ "carpeta": "ps", "titulo": "PS" }]));
+}
+
+#[tokio::test]
 async fn una_raiz_sin_examenes_sirve_la_interfaz_y_la_lista_vacia() {
     let raiz = TempDir::new().unwrap();
     let url = arrancar(raiz.path()).await;
