@@ -10,7 +10,7 @@ En cada pregunta, tocas el texto de una opción si estás seguro, o «dudo» si 
 
 <img src="docs/capturas/movil-solucion.webp" alt="La solución en el móvil" width="300">
 
-Cada carpeta de `examenes/` es un examen, con su banco de preguntas y las páginas del temario. Los PDFs de `examenes/asn/` y `examenes/ps/` están en git, y la app los abre en la página de cada pregunta. El vocabulario de la app está en [`GLOSSARY.md`](GLOSSARY.md).
+Cada carpeta de `materias/` es un examen, con su banco de preguntas y las páginas del temario. Los PDFs de `materias/asn/` y `materias/ps/` están en git, y la app los abre en la página de cada pregunta. El vocabulario de la app está en [`GLOSSARY.md`](GLOSSARY.md).
 
 ## Instalar
 
@@ -37,16 +37,16 @@ Para abrir la app desde el móvil, publícala en tu tailnet con `tailscale serve
 
 Un agente de código, como Claude Code, escribe primero los conceptos, con las reglas de [`docs/CONCEPTOS.md`](docs/CONCEPTOS.md), y después las preguntas de test, con las de [`docs/TEST.md`](docs/TEST.md), y las de desarrollo, con las de [`docs/DESARROLLO.md`](docs/DESARROLLO.md). La skill de proyecto `lote` lanza un agente creador y un agente revisor por apartado, en paralelo. Antes, prepara la carpeta del examen. Los comandos necesitan `poppler` y `ffmpeg`.
 
-1. Crea una carpeta en `examenes/`, como `examenes/redes/`, y pon los PDFs del temario en `examenes/redes/pdfs/`.
-2. Copia `examenes/ps/examen.json` a `examenes/redes/examen.json`, y cambia el título, los PDFs y sus apartados.
-3. Crea `examenes/redes/preguntas.json` con una lista vacía: `[]`.
+1. Crea una carpeta en `materias/`, como `materias/redes/`, y pon los PDFs del temario en `materias/redes/pdfs/`.
+2. Copia `materias/ps/examen.json` a `materias/redes/examen.json`, y cambia el título, los PDFs y sus apartados.
+3. Crea `materias/redes/preguntas.json` con una lista vacía: `[]`.
 4. Saca el texto y las imágenes de cada página:
 
 ```bash
-cargo run --manifest-path app/Cargo.toml -p banco -- paginas examenes/redes
+cargo run --manifest-path app/Cargo.toml -p banco -- paginas materias/redes
 ```
 
-5. Pide al agente `/lote examenes/redes conceptos`, y después `/lote examenes/redes test`.
+5. Pide al agente `/lote materias/redes conceptos`, y después `/lote materias/redes test`.
 
 > [!WARNING]
 > Un examen entero gasta muchos tokens. Cada apartado lanza un creador y un revisor, y cada uno lee todas las páginas de su PDF, también las imágenes. Empieza con un solo apartado para ver el gasto.

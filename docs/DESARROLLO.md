@@ -1,6 +1,6 @@
 # Las preguntas de desarrollo: `desarrollo.json`
 
-Las preguntas de desarrollo de un examen son una lista en JSON, en `<examen>/desarrollo.json`. Cada una junta de 4 a 8 conceptos de [`CONCEPTOS.md`](CONCEPTOS.md), sus puntos, por [el ADR 0005](adr/0005-el-concepto-es-una-entidad.md). `<examen>` es la carpeta del examen, como `examenes/ps`.
+Las preguntas de desarrollo de un examen son una lista en JSON, en `<examen>/desarrollo.json`. Cada una junta de 4 a 8 conceptos de [`CONCEPTOS.md`](CONCEPTOS.md), sus puntos, por [el ADR 0005](adr/0005-el-concepto-es-una-entidad.md). `<examen>` es la carpeta del examen, como `materias/ps`.
 
 ```json
 {
@@ -81,7 +81,7 @@ Describe el handshake de SSH.
 `banco importar` añade las preguntas del borrador al final de `desarrollo.json`, cada una con el siguiente `id` libre de su apartado, como `aplicacion-d004`:
 
 ```bash
-app/target/debug/banco importar examenes/ps/trabajo/aplicacion desarrollo aplicacion tanda.md
+app/target/debug/banco importar materias/ps/trabajo/aplicacion desarrollo aplicacion tanda.md
 ```
 
 Una forma desconocida o un bloque sin enunciado, sin modelo o sin puntos da un error, y el banco queda igual. Una edición de una pregunta del banco se hace a mano en el JSON.

@@ -5,7 +5,7 @@ description: Escribe un banco de un examen por tipo (conceptos, test o desarroll
 
 # Un lote
 
-`/lote <examen> <tipo> [apartados]` escribe el banco de un tipo en los apartados dados, o en todos los apartados de los PDFs de `examen.json` sin apartados. `<examen>` es la carpeta, como `examenes/ps`. Tú eres el agente principal: lanzas un creador y un revisor por apartado, en paralelo, y solo tú escribes en el banco del examen.
+`/lote <examen> <tipo> [apartados]` escribe el banco de un tipo en los apartados dados, o en todos los apartados de los PDFs de `examen.json` sin apartados. `<examen>` es la carpeta, como `materias/ps`. Tú eres el agente principal: lanzas un creador y un revisor por apartado, en paralelo, y solo tú escribes en el banco del examen.
 
 Un lote corre un solo tipo. El formato, las reglas, el creador y la revisión de cada tipo están en su doc:
 
