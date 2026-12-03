@@ -1,8 +1,6 @@
 *.pdf
 !materias/asn/pdfs/*.pdf
 !materias/ps/pdfs/*.pdf
-!materias/di/pdfs/*.pdf
-!materias/di/pdfs/practicas/*.pdf
 materias/*/respuestas.jsonl
 materias/*/desarrollo.jsonl
 materias/*/notas.json
