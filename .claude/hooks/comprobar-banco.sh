@@ -1,6 +1,5 @@
 #!/bin/sh
-# Corre banco comprobar tras cada edición de un banco. Un fallo devuelve el informe a Claude, que arregla el banco en el turno siguiente.
-# El aviso no deshace la edición: un estado intermedio de un lote puede avisar, y el pre-commit sigue como el control final.
+# ADR-0014
 ruta=$(jq -r '.tool_input.file_path // empty')
 ruta=${ruta#"$CLAUDE_PROJECT_DIR"/}
 examen=$(printf '%s\n' "$ruta" | sed -nE 's#^(materias/[^/]+)/(preguntas|conceptos|desarrollo|examen)\.json$#\1#p')

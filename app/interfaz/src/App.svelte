@@ -11,7 +11,7 @@
   import Pregunta, { type Eleccion } from "./Pregunta.svelte";
   import Tiradores from "./Tiradores.svelte";
 
-  // Todos los exámenes comparten un origen, así que cada clave lleva la carpeta del examen.
+  // ADR-0007
   const carpeta = location.pathname.split("/")[1];
   const claveObjetivo = `${carpeta}-objetivo`;
   const claveRonda = `${carpeta}-ronda`;
@@ -49,7 +49,7 @@
   }
   addEventListener("online", cargarInicio);
 
-  // La página vive en /<carpeta>/, así que la ruta relativa llega al API de su examen.
+  // ADR-0007
   async function cargarInicio() {
     error = await enviarPendientes();
     try {
@@ -71,6 +71,7 @@
     await cargarInicio();
     if (!datos) return;
     const sinRonda: Guardado = { guardada: new Date(0).toISOString(), ronda: undefined };
+    // ADR-0007
     const servidor: Guardado = await fetch("api/ronda")
       .then((r) => (r.ok ? r.json() : sinRonda))
       .catch(() => sinRonda);
@@ -104,6 +105,7 @@
   arrancar();
 
   let notas = $state<Record<string, string>>({});
+  // ADR-0007
   fetch("api/notas")
     .then((r) => r.json())
     .then((n) => (notas = n))
@@ -121,6 +123,7 @@
     notas[id] = texto;
     clearTimeout(temporizadores[id]);
     temporizadores[id] = setTimeout(async () => {
+      // ADR-0007
       const r = await fetch("api/notas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -132,6 +135,7 @@
 
   function enviar(g: Guardado, alServidor = true) {
     localStorage.setItem(claveRonda, JSON.stringify(g));
+    // ADR-0007
     if (alServidor) fetch("api/ronda", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(g) }).catch(() => {});
   }
 
@@ -330,6 +334,7 @@
   async function editar(edicion: Edicion): Promise<string> {
     const e = nucleo.editar(datos!, q, edicion);
     if (!e) return "La pregunta ya no está en el banco: recarga la página.";
+    // ADR-0007
     const r = await fetch("api/preguntas", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },

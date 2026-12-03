@@ -137,6 +137,7 @@ pub fn comprobar(preguntas: &[Pregunta], conceptos: Option<&[Concepto]>, examen:
             errores.push(format!("{pdf}: el apartado {a} no tiene nombre en apartados de examen.json"));
         }
     }
+    // ADR-0009
     if !examen.congelado {
         errores.extend(cuentas(preguntas, conceptos));
     }
@@ -305,6 +306,7 @@ pub fn paginas_sin_pregunta(conceptos: &[Concepto], examen: &Examen, carpeta: &P
     let mut avisos = Vec::new();
     for (pdf, con) in citadas {
         let Ok(n) = paginas(&carpeta.join("pdfs").join(pdf)) else { continue };
+        // ADR-0010
         let razon = |i: &u32| examen.sin_pregunta.get(pdf).is_some_and(|m| m.contains_key(&i.to_string()));
         let lista = |v: Vec<u32>| v.iter().map(u32::to_string).collect::<Vec<_>>().join(", ");
         let sin: Vec<u32> = (1..=n).filter(|i| !con.contains(i) && !razon(i)).collect();
@@ -336,6 +338,7 @@ pub fn informe(carpeta: &Path) -> Result<bool, String> {
     for e in &errores {
         println!("{e}");
     }
+    // ADR-0009
     let congelado = if examen.congelado { cuentas(&preguntas, conceptos) } else { Vec::new() };
     let avisos = [
         pistas(&preguntas),

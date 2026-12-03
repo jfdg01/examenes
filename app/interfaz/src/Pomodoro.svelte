@@ -1,6 +1,5 @@
 <script lang="ts" module>
-  // El navegador solo deja sonar tras un clic, así que el audio nace al arrancar.
-  // Vive fuera de cada copia del botón, porque cada pantalla monta la suya.
+  // ADR-0012
   let audio: AudioContext | undefined;
 </script>
 
@@ -49,6 +48,7 @@
     ahora = Date.now();
     if (e.fin) guardar({ ...e, fin: null, resta: Math.max(0, e.fin - ahora) });
     else {
+      // ADR-0012
       audio ??= new AudioContext();
       guardar({ ...e, fin: ahora + e.resta });
     }

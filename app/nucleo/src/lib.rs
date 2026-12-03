@@ -18,10 +18,10 @@ pub struct Examen {
     pub retencion: f64,
     pub pdfs: std::collections::BTreeMap<String, Tema>,
     pub apartados: std::collections::BTreeMap<String, String>,
-    /// Para cada PDF, las páginas sin pregunta y la razón de cada una. `banco comprobar` las lee. La página es texto, como cada clave de un objeto de JSON: el WASM no convierte `"1"` en un número.
+    // ADR-0010
     #[serde(default)]
     pub sin_pregunta: std::collections::BTreeMap<String, std::collections::BTreeMap<String, String>>,
-    /// El banco es anterior a la regla de 3 preguntas por concepto, y no se reescribe: `banco comprobar` da esa cuenta como aviso, y no como error.
+    // ADR-0009
     #[serde(default)]
     pub congelado: bool,
     #[serde(default, skip_serializing_if = "es_cero")]
@@ -780,8 +780,7 @@ pub fn tarjeta(examen: &Examen, banco: &[Pregunta], historial: &[Respuesta], obj
     }
 }
 
-/// La probabilidad de acertar una pregunta que no sabes: tu porcentaje con "dudo" en lo que viste,
-/// y a ciegas en lo que no viste.
+// ADR-0008
 fn acierto_de_una_duda(examen: &Examen, historial: &[Respuesta], no_sabes: u32, sin_ver: u32) -> f64 {
     let a_ciegas = 1.0 / examen.opciones as f64;
     let dudas = historial.iter().filter(|r| !r.seguro && r.resultado != Resultado::Blanco).count();

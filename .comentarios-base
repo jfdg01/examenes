@@ -1,6 +1,0 @@
-2 .claude/hooks/comprobar-banco.sh
-2 app/interfaz/src/App.svelte
-2 app/interfaz/src/Pomodoro.svelte
-1 app/interfaz/src/Pregunta.svelte
-4 app/nucleo/src/lib.rs
-1 rust-toolchain.toml

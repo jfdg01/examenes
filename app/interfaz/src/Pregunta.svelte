@@ -91,7 +91,7 @@
   let menu: HTMLElement;
   const accion = "flex h-7 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border bg-tarjeta text-[12px]";
   const fija = $derived(contestada && corregida);
-  // En la sesión, «En blanco» parece no puntuar, y el botón dice «No la sé». En el simulacro, «En blanco» es la regla del examen.
+  // ADR-0011
   const enBlancoTexto = $derived(simulacro ? "En blanco" : "No la sé");
   const otras = $derived(q.opciones.length - (eleccion?.opcion == null || eleccion.opcion === q.correcta ? 1 : 2));
 </script>
@@ -298,11 +298,13 @@
 {/if}
 
 {#snippet botonEnBlanco()}
+  <!-- ADR-0011 -->
   <button class="mb-2 w-full cursor-pointer rounded-xl border-2 border-dashed border-linea p-3 text-tenue pc:mb-5" onclick={() => oncontestar(null, false)}
     >{enBlancoTexto}</button
   >
 {/snippet}
 
+<!-- ADR-0011 -->
 {#snippet ayuda()}Si estás seguro, toca la respuesta.<br />Si dudas, toca «dudo».<br />Si no la sabes, toca «{enBlancoTexto}».{/snippet}
 
 {#snippet rejilla()}
