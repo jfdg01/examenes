@@ -77,10 +77,6 @@
       .catch(() => sinRonda);
     if (ronda.estado !== "Inicio" || desarrollo) return;
     const local = JSON.parse(localStorage.getItem(claveRonda) ?? "null") ?? sinRonda;
-    if (typeof local.guardada === "number") local.guardada = new Date(local.guardada).toISOString();
-    if (local.ronda && !local.ronda.respuestas) local.ronda.respuestas = [];
-    const rd = local.ronda?.desarrollo;
-    if (typeof rd?.hechas === "number") rd.hechas = rd.ids.map((_: string, k: number) => (k < rd.hechas ? "SinCorregir" : undefined));
     const g = nucleo.gana(servidor, local);
     enviar(g);
     seleccion = g.seleccion;
