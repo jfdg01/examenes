@@ -231,7 +231,7 @@
     "id": "claves-031",
     "concepto": "claves-asimetrica-efimera",
     "apartado": "claves",
-    "pregunta": "En el primer ejemplo de distribución de una clave simétrica con criptografía asimétrica, ¿qué envía A a B para empezar?",
+    "pregunta": "En la distribución de una clave simétrica con criptografía asimétrica, ¿qué envía A a B para empezar?",
     "correcta": "Su clave pública y su identidad",
     "distractores": [
       "Una clave de sesión cifrada con su clave privada",
@@ -255,7 +255,7 @@
     "id": "claves-033",
     "concepto": "claves-asimetrica-efimera",
     "apartado": "claves",
-    "pregunta": "En el primer ejemplo de distribución de una clave simétrica con criptografía asimétrica, donde A genera un par de claves y se lo envía a B, ¿por qué es muy seguro desechar las claves al terminar el intercambio?",
+    "pregunta": "En la distribución de una clave simétrica con criptografía asimétrica, donde A genera un par de claves y se lo envía a B, ¿por qué es muy seguro desechar las claves al terminar el intercambio?",
     "correcta": "Porque A desecha el par de claves y B la clave pública, y no queda nada reutilizable",
     "distractores": [
       "Porque B autentica a A con un certificado antes de enviar la clave",
