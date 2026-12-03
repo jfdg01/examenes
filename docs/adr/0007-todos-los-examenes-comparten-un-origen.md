@@ -1,0 +1,14 @@
+# Todos los exámenes comparten un origen, y la carpeta del examen va en la ruta y en cada clave
+
+El servidor sirve cada examen en `/<carpeta>/`, y la raíz lista los exámenes ([#40](https://github.com/jfdg01/examenes/issues/40), [`f341a04`](https://github.com/jfdg01/examenes/commit/f341a041c3462a38f0d91e8a836bd5b01a4d329c)). El navegador da un solo `localStorage` a todo un origen.
+
+## Las decisiones
+
+- **La interfaz saca la carpeta de `location.pathname`.** La página vive en `/<carpeta>/`, y una ruta relativa (`api/inicio`) llega al API de su examen. Ninguna ruta del API lleva la carpeta escrita.
+- **Cada clave de `localStorage` empieza por la carpeta**, como `<carpeta>-ronda` ([`c3a6f52`](https://github.com/jfdg01/examenes/commit/c3a6f5285e25db4a55fc67758752ab413a151fed)). Sin ese prefijo, la ronda a medias, las respuestas pendientes y el objetivo de un examen pisarían los de otro.
+- **El cronómetro de pausas y el plegado de los temas no llevan la carpeta.** Son del estudiante, y no de un examen.
+
+## Las alternativas
+
+- **Un origen por examen** (un puerto o un subdominio cada uno). Aísla el `localStorage`, pero cada examen pide su servidor o su ruta de proxy, y la lista de exámenes enlaza entre orígenes.
+- **Una ruta absoluta `/<carpeta>/api/...`.** La interfaz repite la carpeta en cada `fetch`, y un olvido llama al examen equivocado.
