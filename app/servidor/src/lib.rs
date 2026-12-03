@@ -165,8 +165,8 @@ async fn editar(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// Un historial tiene una línea de JSON por línea, como `respuestas.jsonl`. Quien llama tiene el cerrojo.
 async fn leer_historial<T: serde::de::DeserializeOwned>(
+    _cerrojo: &tokio::sync::MutexGuard<'_, ()>,
     carpetas: &Carpetas,
     examen: &str,
     archivo: &str,
@@ -186,8 +186,8 @@ async fn inicio(State(carpetas): Estado, Path(examen): Path<String>) -> Result<a
     let conceptos = leer_lista(&carpetas, &examen, "conceptos.json").await?;
     let banco = leer_lista(&carpetas, &examen, "preguntas.json").await?;
     let desarrollo: Vec<PreguntaDeDesarrollo> = leer_lista(&carpetas, &examen, "desarrollo.json").await?;
-    let historial = leer_historial(&carpetas, &examen, "respuestas.jsonl").await?;
-    let historial_de_desarrollo = leer_historial(&carpetas, &examen, "desarrollo.jsonl").await?;
+    let historial = leer_historial(&_cerrojo, &carpetas, &examen, "respuestas.jsonl").await?;
+    let historial_de_desarrollo = leer_historial(&_cerrojo, &carpetas, &examen, "desarrollo.jsonl").await?;
     Ok(axum::Json(Datos { examen: datos, banco, conceptos, desarrollo, historial, historial_de_desarrollo }))
 }
 
@@ -198,8 +198,8 @@ async fn responder(
 ) -> Result<StatusCode, Response> {
     leer_examen(&carpetas, &examen).await?;
     let _cerrojo = carpetas.cerrojo.lock().await;
-    let viejas: Vec<Respuesta> = leer_historial(&carpetas, &examen, "respuestas.jsonl").await?;
-    anadir(&carpetas, &examen, "respuestas.jsonl", &viejas, &respuestas, |r| (r.id.clone(), r.ts)).await
+    let viejas: Vec<Respuesta> = leer_historial(&_cerrojo, &carpetas, &examen, "respuestas.jsonl").await?;
+    anadir(&_cerrojo, &carpetas, &examen, "respuestas.jsonl", &viejas, &respuestas, |r| (r.id.clone(), r.ts)).await
 }
 
 async fn desarrollar(
@@ -209,16 +209,16 @@ async fn desarrollar(
 ) -> Result<StatusCode, Response> {
     leer_examen(&carpetas, &examen).await?;
     let _cerrojo = carpetas.cerrojo.lock().await;
-    let viejas: Vec<LineaDeDesarrollo> = leer_historial(&carpetas, &examen, "desarrollo.jsonl").await?;
-    anadir(&carpetas, &examen, "desarrollo.jsonl", &viejas, &lineas, |l| {
+    let viejas: Vec<LineaDeDesarrollo> = leer_historial(&_cerrojo, &carpetas, &examen, "desarrollo.jsonl").await?;
+    anadir(&_cerrojo, &carpetas, &examen, "desarrollo.jsonl", &viejas, &lineas, |l| {
         let (id, ts, corregida) = l.clave();
         (id.to_owned(), ts, corregida)
     })
     .await
 }
 
-/// Añade al historial `archivo` las líneas de `nuevas` con una clave que no está en `viejas`. Quien llama tiene el cerrojo.
 async fn anadir<T: serde::Serialize, K: std::hash::Hash + Eq>(
+    _cerrojo: &tokio::sync::MutexGuard<'_, ()>,
     carpetas: &Carpetas,
     examen: &str,
     archivo: &str,
@@ -273,8 +273,7 @@ async fn guardar_ronda(
 
 type Notas = std::collections::BTreeMap<String, String>;
 
-/// Sin `notas.json`, no hay notas. Quien llama tiene el cerrojo.
-async fn leer_archivo_de_notas(ruta: PathBuf) -> Result<Notas, Response> {
+async fn leer_archivo_de_notas(_cerrojo: &tokio::sync::MutexGuard<'_, ()>, ruta: PathBuf) -> Result<Notas, Response> {
     let texto = leer_si_existe(ruta).await?;
     if texto.is_empty() {
         return Ok(Notas::new());
@@ -285,7 +284,7 @@ async fn leer_archivo_de_notas(ruta: PathBuf) -> Result<Notas, Response> {
 async fn leer_notas(State(carpetas): Estado, Path(examen): Path<String>) -> Result<axum::Json<Notas>, Response> {
     leer_examen(&carpetas, &examen).await?;
     let _cerrojo = carpetas.cerrojo.lock().await;
-    leer_archivo_de_notas(carpetas.raiz.join(&examen).join("notas.json")).await.map(axum::Json)
+    leer_archivo_de_notas(&_cerrojo, carpetas.raiz.join(&examen).join("notas.json")).await.map(axum::Json)
 }
 
 async fn anotar(
@@ -296,7 +295,7 @@ async fn anotar(
     leer_examen(&carpetas, &examen).await?;
     let ruta = carpetas.raiz.join(&examen).join("notas.json");
     let _cerrojo = carpetas.cerrojo.lock().await;
-    let mut notas = leer_archivo_de_notas(ruta.clone()).await?;
+    let mut notas = leer_archivo_de_notas(&_cerrojo, ruta.clone()).await?;
     if nota.texto.trim().is_empty() {
         notas.remove(&nota.id);
     } else {

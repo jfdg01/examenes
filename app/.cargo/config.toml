@@ -1,3 +1,2 @@
-# `getrandom` en wasm32 usa el backend de JS solo con este `cfg`. Lo trae `fsrs`, en `nucleo`.
 [target.wasm32-unknown-unknown]
 rustflags = ['--cfg', 'getrandom_backend="wasm_js"']

@@ -17,7 +17,6 @@ pub struct Examen {
     #[serde(default = "retencion")]
     pub retencion: f64,
     pub pdfs: std::collections::BTreeMap<String, Tema>,
-    /// El nombre de cada apartado, por su clave. Un apartado tiene un solo nombre, aunque salga en 2 temas.
     pub apartados: std::collections::BTreeMap<String, String>,
     /// Para cada PDF, las páginas sin pregunta y la razón de cada una. `banco comprobar` las lee. La página es texto, como cada clave de un objeto de JSON: el WASM no convierte `"1"` en un número.
     #[serde(default)]
@@ -76,7 +75,6 @@ pub struct ExamenDeLaLista {
 pub struct Pregunta {
     pub id: String,
     pub concepto: String,
-    /// La clave del apartado, uno de los apartados del tema de la página de su concepto.
     pub apartado: String,
     pub pregunta: String,
     pub correcta: String,
@@ -87,7 +85,6 @@ pub struct Pregunta {
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Concepto {
-    /// El slug, como `transporte-ssh-clave-de-sesion`, o `sigla-…` para una sigla.
     pub id: String,
     pub apartado: String,
     pub idea: String,
@@ -115,9 +112,7 @@ pub struct PreguntaDeDesarrollo {
     pub apartado: String,
     pub forma: Forma,
     pub enunciado: String,
-    /// La respuesta modelo en prosa, de 4 a 8 frases.
     pub modelo: String,
-    /// Los `id` de los conceptos que la respuesta cubre, de 4 a 8, todos de su apartado.
     pub puntos: Vec<String>,
 }
 
@@ -165,7 +160,6 @@ pub struct Respuesta {
     pub seguro: bool,
 }
 
-/// La nota que el usuario escribe en una pregunta. `notas.json` guarda un objeto de `id` a `texto`.
 #[derive(Deserialize, Serialize, Tsify)]
 #[serde(deny_unknown_fields)]
 pub struct Nota {
@@ -457,10 +451,6 @@ impl Pagina {
     }
 }
 
-/// La sesión de 12, con una pregunta por concepto como mucho. Recorre las preguntas en este orden, y toma la primera de cada concepto:
-/// las falladas, del fallo más viejo al más nuevo, las demás vencidas, las hermanas sin ver de un concepto visto, las de los conceptos sin ver,
-/// y el relleno con las no vencidas. Las vencidas y el relleno van de la menor probabilidad de acierto a la mayor, y el azar rompe los empates.
-/// `ahora` va en segundos desde 1970.
 pub fn sesion(
     examen: &Examen,
     banco: &[Pregunta],
@@ -542,8 +532,6 @@ pub struct Editada {
     pub ronda: PreguntaDeSesion,
 }
 
-/// Cada opción vuelve a su sitio del banco por su texto antes de la edición, así `distractores` conserva su orden.
-/// Una pregunta que no está en el banco, o con otras opciones, no se edita.
 pub fn editar(banco: &[Pregunta], q: &PreguntaDeSesion, e: &Edicion) -> Option<Editada> {
     let original = banco.iter().find(|b| b.id == q.id)?;
     if e.opciones.len() != q.opciones.len() {
@@ -567,8 +555,6 @@ pub fn editar(banco: &[Pregunta], q: &PreguntaDeSesion, e: &Edicion) -> Option<E
     Some(Editada { banco: editada, ronda })
 }
 
-/// El simulacro: las preguntas del examen, al azar de los datos que recibe, y su duración. Unos datos más pequeños dan un simulacro más corto.
-/// El test lleva una pregunta por concepto, y rellena con hermanas solo cuando faltan conceptos.
 #[derive(Serialize, Tsify)]
 pub struct Simulacro {
     pub segundos: u32,
@@ -614,10 +600,6 @@ pub struct Guardado {
     pub seleccion: Option<Vec<Par>>,
 }
 
-/// Una ronda a medias: sus preguntas, el resultado de cada una y el límite del simulacro, en milisegundos.
-/// `resultados` va en el orden de `ids`, con `null` en una pregunta sin contestar.
-/// `respuestas` lleva la última respuesta de cada pregunta contestada del simulacro, que entra en el historial al terminar.
-/// Una sesión manda cada respuesta al historial al contestar, y su lista va vacía.
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct RondaGuardada {
@@ -626,8 +608,6 @@ pub struct RondaGuardada {
     pub respuestas: Vec<Respuesta>,
     pub simulacro: bool,
     pub limite: Option<u64>,
-    /// Las preguntas de desarrollo de la ronda, con su texto. Una sesión de desarrollo lleva `ids`, `resultados` y
-    /// `respuestas` vacíos, y `simulacro` en `false`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub desarrollo: Option<desarrollo::RondaDeDesarrollo>,
 }
@@ -654,9 +634,6 @@ pub struct RondaAMedias {
     pub textos: Vec<String>,
 }
 
-/// Una ronda con un id que no está en su banco, o con más resultados que preguntas, no se restaura.
-/// Una lista de resultados más corta que `ids` acaba en preguntas sin contestar. Una sesión de desarrollo la
-/// restaura `desarrollo::restaurar_desarrollo`.
 pub fn restaurar(d: &Datos, guardado: &Guardado, ahora: i64, azar: &mut Azar) -> Option<RondaAMedias> {
     let r = guardado.ronda.as_ref()?;
     if r.desarrollo.is_some() && !r.simulacro {
@@ -1153,6 +1130,18 @@ mod tests {
         assert_eq!(r.ronda.copiar, "¿a1 bien?\n\nA) a ratos\nB) claro\nC) jamás\nD) no");
         assert_eq!(r.ronda.probabilidad, q.probabilidad);
         assert!(editar(&[pregunta("b1", "b")], &q, &e).is_none(), "sin la pregunta en el banco no hay edición");
+    }
+
+    #[test]
+    fn una_pregunta_con_otras_opciones_que_las_de_la_ronda_no_se_edita() {
+        let banco = [pregunta("a1", "a")];
+        let q = sesion(&LN, &banco, &[], &[], 0, &mut Azar::new(1)).remove(0);
+        let e = Edicion {
+            pregunta: "¿a1 bien?".into(),
+            opciones: vec!["a ratos".into(), "claro".into(), "no".into()],
+            explicacion: "porque claro".into(),
+        };
+        assert!(editar(&banco, &q, &e).is_none());
     }
 
     fn concepto(id: &str, pdf: &str, pagina: u32) -> Concepto {

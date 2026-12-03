@@ -227,6 +227,21 @@ async fn un_guardado_mas_viejo_no_pisa_la_ronda() {
 }
 
 #[tokio::test]
+async fn la_ronda_de_un_examen_no_sale_en_otro() {
+    let raiz = TempDir::new().unwrap();
+    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_examen(raiz.path(), "pc", "PC", Some(BANCO_LN));
+    let url = arrancar(raiz.path()).await;
+    let g = json!({ "guardada": "2026-11-21T10:51:17Z", "ronda": { "ids": ["rgpd-001"], "resultados": [], "respuestas": [], "simulacro": false, "limite": null } });
+
+    assert_eq!(guardar_ronda(&url, &g).await, 204);
+
+    let otra: Value = reqwest::get(format!("{url}/pc/api/ronda")).await.unwrap().json().await.unwrap();
+    assert_eq!(otra, json!({ "guardada": "1970-01-01T00:00:00Z", "ronda": null }));
+    assert!(!raiz.path().join("pc/ronda.json").exists());
+}
+
+#[tokio::test]
 async fn el_examen_sirve_las_imagenes_de_las_paginas_y_los_pdfs() {
     let raiz = TempDir::new().unwrap();
     crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));

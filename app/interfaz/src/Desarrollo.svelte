@@ -34,7 +34,6 @@
     ontexto: (texto: string) => void;
     onsolucion: () => void;
     oncalificar: (nota: NotaDeDesarrollo) => void;
-    // Guarda la respuesta sin corrección, para que la corrija el agente con `banco pendientes`.
     oncorregirluego: () => void;
     onnota: (texto: string) => void;
     onnotasvisibles: () => void;

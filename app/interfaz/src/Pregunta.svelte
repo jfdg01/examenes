@@ -2,7 +2,6 @@
   import type { Correccion, Edicion, PreguntaDeSesion } from "./nucleo/nucleo.js";
   import Pomodoro from "./Pomodoro.svelte";
 
-  // `opcion` es null con «No la sé» o «En blanco».
   export type Eleccion = { opcion: number | null; correccion: Correccion };
 </script>
 
@@ -44,7 +43,6 @@
     total: number;
     simulacro: boolean;
     restante: number;
-    // La elección de esta pantalla. Una pregunta contestada antes de recargar la página no la tiene.
     eleccion: Eleccion | null;
     contestada: boolean;
     abiertas: boolean;
@@ -209,7 +207,6 @@
             onclick={() => oncontestar(k, false)}>dudo</button
           >
         {:else}
-          <!-- El hueco tiene el ancho de «dudo», y el texto de la opción no cambia de líneas al contestar. -->
           <span class="flex w-12 shrink-0 items-center justify-center pc:w-16">
             {#if marca && marca !== "elegida"}
               <span class={["icono flex", marca === "acierto" ? "text-acierto" : "text-fallo"]}>

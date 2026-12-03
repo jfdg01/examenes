@@ -304,7 +304,6 @@ pub fn paginas_sin_pregunta(conceptos: &[Concepto], examen: &Examen, carpeta: &P
     }
     let mut avisos = Vec::new();
     for (pdf, con) in citadas {
-        // Un PDF que pdfinfo no lee ya es un error de `comprobar`.
         let Ok(n) = paginas(&carpeta.join("pdfs").join(pdf)) else { continue };
         let razon = |i: &u32| examen.sin_pregunta.get(pdf).is_some_and(|m| m.contains_key(&i.to_string()));
         let lista = |v: Vec<u32>| v.iter().map(u32::to_string).collect::<Vec<_>>().join(", ");
@@ -497,20 +496,6 @@ pub fn revision(carpeta: &Path, tipo: Tipo, informes: &[String]) -> Result<(), S
     }
 }
 
-/// Prepara un lote de apartados: quita del banco lo que el lote escribe, y crea la carpeta de trabajo de cada
-/// apartado, con una copia de `examen.json`, un `preguntas.json` y un `desarrollo.json` vacíos, un `conceptos.json`
-/// y un enlace `pdfs`.
-///
-/// - `conceptos` quita los conceptos de los apartados y el `sin_pregunta` de sus PDFs, porque la cobertura de las
-///   páginas mira los conceptos. Falla con una pregunta de test o de desarrollo de los apartados: quedaría sin
-///   concepto. El `conceptos.json` del trabajo está vacío.
-/// - `test` quita las preguntas de los apartados. Falla con un apartado sin conceptos, y con un historial o una
-///   ronda que usan los `id` del lote, porque los `id` nuevos los reusan. El `conceptos.json` del trabajo es una
-///   copia del banco.
-/// - `desarrollo` quita las preguntas de desarrollo de los apartados, y falla como `test`, con `desarrollo.jsonl`
-///   como historial.
-///
-/// Cada fallo deja todo sin cambiar.
 pub fn preparar(carpeta: &Path, tipo: Tipo, apartados: &[String]) -> Result<(), String> {
     let mut examen: Examen = leer(&carpeta.join("examen.json"))?;
     let banco: Vec<Pregunta> = leer(&carpeta.join("preguntas.json"))?;
@@ -562,8 +547,6 @@ pub fn preparar(carpeta: &Path, tipo: Tipo, apartados: &[String]) -> Result<(), 
     Ok(())
 }
 
-/// Las preguntas del banco fuera de los apartados del lote. Falla con un apartado sin conceptos, y con un historial
-/// o una ronda que usan los `id` del lote, porque los `id` nuevos los reusan.
 fn sin_el_lote<T: DeUnApartado + Clone>(
     carpeta: &Path,
     banco: &[T],
@@ -577,7 +560,6 @@ fn sin_el_lote<T: DeUnApartado + Clone>(
     let (resto, lote): (Vec<T>, Vec<T>) = banco.iter().cloned().partition(|p| !apartados.iter().any(|a| a == p.apartado()));
     let del_lote: HashSet<&str> = lote.iter().map(|p| p.id()).collect();
     let de_otro: HashSet<&str> = resto.iter().map(|p| p.id()).collect();
-    // Un `id` sin pregunta con el prefijo de un apartado del lote es de una pregunta borrada, y `importar` lo reusa.
     let huerfano = |id: &str| !de_otro.contains(id) && apartados.iter().any(|a| id.starts_with(&format!("{a}-")));
     let usados = ids_del_historial(&carpeta.join(historial))?;
     let de_lote = usados.iter().filter(|id| del_lote.contains(id.as_str()) || huerfano(id)).count();
@@ -592,8 +574,6 @@ fn sin_el_lote<T: DeUnApartado + Clone>(
     Ok(resto)
 }
 
-/// El banco del archivo con lo que trae la carpeta de trabajo de cada apartado del lote. Falla con un `id` de otro
-/// apartado o que ya está en el banco, como una sigla de dos apartados.
 fn unir<T: DeUnApartado>(carpeta: &Path, archivo: &str, apartados: &[String]) -> Result<Vec<T>, String> {
     let mut banco: Vec<T> = leer_si_existe(&carpeta.join(archivo))?.unwrap_or_default();
     for a in apartados {
@@ -607,8 +587,6 @@ fn unir<T: DeUnApartado>(carpeta: &Path, archivo: &str, apartados: &[String]) ->
     Ok(banco)
 }
 
-/// Une al banco lo que escribió cada apartado del lote, y en un lote de conceptos también el `sin_pregunta` de sus
-/// PDFs. Falla sin cambiar nada con un `id` de otro apartado o que ya está en el banco. Devuelve cuántos añade.
 pub fn montar(carpeta: &Path, tipo: Tipo, apartados: &[String]) -> Result<usize, String> {
     match tipo {
         Tipo::Conceptos => {
@@ -836,8 +814,6 @@ pub fn pendientes(carpeta: &Path) -> Result<String, String> {
     Ok(texto)
 }
 
-/// Añade a `desarrollo.jsonl` la corrección de la respuesta de `id` y `ts`, corregida en `ahora`. La respuesta debe
-/// estar en el historial. Una respuesta corregida otra vez cuenta con su corrección más nueva.
 pub fn corregir(carpeta: &Path, id: &str, ts: &str, nota: &str, ahora: jiff::Timestamp) -> Result<(), String> {
     let nota = match nota {
         "Again" => NotaDeDesarrollo::Again,
@@ -1415,9 +1391,14 @@ DPD es el Delegado de Protección de Datos.
             ]
         );
         assert_eq!(fs::read_to_string(paginas.join("1_Legislacion-1.webp")).unwrap(), "ya estaba");
-        // 100 puntos a 200 ppp son 278 píxeles: el ancho va en los bytes 26 y 27 del WebP con pérdida.
+        const ANCHO_PUNTOS: f64 = 100.0;
+        const PPP: f64 = 200.0;
+        const ANCHO_PIXELES: u16 = 278;
+        const DESDE_ANCHO_WEBP_CON_PERDIDA: usize = 26;
+        assert_eq!((ANCHO_PUNTOS * PPP / 72.0).round() as u16, ANCHO_PIXELES);
         let webp = fs::read(paginas.join("1_Legislacion-2.webp")).unwrap();
-        assert_eq!(u16::from_le_bytes(webp[26..28].try_into().unwrap()) & 0x3fff, 278);
+        let ancho = u16::from_le_bytes(webp[DESDE_ANCHO_WEBP_CON_PERDIDA..DESDE_ANCHO_WEBP_CON_PERDIDA + 2].try_into().unwrap());
+        assert_eq!(ancho & 0x3fff, ANCHO_PIXELES);
         assert_eq!(fs::read_to_string(dir.path().join("texto/2 _Teoría.txt")).unwrap().matches('\x0c').count(), 2);
     }
 
@@ -1684,5 +1665,110 @@ Compara la LSSI y el RGPD.
         corregir(c, "rgpd-d1", "2026-11-01T10:00:00Z", "Hard", ahora).unwrap();
         assert_eq!(pendientes(c).unwrap(), "");
         assert_eq!(historial_de_desarrollo(c).unwrap().len(), 3);
+    }
+
+    fn instantanea(raiz: &Path) -> BTreeMap<String, Vec<u8>> {
+        fn recorrer(raiz: &Path, dir: &Path, fotos: &mut BTreeMap<String, Vec<u8>>) {
+            for e in fs::read_dir(dir).unwrap() {
+                let ruta = e.unwrap().path();
+                let nombre = ruta.strip_prefix(raiz).unwrap().display().to_string();
+                if ruta.is_dir() {
+                    fotos.insert(nombre, Vec::new());
+                    recorrer(raiz, &ruta, fotos);
+                } else {
+                    fotos.insert(nombre, fs::read(&ruta).unwrap());
+                }
+            }
+        }
+        let mut fotos = BTreeMap::new();
+        recorrer(raiz, raiz, &mut fotos);
+        fotos
+    }
+
+    #[test]
+    fn un_paso_de_lote_que_falla_deja_el_banco_sin_cambiar() {
+        let (dir, _) = para_un_lote();
+        let c = dir.path();
+        let rgpd = vec!["rgpd".to_string()];
+        let lssi = vec!["lssi".to_string()];
+        let desarrollo = PreguntaDeDesarrollo { apartado: "lssi".into(), ..desarrollo("lssi-d001", Forma::Objeto, 0..4) };
+        escribir(&c.join("desarrollo.json"), &vec![desarrollo]).unwrap();
+        let antes = instantanea(c);
+        assert!(preparar(c, Tipo::Conceptos, &rgpd).is_err());
+        assert!(preparar(c, Tipo::Conceptos, &lssi).is_err());
+        assert!(preparar(c, Tipo::Test, &rgpd).is_err());
+        assert!(preparar(c, Tipo::Desarrollo, &lssi).is_err());
+        assert_eq!(instantanea(c), antes);
+
+        escribir(&c.join("conceptos.json"), &base()).unwrap();
+        fs::write(c.join("ronda.json"), "{}").unwrap();
+        let antes = instantanea(c);
+        assert!(preparar(c, Tipo::Test, &rgpd).is_err());
+        assert_eq!(instantanea(c), antes);
+        fs::remove_file(c.join("ronda.json")).unwrap();
+
+        fs::write(c.join("respuestas.jsonl"), "{\"id\":\"r1\",\"ts\":1,\"resultado\":\"Acierto\",\"seguro\":true}\n").unwrap();
+        let antes = instantanea(c);
+        assert!(preparar(c, Tipo::Test, &rgpd).is_err());
+        assert_eq!(instantanea(c), antes);
+        fs::remove_file(c.join("respuestas.jsonl")).unwrap();
+
+        preparar(c, Tipo::Test, &rgpd).unwrap();
+        escribir(&c.join("trabajo/rgpd/preguntas.json"), &vec![Pregunta { apartado: "rgpd".into(), ..pregunta("e1") }]).unwrap();
+        let antes = instantanea(c);
+        assert!(montar(c, Tipo::Test, &rgpd).unwrap_err().contains("e1"));
+        assert_eq!(instantanea(c), antes);
+        escribir(&c.join("trabajo/rgpd/preguntas.json"), &vec![Pregunta { apartado: "ens".into(), ..pregunta("e9") }]).unwrap();
+        let antes = instantanea(c);
+        assert!(montar(c, Tipo::Test, &rgpd).unwrap_err().contains("e9"));
+        assert_eq!(instantanea(c), antes);
+    }
+
+    #[test]
+    fn preparar_test_falla_con_un_id_sin_pregunta_del_prefijo_del_lote_en_el_historial() {
+        let (dir, _) = para_un_lote();
+        let c = dir.path();
+        escribir(&c.join("conceptos.json"), &base()).unwrap();
+        fs::write(c.join("respuestas.jsonl"), "{\"id\":\"rgpd-009\",\"ts\":1,\"resultado\":\"Acierto\",\"seguro\":true}\n")
+            .unwrap();
+        let e = preparar(c, Tipo::Test, &["rgpd".to_string()]).unwrap_err();
+        assert!(e.contains("respuestas.jsonl tiene 1 id de los apartados del lote"), "{e}");
+    }
+
+    #[test]
+    fn un_pdf_que_pdfinfo_no_lee_no_da_aviso_de_paginas() {
+        let (dir, examen) = carpeta();
+        fs::write(dir.path().join("pdfs/3_Roto.pdf"), "no es un pdf").unwrap();
+        let roto = Concepto { fuente: Fuente { pdf: "3_Roto.pdf".into(), pagina: 1 }, ..concepto("a", "rgpd", 1) };
+        let avisos = paginas_sin_pregunta(&[roto], &examen, dir.path());
+        assert!(avisos.iter().all(|a| !a.starts_with("3_Roto.pdf")), "{avisos:?}");
+    }
+
+    #[test]
+    fn una_respuesta_corregida_otra_vez_cuenta_con_su_correccion_mas_nueva() {
+        let (dir, _) = carpeta();
+        let c = dir.path();
+        escribir(&c.join("desarrollo.json"), &[desarrollo("rgpd-d1", Forma::Objeto, 0..2)]).unwrap();
+        escribir(&c.join("conceptos.json"), &conceptos_de_desarrollo()).unwrap();
+        let ts: jiff::Timestamp = "2026-11-01T10:00:00Z".parse().unwrap();
+        let texto: String = desarrollo::responder("rgpd-d1", "El RGPD protege datos.", ts)
+            .iter()
+            .map(|l| serde_json::to_string(l).unwrap() + "\n")
+            .collect();
+        fs::write(c.join("desarrollo.jsonl"), texto).unwrap();
+        let primera: jiff::Timestamp = "2026-11-02T10:00:00Z".parse().unwrap();
+        let segunda: jiff::Timestamp = "2026-11-03T10:00:00Z".parse().unwrap();
+        corregir(c, "rgpd-d1", "2026-11-01T10:00:00Z", "Hard", primera).unwrap();
+        corregir(c, "rgpd-d1", "2026-11-01T10:00:00Z", "Good", segunda).unwrap();
+        let historial = historial_de_desarrollo(c).unwrap();
+        let notas: Vec<(NotaDeDesarrollo, jiff::Timestamp)> = historial
+            .iter()
+            .filter_map(|l| match l {
+                LineaDeDesarrollo::Correccion(x) => Some((x.nota, x.corregida)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(notas, [(NotaDeDesarrollo::Hard, primera), (NotaDeDesarrollo::Good, segunda)]);
+        assert_eq!(pendientes(c).unwrap(), "");
     }
 }

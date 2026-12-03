@@ -64,7 +64,6 @@
         {@const [, etiqueta, color] = calificaciones.find(([n]) => n === d.nota)!}
         <p class={["m-0 mt-3 font-semibold", color.split(" ")[1]]}>{etiqueta}</p>
       {:else}
-        <!-- Sin un clic, la respuesta queda sin corregir, y `banco pendientes` la lista. -->
         <div class="mt-3 flex gap-2">
           {#each calificaciones as [n, etiqueta, color] (n)}
             <button class={["min-w-0 flex-1 cursor-pointer rounded-[10px] border-2 bg-tarjeta px-2 py-3 text-[15px] font-semibold", color]} onclick={() => oncorregir(k, n)}

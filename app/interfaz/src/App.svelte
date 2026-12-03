@@ -22,16 +22,12 @@
   let objetivo = $state(Number(localStorage.getItem(claveObjetivo) ?? 5));
   let datos = $state.raw<Datos | null>(null);
   let error = $state("");
-  // Los pares marcados del inicio. Sin selección, todo está marcado.
   let seleccion = $state.raw<Par[] | undefined>(undefined);
   const inicio = $derived(datos && nucleo.inicio(datos, seleccion, objetivo, Date.now()));
   const cifraDeDesarrollo = $derived(datos ? nucleo.cifra_de_desarrollo(datos, seleccion, Date.now()) : undefined);
 
-  // Una respuesta sin red espera en `localStorage` hasta que llega al servidor. El test y el desarrollo tienen cada uno su lista.
   const pendientes = <T,>(clave: string): T[] => JSON.parse(localStorage.getItem(clave) ?? "[]");
 
-  // Los envíos van en cola, y una respuesta nueva solo entra al final de las pendientes.
-  // Así las enviadas son las primeras. El error es "" cuando todas llegaron.
   let cola = Promise.resolve("");
   function enviarPendientes() {
     return (cola = cola.then(
@@ -71,7 +67,6 @@
     }
   }
 
-  // Al cargar, gana el guardado más nuevo de `localStorage` y del servidor, y los 2 quedan con él.
   async function arrancar() {
     await cargarInicio();
     if (!datos) return;
@@ -79,11 +74,9 @@
     const servidor: Guardado = await fetch("api/ronda")
       .then((r) => (r.ok ? r.json() : sinRonda))
       .catch(() => sinRonda);
-    // Un clic en "Empezar" antes de la respuesta ya empezó una ronda nueva, que gana.
     if (ronda.estado !== "Inicio" || desarrollo) return;
     const local = JSON.parse(localStorage.getItem(claveRonda) ?? "null") ?? sinRonda;
     if (typeof local.guardada === "number") local.guardada = new Date(local.guardada).toISOString();
-    // Una ronda de este dispositivo sin las respuestas del simulacro las tiene ya en el historial.
     if (local.ronda && !local.ronda.respuestas) local.ronda.respuestas = [];
     const rd = local.ronda?.desarrollo;
     if (typeof rd?.hechas === "number") rd.hechas = rd.ids.map((_: string, k: number) => (k < rd.hechas ? "SinCorregir" : undefined));
@@ -133,7 +126,6 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, texto } satisfies Nota),
       }).catch(() => null);
-      // Un envío correcto no borra el aviso de otra cosa, como el de una respuesta sin red.
       if (!r?.ok) error = "La nota no llegó al servidor, y sigue solo en esta pantalla.";
     }, 500);
   }
@@ -184,7 +176,6 @@
 
   let columnas = $state<Columnas>(JSON.parse(localStorage.getItem(claveColumnas) ?? "null") ?? nucleo.columnas());
   let abiertas = $state(false);
-  // La página de la fuente a pantalla completa es una entrada del historial: la ✕ y el botón de atrás la cierran igual.
   let pagina = $state(false);
   function verPagina() {
     history.pushState({ pagina: true }, "");
@@ -224,7 +215,6 @@
     if (i >= preguntas.length) return terminar();
     ronda = { estado: "Pregunta", contestada: false };
     if (simulacro) {
-      // El intervalo va antes, porque contar() con el límite pasado llama a terminar(), que lo para.
       reloj = setInterval(contar, 1000);
       contar();
     }
@@ -235,9 +225,7 @@
     if (!restante) terminar();
   }
 
-  // Al pasar el límite, `nucleo` cuenta en blanco las preguntas sin contestar.
   function terminar() {
-    // El reloj y la última pregunta llegan aquí a la vez si el límite pasa en la última.
     if (ronda.estado === "Final") return;
     clearInterval(reloj);
     ronda = { estado: "Final" };
@@ -263,8 +251,6 @@
     error = await enviarPendientes();
   }
 
-  // Las respuestas del simulacro entran en el historial al terminar o al abandonar, cada una una vez.
-  // Al terminar entra cada desarrollo, y uno vacío lleva su corrección Again. Al abandonar, solo entra el que tiene texto.
   function entregar(alTerminar = false) {
     const nuevas = respuestas.filter((r) => r !== null);
     respuestas = respuestas.map(() => null);
@@ -495,7 +481,6 @@
     style:--s="{columnas.s * 100}vw"
     style:--r="{columnas.r * 100}vw"
   >
-    <!-- Una edición a medias se cierra al cambiar de pregunta. -->
     {#key i}
     <Pregunta
       {q}

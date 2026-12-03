@@ -4,7 +4,6 @@
 </script>
 
 <script lang="ts">
-  // Un número por pregunta de la ronda. Sin pregunta actual, `i` es -1.
   let { marcas, i, onir }: { marcas: Marca[]; i: number; onir: (k: number) => void } = $props();
   const color: Record<Marca, string> = {
     falta: "border-linea bg-tarjeta text-tenue",

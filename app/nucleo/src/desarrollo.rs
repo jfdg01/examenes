@@ -116,9 +116,7 @@ pub struct PreguntaDeDesarrolloDeSesion {
     pub enunciado: String,
     pub modelo: String,
     pub puntos: Vec<Punto>,
-    /// La probabilidad de acierto antes de contestar, como `62 %`, o `sin ver`.
     pub probabilidad: String,
-    /// Cuándo vuelve la pregunta con su estado de ahora, como `vuelve en 3 días`.
     pub vuelve: String,
     pub vuelve_tras_again: String,
     pub vuelve_tras_hard: String,
@@ -157,9 +155,7 @@ pub fn desarrollo_de_la_seleccion(
 pub struct CifraDeDesarrollo {
     pub sesion: u32,
     pub simulacro: u32,
-    /// Las respuestas sin corregir del examen entero, de cualquier selección.
     pub sin_corregir: u32,
-    /// Las preguntas de la selección vistas y no vencidas, como el "sabes" del test.
     pub sabes: u32,
     pub hay: u32,
     pub pares: Vec<CuentaDelPar>,
@@ -223,7 +219,6 @@ pub fn corregir_respuesta(id: &str, ts: Timestamp, nota: NotaDeDesarrollo, ahora
     LineaDeDesarrollo::Correccion(CorreccionDeDesarrollo { id: id.into(), ts, nota, corregida: ahora })
 }
 
-/// Las respuestas sin ninguna corrección, en orden de hora.
 pub fn sin_corregir(historial: &[LineaDeDesarrollo]) -> Vec<&RespuestaDeDesarrollo> {
     let corregidas: std::collections::HashSet<(&str, Timestamp)> = historial
         .iter()
@@ -324,9 +319,6 @@ pub enum Hecha {
     SinCorregir,
 }
 
-/// Las preguntas de desarrollo de una ronda a medias, con su texto en el orden de `ids`. Una lista de `textos` o de
-/// `hechas` más corta que `ids` acaba en preguntas sin texto o sin hacer. En una sesión de desarrollo, una pregunta
-/// hecha se ve sin cambiarla, y la sesión acaba cuando todas están hechas.
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct RondaDeDesarrollo {
@@ -362,7 +354,6 @@ pub(crate) fn de_la_ronda_guardada(
     Some((preguntas, textos))
 }
 
-/// Una ronda sin `desarrollo`, de un simulacro, o con un id que no está en el banco de desarrollo, no se restaura.
 pub fn restaurar_desarrollo(d: &crate::Datos, guardado: &crate::Guardado, ahora: i64) -> Option<DesarrolloAMedias> {
     let r = guardado.ronda.as_ref()?;
     if r.simulacro {
@@ -729,5 +720,57 @@ mod tests {
             )
             .is_none()
         );
+    }
+
+    #[test]
+    fn la_probabilidad_es_un_porcentaje_o_sin_ver() {
+        assert_eq!(probabilidad(&[], DIA), "sin ver");
+        let p = probabilidad(&corregida("d0", 0, NotaDeDesarrollo::Good, 0), DIA);
+        let n = p.strip_suffix(" %").unwrap();
+        assert!(n.parse::<u32>().is_ok(), "{p}");
+    }
+
+    #[test]
+    fn la_pregunta_corregida_dice_cuando_vuelve_con_el_formato_vuelve_en() {
+        let q = de_la_sesion(&corregida("d0", DIA, NotaDeDesarrollo::Good, DIA), &banco_de(1), DIA).remove(0);
+        assert!(q.vuelve.starts_with("vuelve en "), "{}", q.vuelve);
+    }
+
+    #[test]
+    fn las_sin_corregir_cuentan_aunque_la_seleccion_deje_fuera_su_pregunta() {
+        let banco = [pregunta("ssh-d1", "ssh", "a"), pregunta("tls-d1", "tls", "b")];
+        let conceptos = [concepto("a", "ssh", "1.pdf"), concepto("b", "tls", "2.pdf")];
+        let historial = responder("ssh-d1", "SSH cifra", hora(5));
+        let solo_tls = [Par { pdf: "2.pdf".into(), apartado: "tls".into() }];
+        let cifra = cifra_de_desarrollo(&examen(), &banco, &conceptos, &historial, Some(&solo_tls), 0).unwrap();
+        assert_eq!(cifra.sin_corregir, 1);
+    }
+
+    #[test]
+    fn las_sin_corregir_salen_en_orden_de_hora_y_sin_las_corregidas() {
+        let historial = [
+            responder("d0", "b", hora(30)),
+            responder("d1", "a", hora(10)),
+            responder("d2", "c", hora(20)),
+            vec![corregir_respuesta("d2", hora(20), NotaDeDesarrollo::Good, hora(40))],
+        ]
+        .concat();
+        let ids: Vec<&str> = sin_corregir(&historial).iter().map(|r| r.id.as_str()).collect();
+        assert_eq!(ids, ["d1", "d0"]);
+    }
+
+    #[test]
+    fn una_ronda_sin_desarrollo_no_se_restaura() {
+        let mut g = guardado(false, Some(ronda(&["d0"], &[], vec![])));
+        g.ronda.as_mut().unwrap().desarrollo = None;
+        assert!(restaurar_desarrollo(&datos(banco_de(2), vec![]), &g, 0).is_none());
+    }
+
+    #[test]
+    fn una_ronda_con_textos_y_hechas_mas_cortos_que_los_ids_los_completa() {
+        let g = guardado(false, Some(ronda(&["d0", "d1", "d2"], &["a"], vec![Some(Hecha::Good)])));
+        let r = restaurar_desarrollo(&datos(banco_de(3), vec![]), &g, 0).unwrap();
+        assert_eq!(r.textos, ["a", "", ""]);
+        assert_eq!(r.hechas, [Some(Hecha::Good), None, None]);
     }
 }
