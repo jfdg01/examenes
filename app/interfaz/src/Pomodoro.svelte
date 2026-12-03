@@ -5,9 +5,6 @@
 </script>
 
 <script lang="ts">
-  // El cronómetro de pausas: 25 minutos de estudio y 5 de pausa, y 20 de pausa tras cada 3 de estudio.
-  // Es un botón de la línea de arriba de cada pantalla. Guarda la hora de fin en `localStorage`,
-  // así que sigue al recargar y al cambiar de pantalla. Al acabar una fase, suena y espera un clic.
   type Fase = "estudio" | "pausa" | "larga";
   type Estado = { fase: Fase; hechos: number; fin: number | null; resta: number };
   const MIN = 60_000;
@@ -18,7 +15,6 @@
   let ahora = $state(Date.now());
   const resta = $derived(e.fin ? Math.max(0, e.fin - ahora) : e.resta);
   const segundos = $derived(Math.ceil(resta / 1000));
-  // "+5 min" alarga la fase, así que la barra cuenta sobre la fase alargada.
   const hecho = $derived(1 - resta / Math.max(duracion[e.fase], resta));
   const empezada = $derived(!!e.fin || e.resta !== duracion[e.fase]);
   const nombre = $derived(e.fase === "estudio" ? `Estudio · ${(e.hechos % 3) + 1} de 3` : e.fase === "pausa" ? "Pausa" : "Pausa larga");
@@ -33,7 +29,6 @@
         saltar();
       }
     }, 1000);
-    // Otra pestaña cambia el cronómetro, y esta lo sigue.
     const seguir = (ev: StorageEvent) => ev.key === clave && ev.newValue && (e = JSON.parse(ev.newValue));
     addEventListener("storage", seguir);
     return () => {
@@ -48,7 +43,6 @@
     guardar({ fase, hechos, fin: null, resta: duracion[fase] });
   }
 
-  // Vuelve al primer estudio de la tanda, parado y entero.
   const reiniciar = () => guardar({ fase: "estudio", hechos: 0, fin: null, resta: duracion.estudio });
 
   function alternar() {
@@ -62,7 +56,6 @@
 
   const mas5 = () => guardar(e.fin ? { ...e, fin: e.fin + 5 * MIN } : { ...e, resta: e.resta + 5 * MIN });
 
-  // 3 notas suaves de onda senoidal.
   function sonar() {
     if (!audio) return;
     [660, 880, 660].forEach((f, k) => {
@@ -80,7 +73,6 @@
   }
 </script>
 
-<!-- El borde y el fondo son los de los otros botones de la línea. Solo el tiempo lleva el color de la fase. -->
 <span
   class="pomodoro relative inline-flex h-7 shrink-0 items-center rounded-md border border-linea bg-tarjeta text-[12px] font-semibold"
   class:text-aviso={e.fase === "estudio"}

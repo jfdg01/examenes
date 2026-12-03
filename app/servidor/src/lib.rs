@@ -1,7 +1,3 @@
-//! El servidor guarda y sirve los archivos de cada examen. Valida con los tipos de `nucleo` lo que recibe.
-
-// Un handler devuelve `Result<_, Response>`, y un `Response` de axum pesa más de 128 bytes.
-// Copiar esos bytes en un error no se nota en un servidor local.
 #![allow(clippy::result_large_err)]
 
 use std::path::PathBuf;
@@ -18,12 +14,8 @@ use tower_http::compression::CompressionLayer;
 use tower_http::services::ServeDir;
 
 struct Carpetas {
-    /// La carpeta con una carpeta por examen.
     raiz: PathBuf,
-    /// La build de la interfaz, con `index.html` y `assets/`.
     interfaz: PathBuf,
-    /// El cerrojo del historial y de la ronda de todos los exámenes.
-    /// ponytail: un solo cerrojo, uno por examen si un día hay muchos usuarios.
     cerrojo: tokio::sync::Mutex<()>,
 }
 
@@ -55,14 +47,12 @@ pub fn app(raiz: PathBuf, interfaz: PathBuf) -> Router {
         .layer(CompressionLayer::new().gzip(true))
 }
 
-/// Un nombre de una sola carpeta o un solo archivo: sin `/`, sin `..` y sin los ocultos.
 fn un_nombre(nombre: &str) -> bool {
     let mut partes = std::path::Path::new(nombre).components();
     let uno = matches!((partes.next(), partes.next()), (Some(std::path::Component::Normal(_)), None));
     uno && !nombre.starts_with('.')
 }
 
-/// Un archivo de `paginas/` o de `pdfs/` del examen.
 async fn servir(
     State(carpetas): Estado,
     examen: String,
@@ -80,7 +70,6 @@ async fn servir(
     Ok(([(axum::http::header::CONTENT_TYPE, tipo)], bytes).into_response())
 }
 
-/// Un examen es una carpeta de la raíz con `examen.json`, y se lee en cada petición.
 async fn leer_examen(carpetas: &Carpetas, examen: &str) -> Result<Examen, Response> {
     if !un_nombre(examen) {
         return Err(StatusCode::NOT_FOUND.into_response());
@@ -91,13 +80,11 @@ async fn leer_examen(carpetas: &Carpetas, examen: &str) -> Result<Examen, Respon
     serde_json::from_slice(&texto).map_err(error_interno)
 }
 
-/// El texto sin tildes ni otros diacríticos, y en minúsculas: «Álgebra» va delante de «bases».
 fn clave_alfabetica(texto: &str) -> String {
     use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
     texto.nfd().filter(|c| !is_combining_mark(*c)).flat_map(char::to_lowercase).collect()
 }
 
-/// Cada carpeta de la raíz con `examen.json` y sin congelar, en orden alfabético por título.
 async fn examenes(State(carpetas): Estado) -> Result<axum::Json<Vec<ExamenDeLaLista>>, Response> {
     let mut lista = Vec::new();
     let mut entradas = tokio::fs::read_dir(&carpetas.raiz).await.map_err(error_interno)?;
@@ -114,7 +101,6 @@ async fn examenes(State(carpetas): Estado) -> Result<axum::Json<Vec<ExamenDeLaLi
     Ok(axum::Json(lista))
 }
 
-/// `index.html` de la interfaz, que pinta la lista en `/` y el examen en `/<carpeta>/`.
 async fn la_interfaz(State(carpetas): Estado) -> Result<Html<Vec<u8>>, Response> {
     let html = tokio::fs::read(carpetas.interfaz.join("index.html")).await.map_err(error_interno)?;
     Ok(Html(html))
@@ -125,7 +111,6 @@ async fn pagina(State(carpetas): Estado, Path(examen): Path<String>) -> Result<H
     la_interfaz(State(carpetas)).await
 }
 
-/// Un archivo que no existe es un archivo vacío.
 async fn leer_si_existe(ruta: PathBuf) -> Result<Vec<u8>, Response> {
     match tokio::fs::read(ruta).await {
         Ok(texto) => Ok(texto),
@@ -134,7 +119,6 @@ async fn leer_si_existe(ruta: PathBuf) -> Result<Vec<u8>, Response> {
     }
 }
 
-/// Una lista de JSON de la carpeta del examen. Sin el archivo, la lista está vacía.
 async fn leer_lista<T: serde::de::DeserializeOwned>(
     carpetas: &Carpetas,
     examen: &str,
@@ -147,7 +131,6 @@ async fn leer_lista<T: serde::de::DeserializeOwned>(
     serde_json::from_slice(&texto).map_err(error_interno)
 }
 
-/// Escribe un archivo entero en un temporal de la misma carpeta, y lo renombra: un corte a mitad deja el archivo viejo.
 async fn escribir(ruta: PathBuf, texto: impl AsRef<[u8]>) -> Result<(), Response> {
     use tokio::io::AsyncWriteExt;
     let nombre = ruta.file_name().ok_or_else(|| error_interno("una ruta sin archivo"))?.to_string_lossy();
@@ -158,8 +141,6 @@ async fn escribir(ruta: PathBuf, texto: impl AsRef<[u8]>) -> Result<(), Response
     tokio::fs::rename(temporal, ruta).await.map_err(error_interno)
 }
 
-/// Cambia los textos de una pregunta del banco por su `id`: el enunciado, `correcta`, `distractores` y `explicacion`.
-/// El archivo queda con el formato de `banco revision`.
 async fn editar(
     State(carpetas): Estado,
     Path(examen): Path<String>,
@@ -198,7 +179,7 @@ async fn leer_historial<T: serde::de::DeserializeOwned>(
         .collect()
 }
 
-/// Las cifras, los conceptos, los dos bancos y el historial del examen. La interfaz calcula todo con `nucleo`.
+// ADR-0002
 async fn inicio(State(carpetas): Estado, Path(examen): Path<String>) -> Result<axum::Json<Datos>, Response> {
     let datos = leer_examen(&carpetas, &examen).await?;
     let _cerrojo = carpetas.cerrojo.lock().await;
@@ -210,7 +191,6 @@ async fn inicio(State(carpetas): Estado, Path(examen): Path<String>) -> Result<a
     Ok(axum::Json(Datos { examen: datos, banco, conceptos, desarrollo, historial, historial_de_desarrollo }))
 }
 
-/// Añade al historial cada respuesta nueva. Una respuesta con el mismo `id` y `ts` ya está, y no entra otra vez.
 async fn responder(
     State(carpetas): Estado,
     Path(examen): Path<String>,
@@ -222,7 +202,6 @@ async fn responder(
     anadir(&carpetas, &examen, "respuestas.jsonl", &viejas, &respuestas, |r| (r.id.clone(), r.ts)).await
 }
 
-/// Añade a `desarrollo.jsonl` cada línea nueva. Una línea con la misma clave ya está, y no entra otra vez.
 async fn desarrollar(
     State(carpetas): Estado,
     Path(examen): Path<String>,
@@ -264,7 +243,6 @@ async fn anadir<T: serde::Serialize, K: std::hash::Hash + Eq>(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// Sin `ronda.json`, no hay ronda a medias.
 async fn leer_guardado(ruta: PathBuf) -> Result<Guardado, Response> {
     let texto = leer_si_existe(ruta).await?;
     if texto.is_empty() {
@@ -279,7 +257,6 @@ async fn leer_ronda(State(carpetas): Estado, Path(examen): Path<String>) -> Resu
     leer_guardado(carpetas.raiz.join(&examen).join("ronda.json")).await.map(axum::Json)
 }
 
-/// Guarda el guardado más nuevo entre `ronda.json` y el que llega, porque dos `PUT` pueden llegar en desorden.
 async fn guardar_ronda(
     State(carpetas): Estado,
     Path(examen): Path<String>,
@@ -311,7 +288,6 @@ async fn leer_notas(State(carpetas): Estado, Path(examen): Path<String>) -> Resu
     leer_archivo_de_notas(carpetas.raiz.join(&examen).join("notas.json")).await.map(axum::Json)
 }
 
-/// Guarda la nota de una pregunta. Una nota en blanco se borra.
 async fn anotar(
     State(carpetas): Estado,
     Path(examen): Path<String>,

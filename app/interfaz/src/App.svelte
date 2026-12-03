@@ -51,7 +51,6 @@
     localStorage.setItem(clave, JSON.stringify(pendientes(clave).slice(enviando.length)));
     return "";
   }
-  // Con la red de vuelta, las pendientes salen y el historial llega con las respuestas de otros dispositivos.
   addEventListener("online", cargarInicio);
 
   // La página vive en /<carpeta>/, así que la ruta relativa llega al API de su examen.
@@ -61,7 +60,6 @@
       const r = await fetch("api/inicio");
       if (!r.ok) throw new Error(`El servidor responde ${r.status}`);
       const d: Datos = await r.json();
-      // Una respuesta que no llegó al servidor sigue en el historial de la pantalla.
       datos = {
         ...d,
         historial: nucleo.unir(d.historial, pendientes(clavePendientes)),
@@ -84,11 +82,9 @@
     // Un clic en "Empezar" antes de la respuesta ya empezó una ronda nueva, que gana.
     if (ronda.estado !== "Inicio" || desarrollo) return;
     const local = JSON.parse(localStorage.getItem(claveRonda) ?? "null") ?? sinRonda;
-    // Un guardado de este dispositivo con la hora en milisegundos pasa a ISO, y no pierde la ronda.
     if (typeof local.guardada === "number") local.guardada = new Date(local.guardada).toISOString();
     // Una ronda de este dispositivo sin las respuestas del simulacro las tiene ya en el historial.
     if (local.ronda && !local.ronda.respuestas) local.ronda.respuestas = [];
-    // Una sesión de desarrollo de este dispositivo con el número de hechas marca cada una como sin corregir.
     const rd = local.ronda?.desarrollo;
     if (typeof rd?.hechas === "number") rd.hechas = rd.ids.map((_: string, k: number) => (k < rd.hechas ? "SinCorregir" : undefined));
     const g = nucleo.gana(servidor, local);
@@ -114,7 +110,6 @@
   }
   arrancar();
 
-  // La nota de cada pregunta, por su id. Sin la clave, la nota se ve en el PC y no en el móvil.
   let notas = $state<Record<string, string>>({});
   fetch("api/notas")
     .then((r) => r.json())
@@ -128,7 +123,6 @@
     localStorage.setItem(claveNotasVisibles, notasVisibles ? "si" : "no");
   }
 
-  // La nota sale al servidor medio segundo después de la última tecla en su pregunta.
   const temporizadores: Record<string, ReturnType<typeof setTimeout>> = {};
   function anotar(id: string, texto: string) {
     notas[id] = texto;
@@ -149,7 +143,6 @@
     if (alServidor) fetch("api/ronda", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(g) }).catch(() => {});
   }
 
-  // La ronda a medias, o ninguna en el inicio y el final.
   function guardar(alServidor = true) {
     if (alServidor) clearTimeout(guardado);
     const guardada = new Date().toISOString();
@@ -169,14 +162,11 @@
   let ronda = $state<Ronda>({ estado: "Inicio" });
   let preguntas = $state.raw<PreguntaDeSesion[]>([]);
   let i = $state(0);
-  // La elección y el resultado de cada pregunta van en su posición, porque la ronda salta entre preguntas.
   let elecciones = $state<(Eleccion | null)[]>([]);
-  // La última respuesta de cada pregunta del simulacro, que entra en el historial al terminar.
   let respuestas: (Respuesta | null)[] = [];
   const eleccion = $derived(elecciones[i] ?? null);
   let simulacro = $state(false);
   let resultados = $state<(Resultado | undefined)[]>([]);
-  // La revisión de una pregunta desde el final.
   let revisando = $state(false);
   const final = $derived(ronda.estado === "Final");
   const contestada = $derived(revisando || (ronda.estado === "Pregunta" && ronda.contestada));
@@ -193,7 +183,6 @@
   let restante = $state(0);
 
   let columnas = $state<Columnas>(JSON.parse(localStorage.getItem(claveColumnas) ?? "null") ?? nucleo.columnas());
-  // Las otras opciones de una pregunta contestada, plegadas en el móvil.
   let abiertas = $state(false);
   // La página de la fuente a pantalla completa es una entrada del historial: la ✕ y el botón de atrás la cierran igual.
   let pagina = $state(false);
@@ -226,11 +215,9 @@
     guardar();
   }
 
-  // La ronda sigue en la primera pregunta sin resultado.
   function seguir() {
     i = resultados.findIndex((r) => r === undefined);
     if (i < 0) i = preguntas.length;
-    // Un simulacro mixto sin respuestas de test empieza en su primer desarrollo.
     enDesarrollo = desarrolloDelSimulacro.length && resultados.every((r) => r === undefined) ? 0 : -1;
     abiertas = false;
     error = "";
@@ -296,17 +283,12 @@
     alDesarrollo(lineas);
   }
 
-  // Las preguntas de desarrollo del simulacro van antes que las de test. La posición `k` de la ronda es la de
-  // desarrollo `k` si `k` es menor que su número, y la de test `k` menos ese número si no.
   let desarrolloDelSimulacro = $state.raw<PreguntaDeDesarrolloDeSesion[]>([]);
   let textosDelSimulacro = $state<string[]>([]);
-  // El `ts` de la línea de respuesta de cada desarrollo, y su nota del final, `undefined` sin corregir.
   let tsDelSimulacro: string[] = [];
   let notasDelSimulacro = $state<(NotaDeDesarrollo | undefined)[]>([]);
   let desarrolloEntregado = false;
-  // La pregunta de desarrollo en pantalla, o -1 en una de test.
   let enDesarrollo = $state(-1);
-  // El final tiene la nota, que cambia con cada corrección de un desarrollo.
   const nota = $derived(
     final && datos
       ? nucleo.nota({ preguntas: preguntas.length, resultados: resultados.filter((r) => r !== undefined), desarrollo: notasDelSimulacro }, datos.examen)
@@ -342,7 +324,6 @@
     if (!revisando) ronda = { estado: "Pregunta", contestada: resultados[k] !== undefined };
   }
 
-  // Con todas contestadas, el botón grande termina desde cualquier pregunta. En la revisión, vuelve al resultado.
   const todas = $derived(resultados.every((r) => r !== undefined));
   const etiqueta = $derived(revisando ? "Resultado" : todas || i === preguntas.length - 1 ? "Terminar" : "Siguiente");
   function siguiente() {
@@ -351,7 +332,6 @@
     else ir(i + 1);
   }
 
-  // La ronda no termina con preguntas sin contestar: lleva a la primera que falta, con el aviso hasta la pregunta siguiente.
   let avisar = $state(false);
   const faltan = $derived(resultados.filter((r) => r === undefined).length);
   function intentarTerminar() {
@@ -361,7 +341,6 @@
     avisar = true;
   }
 
-  // La edición entra en `preguntas.json`, en el banco de la pantalla y en la pregunta de la ronda, con el mismo `id`.
   async function editar(edicion: Edicion): Promise<string> {
     const e = nucleo.editar(datos!, q, edicion);
     if (!e) return "La pregunta ya no está en el banco: recarga la página.";
@@ -378,12 +357,9 @@
     return "";
   }
 
-  // La sesión de desarrollo. Sin ella, `desarrollo` es null.
   let desarrollo = $state.raw<PreguntaDeDesarrolloDeSesion[] | null>(null);
   let textos = $state<string[]>([]);
-  // Lo hecho con cada pregunta. Una pregunta hecha se ve sin cambiarla, y la sesión acaba cuando todas lo están.
   let hechas = $state<(Hecha | undefined)[]>([]);
-  // La pregunta en pantalla, y si tiene la respuesta modelo abierta.
   let j = $state(0);
   let modelosAbiertos = $state<boolean[]>([]);
   let paginaDeDesarrollo = $state.raw<Pagina | null>(null);
@@ -401,7 +377,6 @@
     guardar();
   }
 
-  // El texto entra en `localStorage` con cada tecla, y en el servidor medio segundo después de la última.
   let guardado: ReturnType<typeof setTimeout> | undefined;
   function escribir(texto: string) {
     textos[j] = texto;
@@ -413,8 +388,6 @@
     guardado = setTimeout(() => guardar(), 500);
   }
 
-  // La respuesta calificada, o sin corregir con «Corregir luego». Una nota cambia cuándo vuelve la pregunta. La sesión
-  // sigue en la siguiente sin hacer, y tras la última vuelve al inicio.
   function responder(hecha: Hecha, lineas: LineaDeDesarrollo[]) {
     if (!desarrollo) return;
     const q = desarrollo[j];
@@ -515,10 +488,7 @@
     />
   {/key}
 {:else if ronda.estado === "Pregunta" || revisando}
-  <!-- La revisión desde el final lleva solo las preguntas de test. -->
   {@const antes = revisando ? 0 : desarrolloDelSimulacro.length}
-  <!-- El móvil: la línea de arriba, la barra, el cuerpo con su scroll y el pie fijo.
-       El PC: 2 columnas. --l, --s y --r son el borde izquierdo, el separador y el borde derecho. -->
   <div
     class="flex h-dvh flex-col text-[14px]/[1.45] [-webkit-tap-highlight-color:transparent] pc:ml-(--l) pc:text-[15px]/[1.5] pc:box-border pc:grid pc:h-auto pc:w-[calc(var(--r)-var(--l))] pc:grid-cols-[calc(var(--s)-var(--l)-48px)_1fr] pc:grid-rows-[auto_auto_auto_1fr] pc:content-start pc:items-start pc:gap-x-12 pc:px-6 pc:py-4 pc:[grid-template-areas:'meta_hoja'_'barra_hoja'_'izq_hoja'_'pie_hoja']"
     style:--l="{columnas.l * 100}vw"

@@ -1,5 +1,3 @@
-//! `servidor [raíz] [dirección]`: sirve cada carpeta de la raíz con `examen.json` en `/<carpeta>/`.
-
 use std::path::PathBuf;
 
 #[tokio::main]

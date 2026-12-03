@@ -3,7 +3,6 @@
   import type { PreguntaDeSesion } from "./nucleo/nucleo.js";
 
   // `vuelve` dice cuándo vuelve la pregunta tras la respuesta. Sin `vuelve`, la pregunta espera su respuesta.
-  // En el PC, "Siguiente" va en la hoja, debajo de la explicación. En el móvil va en el pie.
   let { q, vuelve, onsiguiente, etiqueta }: { q: PreguntaDeSesion; vuelve: string | undefined; onsiguiente: () => void; etiqueta: string } = $props();
 </script>
 

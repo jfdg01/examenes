@@ -1,7 +1,3 @@
-//! Las herramientas del banco de un examen: la comprobación de sus archivos, el texto y las imágenes de las
-//! páginas de los PDFs, y los pasos de un lote: el borrador, la carpeta de trabajo de cada apartado y los arreglos
-//! de una revisión. Todas leen la carpeta del examen. La comprobación y las imágenes llaman a poppler.
-
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fs;
 use std::path::Path;
@@ -25,7 +21,6 @@ fn escribir<T: serde::Serialize>(archivo: &Path, datos: &T) -> Result<(), String
     fs::write(archivo, texto).map_err(|e| format!("{}: {e}", archivo.display()))
 }
 
-/// El tipo de un lote: lo que escriben sus creadores. Cada tipo vive en su archivo del examen.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Tipo {
     Conceptos,
@@ -46,12 +41,10 @@ impl std::str::FromStr for Tipo {
     }
 }
 
-/// Un concepto de una sigla, que tiene una sola pregunta.
 fn sigla(concepto: &str) -> bool {
     concepto.starts_with("sigla-")
 }
 
-/// Las páginas de un PDF, según `pdfinfo`.
 pub fn paginas(pdf: &Path) -> Result<u32, String> {
     let salida = Command::new("pdfinfo").arg(pdf).output().map_err(|e| format!("pdfinfo: {e}"))?;
     String::from_utf8_lossy(&salida.stdout)
@@ -61,8 +54,6 @@ pub fn paginas(pdf: &Path) -> Result<u32, String> {
         .ok_or_else(|| format!("pdfinfo no lee {}", pdf.display()))
 }
 
-/// Los errores de la `fuente` de un concepto: un PDF que no existe, un apartado que no es de su PDF
-/// y una página fuera del PDF.
 fn comprobar_fuente(
     id: &str,
     apartado: &str,
@@ -90,8 +81,6 @@ fn comprobar_fuente(
     }
 }
 
-/// Los errores del banco de test y de sus conceptos. Sin `conceptos.json`, `conceptos` es `None`: solo un examen
-/// congelado vive sin él, y sus preguntas no tienen página.
 pub fn comprobar(preguntas: &[Pregunta], conceptos: Option<&[Concepto]>, examen: &Examen, carpeta: &Path) -> Vec<String> {
     let distractores = (examen.opciones as usize).saturating_sub(1);
     let mut errores = Vec::new();
@@ -154,8 +143,6 @@ pub fn comprobar(preguntas: &[Pregunta], conceptos: Option<&[Concepto]>, examen:
     errores
 }
 
-/// Cada concepto con un número de preguntas distinto de 3, o de 1 si es de sigla. Con `conceptos.json`, cuenta
-/// también los conceptos sin preguntas de un apartado con preguntas de test: un apartado sin ellas espera su lote de test.
 pub fn cuentas(preguntas: &[Pregunta], conceptos: Option<&[Concepto]>) -> Vec<String> {
     let con_test: HashSet<&str> = preguntas.iter().map(|p| p.apartado.as_str()).collect();
     let mut cuenta: Vec<(&str, usize)> = Vec::new();
@@ -181,8 +168,6 @@ pub fn cuentas(preguntas: &[Pregunta], conceptos: Option<&[Concepto]>) -> Vec<St
     fallos
 }
 
-/// Los errores de `desarrollo.json`: un `id` repetido o del test, un punto que no es un concepto de su apartado,
-/// un número de puntos fuera de 4 a 8, y un concepto en 2 preguntas que no son de la forma comparación.
 pub fn comprobar_desarrollo(desarrollo: &[PreguntaDeDesarrollo], preguntas: &[Pregunta], conceptos: &[Concepto]) -> Vec<String> {
     let del_test: HashSet<&str> = preguntas.iter().map(|p| p.id.as_str()).collect();
     let apartado_de: HashMap<&str, &str> = conceptos.iter().map(|c| (c.id.as_str(), c.apartado.as_str())).collect();
@@ -215,7 +200,6 @@ pub fn comprobar_desarrollo(desarrollo: &[PreguntaDeDesarrollo], preguntas: &[Pr
     errores
 }
 
-/// Las frases de un texto: cada `.`, `?` o `!` seguido de un espacio o del final, y un final sin ellos.
 fn cuantas_frases(texto: &str) -> usize {
     let c: Vec<char> = texto.trim().chars().collect();
     let fin = |i: usize| matches!(c[i], '.' | '?' | '!') && c.get(i + 1).is_none_or(|s| s.is_whitespace());
@@ -223,7 +207,6 @@ fn cuantas_frases(texto: &str) -> usize {
     cortes + usize::from(!c.is_empty() && !fin(c.len() - 1))
 }
 
-/// Los avisos de una respuesta modelo de menos de 4 frases o de más de 8.
 pub fn frases(desarrollo: &[PreguntaDeDesarrollo]) -> Vec<String> {
     desarrollo
         .iter()
@@ -233,13 +216,11 @@ pub fn frases(desarrollo: &[PreguntaDeDesarrollo]) -> Vec<String> {
         .collect()
 }
 
-/// Los `id` de `respuestas.jsonl` que no están en el banco, sin repetir y en orden.
 pub fn huerfanas(preguntas: &[Pregunta], historial: &Path) -> Result<Vec<String>, String> {
     let ids: HashSet<&str> = preguntas.iter().map(|p| p.id.as_str()).collect();
     Ok(ids_del_historial(historial)?.into_iter().filter(|id| !ids.contains(id.as_str())).collect())
 }
 
-/// Los `id` de las líneas de un historial en JSONL, sin repetir y en orden. Un historial que no existe no tiene.
 fn ids_del_historial(historial: &Path) -> Result<BTreeSet<String>, String> {
     #[derive(Deserialize)]
     struct Linea {
@@ -258,7 +239,6 @@ fn ids_del_historial(historial: &Path) -> Result<BTreeSet<String>, String> {
     Ok(ids)
 }
 
-/// Las palabras absolutas de un texto: "siempre", "nunca" y "solo", sin contar "un solo" ni "una sola".
 fn absolutos(texto: &str) -> BTreeSet<String> {
     let palabras: Vec<String> =
         texto.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(str::to_lowercase).collect();
@@ -272,7 +252,6 @@ fn absolutos(texto: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// Los avisos de las pistas de la regla 5 de `docs/TEST.md`, que un revisor juzga.
 pub fn pistas(preguntas: &[Pregunta]) -> Vec<String> {
     let mut avisos = Vec::new();
     for p in preguntas {
@@ -293,15 +272,12 @@ pub fn pistas(preguntas: &[Pregunta]) -> Vec<String> {
     avisos
 }
 
-/// La clave `«…»` de una línea `✗` de la explicación, y el matiz que la sigue.
 fn clave(linea: &str) -> Option<(&str, &str)> {
     let (_, resto) = linea.strip_prefix('✗')?.split_once('«')?;
     let (clave, matiz) = resto.split_once('»').filter(|(c, _)| !c.trim().is_empty())?;
     Some((clave, matiz.trim_start_matches(':').trim()))
 }
 
-/// Los avisos de las explicaciones: una línea `✓` de menos de 8 palabras, y una línea `✗` con el matiz de
-/// otra línea `✗` del mismo apartado.
 pub fn explicaciones(preguntas: &[Pregunta]) -> Vec<String> {
     let mut avisos = Vec::new();
     let mut matices: HashMap<(&str, &str), &str> = HashMap::new();
@@ -321,9 +297,6 @@ pub fn explicaciones(preguntas: &[Pregunta]) -> Vec<String> {
     avisos
 }
 
-/// Los avisos de las páginas de cada PDF con alguna pregunta: una página sin pregunta y sin razón en
-/// `sin_pregunta`, y una página con pregunta y con razón.
-/// Una página con pregunta es la `fuente` de un concepto.
 pub fn paginas_sin_pregunta(conceptos: &[Concepto], examen: &Examen, carpeta: &Path) -> Vec<String> {
     let mut citadas: BTreeMap<&str, BTreeSet<u32>> = BTreeMap::new();
     for f in conceptos.iter().map(|c| &c.fuente) {
@@ -347,7 +320,6 @@ pub fn paginas_sin_pregunta(conceptos: &[Concepto], examen: &Examen, carpeta: &P
     avisos
 }
 
-/// Comprueba el banco de la carpeta y escribe el informe. Devuelve `true` si el banco no tiene errores.
 pub fn informe(carpeta: &Path) -> Result<bool, String> {
     let examen: Examen = leer(&carpeta.join("examen.json"))?;
     let preguntas: Vec<Pregunta> = leer(&carpeta.join("preguntas.json"))?;
@@ -383,8 +355,6 @@ pub fn informe(carpeta: &Path) -> Result<bool, String> {
     Ok(errores.is_empty())
 }
 
-/// Saca de cada PDF de `pdfs/` su texto, `texto/<pdf sin .pdf>.txt`, y la imagen de cada página,
-/// `paginas/<pdf sin .pdf>-<página>.webp`, a 200 ppp y calidad 60. Un texto o una imagen que ya existe se queda.
 pub fn sacar(carpeta: &Path) -> Result<(), String> {
     let destino = carpeta.join("paginas");
     let textos = carpeta.join("texto");
@@ -437,24 +407,19 @@ pub fn sacar(carpeta: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// Un fallo del informe de un revisor. «La revisión» del doc de cada tipo, como `docs/TEST.md`, define cada campo.
 #[derive(Deserialize)]
 pub struct Fallo {
-    /// El `id` de la pregunta o del concepto, o `null` para un fallo sin `id`, como una página sin concepto.
     #[serde(default)]
     pub id: Option<String>,
     #[serde(default)]
     pub gravedad: String,
     #[serde(default)]
     pub fallo: String,
-    /// Los campos nuevos que el revisor propone, o `null`.
     #[serde(default)]
     pub arreglo: serde_json::Value,
 }
 
-/// Lo que un lote escribe en un apartado: un concepto o una pregunta.
 pub trait DeUnApartado: serde::Serialize + serde::de::DeserializeOwned {
-    /// Los campos que un arreglo de la revisión cambia. Otro campo deja el fallo para arreglarlo a mano.
     const CAMPOS: &[&str];
     fn id(&self) -> &str;
     fn apartado(&self) -> &str;
@@ -490,8 +455,6 @@ impl DeUnApartado for Concepto {
     }
 }
 
-/// Aplica cada arreglo al banco, y devuelve los fallos que un agente arregla a mano: un fallo sin arreglo,
-/// con un campo que un arreglo no cambia o con un valor que no encaja, o con un `id` fuera del banco.
 pub fn aplicar<T: DeUnApartado>(banco: &mut [T], fallos: Vec<Fallo>) -> Vec<Fallo> {
     let mut pendientes = Vec::new();
     for f in fallos {
@@ -526,7 +489,6 @@ fn revisar<T: DeUnApartado>(archivo: &Path, informes: &[String]) -> Result<(), S
     Ok(())
 }
 
-/// Aplica los informes de la revisión al archivo del tipo, y lista los fallos sin aplicar.
 pub fn revision(carpeta: &Path, tipo: Tipo, informes: &[String]) -> Result<(), String> {
     match tipo {
         Tipo::Conceptos => revisar::<Concepto>(&carpeta.join("conceptos.json"), informes),
@@ -678,7 +640,6 @@ fn montar_archivo<T: DeUnApartado>(carpeta: &Path, archivo: &str, apartados: &[S
     Ok(banco.len() - antes)
 }
 
-/// Una pregunta de un bloque del borrador, sin `id` ni `apartado`. El encabezado es su concepto. «El borrador» de `docs/TEST.md` describe el formato del bloque.
 fn bloque(concepto: &str, lineas: &[String]) -> Result<Pregunta, String> {
     let error = |e: &str| format!("{concepto}: {e}");
     let (mut pregunta, mut correcta, mut verdad) = (Vec::new(), Vec::new(), Vec::new());
@@ -717,7 +678,6 @@ fn bloque(concepto: &str, lineas: &[String]) -> Result<Pregunta, String> {
     })
 }
 
-/// Los bloques del borrador: el encabezado `## ` de cada uno, y sus líneas no vacías.
 fn bloques(borrador: &Path) -> Result<Vec<(String, Vec<String>)>, String> {
     let texto = fs::read_to_string(borrador).map_err(|e| format!("{}: {e}", borrador.display()))?;
     let mut bloques: Vec<(String, Vec<String>)> = Vec::new();
@@ -734,8 +694,6 @@ fn bloques(borrador: &Path) -> Result<Vec<(String, Vec<String>)>, String> {
     Ok(bloques)
 }
 
-/// Un concepto de un bloque del borrador de conceptos: el encabezado es su `id`, la línea sin marca su idea, y la
-/// línea `@ <página>` la página de su `fuente` en el PDF del apartado.
 fn bloque_de_concepto(id: &str, apartado: &str, pdf: &str, lineas: &[String]) -> Result<Concepto, String> {
     let error = |e: &str| format!("{id}: {e}");
     if !id.starts_with(&format!("{apartado}-")) && !sigla(id) {
@@ -750,8 +708,6 @@ fn bloque_de_concepto(id: &str, apartado: &str, pdf: &str, lineas: &[String]) ->
     Ok(Concepto { id: id.into(), apartado: apartado.into(), idea: idea.trim().into(), fuente })
 }
 
-/// Una pregunta de desarrollo de un bloque del borrador, sin `id` ni `apartado`. «El borrador» de
-/// `docs/DESARROLLO.md` describe el formato del bloque.
 fn bloque_de_desarrollo(forma: &str, lineas: &[String]) -> Result<PreguntaDeDesarrollo, String> {
     let forma: Forma = serde_json::from_value(forma.into()).map_err(|_| format!("la forma {forma} no es una de las 9"))?;
     let (mut enunciado, mut modelo, mut puntos) = (Vec::new(), Vec::new(), Vec::new());
@@ -771,9 +727,6 @@ fn bloque_de_desarrollo(forma: &str, lineas: &[String]) -> Result<PreguntaDeDesa
     Ok(PreguntaDeDesarrollo { id, apartado, forma, enunciado, modelo, puntos })
 }
 
-/// Añade al final del archivo del tipo lo que trae el borrador. Una pregunta de test o de desarrollo recibe el
-/// siguiente `id` libre del apartado, y un concepto lleva el `id` de su encabezado. Un concepto que ya está en el
-/// banco da un error, y el banco queda igual. Devuelve los `id` nuevos.
 pub fn importar(carpeta: &Path, tipo: Tipo, apartado: &str, borrador: &Path) -> Result<Vec<String>, String> {
     let examen: Examen = leer(&carpeta.join("examen.json"))?;
     let pdfs: Vec<&String> =
@@ -849,7 +802,6 @@ pub fn importar(carpeta: &Path, tipo: Tipo, apartado: &str, borrador: &Path) -> 
     }
 }
 
-/// Las líneas de `desarrollo.jsonl`. Un historial que no existe no tiene.
 fn historial_de_desarrollo(carpeta: &Path) -> Result<Vec<LineaDeDesarrollo>, String> {
     let archivo = carpeta.join("desarrollo.jsonl");
     let texto = match fs::read_to_string(&archivo) {
@@ -864,7 +816,6 @@ fn historial_de_desarrollo(carpeta: &Path) -> Result<Vec<LineaDeDesarrollo>, Str
         .collect()
 }
 
-/// Cada respuesta sin corregir del examen, con su enunciado, su texto, la respuesta modelo y la idea de cada punto.
 pub fn pendientes(carpeta: &Path) -> Result<String, String> {
     let desarrollo: Vec<PreguntaDeDesarrollo> = leer(&carpeta.join("desarrollo.json"))?;
     let conceptos: Vec<Concepto> = leer(&carpeta.join("conceptos.json"))?;
@@ -915,7 +866,6 @@ mod tests {
     use super::*;
     use nucleo::{Concepto, Forma, Fuente, PreguntaDeDesarrollo, Tema};
 
-    /// Un PDF mínimo con `n` páginas, que poppler lee.
     fn pdf(archivo: &Path, n: u32) {
         let kids: Vec<String> = (0..n).map(|i| format!("{} 0 R", i + 3)).collect();
         let mut t = format!(
@@ -929,7 +879,6 @@ mod tests {
         fs::write(archivo, t).unwrap();
     }
 
-    /// Una carpeta de examen con `1_Legislacion.pdf` de 5 páginas, para los apartados `rgpd` y `lssi`.
     fn carpeta() -> (tempfile::TempDir, Examen) {
         let dir = tempfile::tempdir().unwrap();
         fs::create_dir(dir.path().join("pdfs")).unwrap();
@@ -970,12 +919,10 @@ mod tests {
         }
     }
 
-    /// La pregunta cambiada, con otras 2 del mismo concepto para que el concepto tenga 3.
     fn con_pareja(p: Pregunta) -> Vec<Pregunta> {
         vec![p, pregunta("rgpd-002"), pregunta("rgpd-003")]
     }
 
-    /// El concepto de `pregunta`.
     fn base() -> Vec<Concepto> {
         vec![concepto("rgpd-brecha-plazo", "rgpd", 5)]
     }
@@ -1065,7 +1012,6 @@ mod tests {
         Concepto { id: id.into(), apartado: apartado.into(), idea: format!("La idea de {id}."), fuente }
     }
 
-    /// Las 3 preguntas de `rgpd-brecha-plazo`, y su concepto.
     fn con_conceptos() -> (Vec<Pregunta>, Vec<Concepto>) {
         (con_pareja(pregunta("rgpd-001")), vec![concepto("rgpd-brecha-plazo", "rgpd", 5)])
     }
@@ -1132,12 +1078,10 @@ mod tests {
         );
     }
 
-    /// 9 conceptos de `rgpd`, `rgpd-0` a `rgpd-8`, y uno de `lssi`.
     fn conceptos_de_desarrollo() -> Vec<Concepto> {
         (0..9).map(|i| concepto(&format!("rgpd-{i}"), "rgpd", 1)).chain([concepto("lssi-0", "lssi", 1)]).collect()
     }
 
-    /// Una pregunta de desarrollo de `rgpd` con los puntos `rgpd-<i>`.
     fn desarrollo(id: &str, forma: Forma, puntos: std::ops::Range<usize>) -> PreguntaDeDesarrollo {
         PreguntaDeDesarrollo {
             id: id.into(),
@@ -1292,7 +1236,6 @@ mod tests {
 - «Delegado de Política» Digital | z
 ";
 
-    /// La carpeta con `examen.json`, un banco con `rgpd-007` y `rgpd-s02`, y el borrador dado.
     fn para_importar(borrador: &str) -> tempfile::TempDir {
         let (dir, mut examen) = carpeta();
         examen.pdfs.insert("3_Otro.pdf".into(), tema("Otro", &["lssi"]));
@@ -1356,7 +1299,6 @@ DPD es el Delegado de Protección de Datos.
 @ 2
 ";
 
-    /// La carpeta con `examen.json`, `conceptos.json` con `rgpd-brecha-plazo`, y el borrador de conceptos dado.
     fn para_importar_conceptos(borrador: &str) -> tempfile::TempDir {
         let dir = para_importar(borrador);
         escribir(&dir.path().join("conceptos.json"), &base()).unwrap();
@@ -1476,7 +1418,6 @@ DPD es el Delegado de Protección de Datos.
         // 100 puntos a 200 ppp son 278 píxeles: el ancho va en los bytes 26 y 27 del WebP con pérdida.
         let webp = fs::read(paginas.join("1_Legislacion-2.webp")).unwrap();
         assert_eq!(u16::from_le_bytes(webp[26..28].try_into().unwrap()) & 0x3fff, 278);
-        // Un form feed cierra cada página del texto.
         assert_eq!(fs::read_to_string(dir.path().join("texto/2 _Teoría.txt")).unwrap().matches('\x0c').count(), 2);
     }
 
@@ -1531,7 +1472,6 @@ Compara la LSSI y el RGPD.
 - rgpd-3
 ";
 
-    /// La carpeta con `examen.json`, `preguntas.json` con `rgpd-007`, `desarrollo.json` con `rgpd-d002`, y el borrador.
     fn para_importar_desarrollo(borrador: &str) -> tempfile::TempDir {
         let dir = para_importar(borrador);
         escribir(&dir.path().join("desarrollo.json"), &vec![desarrollo("rgpd-d002", Forma::Objeto, 0..4)]).unwrap();
@@ -1583,8 +1523,6 @@ Compara la LSSI y el RGPD.
         }
     }
 
-    /// La carpeta con `examen.json` con una razón de `sin_pregunta` en `1_Legislacion.pdf`, y `preguntas.json` con
-    /// `r1` de `rgpd` y `e1` de `ens`.
     fn para_un_lote() -> (tempfile::TempDir, Examen) {
         let (dir, mut examen) = carpeta();
         let c = dir.path();
@@ -1609,7 +1547,6 @@ Compara la LSSI y el RGPD.
         preparar(c, Tipo::Test, &apartados).unwrap();
         let banco: Vec<Pregunta> = leer(&c.join("preguntas.json")).unwrap();
         assert_eq!(banco.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["e1"]);
-        // `sin_pregunta` mira las páginas de los conceptos, y es del lote de conceptos.
         assert_eq!(leer::<Examen>(&c.join("examen.json")).unwrap().sin_pregunta, examen.sin_pregunta);
         let t = c.join("trabajo/rgpd");
         assert!(t.join("pdfs/1_Legislacion.pdf").exists());

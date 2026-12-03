@@ -5,7 +5,6 @@
 
   let { inicio, desarrollo, objetivo, error, onobjetivo, onempezar, ondesarrollo, onseleccion }: {
     inicio: Inicio | null;
-    // Sin banco de desarrollo, `undefined`, y el botón no sale.
     desarrollo: CifraDeDesarrollo | undefined;
     objetivo: number;
     error: string;
@@ -15,7 +14,6 @@
     onseleccion: (seleccion: Par[]) => void;
   } = $props();
 
-  // Los pares marcados, con los `apartados` del tema `t` en `marcado`.
   function marcar(temas: TemaDelInicio[], t: TemaDelInicio, apartados: string[], marcado: boolean) {
     onseleccion(
       temas.flatMap((u) =>
@@ -26,7 +24,6 @@
     );
   }
 
-  // La tarjeta de los temas, plegada o no, se recuerda entre visitas. Un tema empieza con sus apartados plegados.
   const clavePlegados = "temas-plegados";
   let plegados = $state(localStorage.getItem(clavePlegados) === "si");
   function plegar() {
@@ -36,7 +33,6 @@
   let abiertos = $state<string[]>([]);
   const abrir = (pdf: string) => (abiertos = abiertos.includes(pdf) ? abiertos.filter((p) => p !== pdf) : [...abiertos, pdf]);
 
-  // Las preguntas de desarrollo que sabes y las que hay en los `apartados` del tema `pdf`, o "" si no hay ninguna.
   function deDesarrollo(pdf: string, apartados: string[]): string {
     const pares = desarrollo?.pares.filter((p) => p.pdf === pdf && apartados.includes(p.apartado)) ?? [];
     const hay = pares.reduce((n, p) => n + p.hay, 0);
@@ -44,7 +40,6 @@
   }
 </script>
 
-<!-- Como en el test, los botones de empezar van en un pie fijo, y lo de arriba corre por encima. -->
 <main class="mx-auto flex h-dvh max-w-[560px] flex-col">
   <div class="min-h-0 flex-1 overflow-auto p-4">
     <p class="flex items-center gap-3 text-[13px] text-tenue"><a class="volver mr-auto" href="/">← Exámenes</a><Pomodoro /></p>
@@ -60,7 +55,6 @@
           <i class="bg-aviso" style:flex={t.no_sabes}></i>
           <i class="bg-linea" style:flex={t.sin_ver}></i>
         </div>
-        <!-- Los puntos de color son la leyenda de la barra. -->
         <dl class="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[13px] text-tenue">
           <dt class="font-semibold text-texto">Test</dt>
           <dd class="flex flex-wrap gap-x-2.5">
@@ -92,7 +86,6 @@
             {@render cifra(`${t.hoy} %`, t.sabes)}
             <div>
               <span class="text-[14px] font-bold text-aviso">{t.sesiones}</span>
-              <!-- La flecha: una línea con su punta a la derecha. -->
               <i
                 class="relative mt-1 block h-0.5 bg-aviso after:absolute after:-top-[5px] after:-right-0.5 after:border-[6px] after:border-r-0 after:border-transparent after:border-l-aviso"
               ></i>
@@ -122,7 +115,6 @@
                 indeterminate={marcados > 0 && marcados < tema.apartados.length}
                 onchange={(e) => marcar(inicio.temas, tema, tema.apartados.map((a) => a.apartado), e.currentTarget.checked)}
               />
-              <!-- El espacio duro tras el número deja "1." en la línea de su primera palabra. -->
               <span class="min-w-0 flex-1">
                 <span class="block font-semibold">{tema.nombre.replace(/^(\S+\.) /, "$1\u00a0")}</span>
                 <span class="block text-[13px] text-tenue tabular-nums">{tema.sabes}/{tema.preguntas} preguntas{deDesarrollo(

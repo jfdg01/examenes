@@ -1,6 +1,3 @@
-//! Las funciones de `nucleo` que llama la interfaz. `ahora` va en milisegundos desde 1970, como `Date.now()`.
-//! Un dato que no encaja con su tipo lanza un error en JavaScript.
-
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use tsify::{Ts, Tsify};
@@ -27,12 +24,10 @@ fn dar<T: Tsify + Serialize>(rust: T) -> Js<T> {
     Ok(Ts::from_rust(&rust)?)
 }
 
-/// Los pares marcados. Sin selección, todo está marcado.
 fn pares(seleccion: Option<Vec<Ts<Par>>>) -> Result<Option<Vec<Par>>, JsError> {
     seleccion.map(|s| s.into_iter().map(leer).collect()).transpose()
 }
 
-/// Los datos con solo los bancos de la selección.
 fn de_la_seleccion(datos: Ts<Datos>, seleccion: Option<Vec<Ts<Par>>>) -> Result<Datos, JsError> {
     let d = leer(datos)?;
     let s = pares(seleccion)?;
@@ -47,7 +42,6 @@ fn en_segundos(ahora: f64) -> i64 {
     (ahora / 1000.0) as i64
 }
 
-/// La semilla del azar es la hora.
 fn azar(ahora: f64) -> crate::Azar {
     crate::Azar::new(ahora as u64)
 }
@@ -118,7 +112,6 @@ pub fn restaurar(datos: Ts<Datos>, guardado: Ts<Guardado>, ahora: f64) -> Result
     crate::restaurar(&leer(datos)?, &leer(guardado)?, en_segundos(ahora), &mut azar(ahora)).map(dar).transpose()
 }
 
-/// Las preguntas de desarrollo de la selección. Sin banco de desarrollo, `undefined`.
 #[wasm_bindgen]
 pub fn cifra_de_desarrollo(
     datos: Ts<Datos>,
@@ -177,7 +170,6 @@ pub fn responder(id: String, texto: String, ahora: f64) -> Result<Vec<Ts<LineaDe
     crate::desarrollo::responder(&id, &texto, ahora).into_iter().map(dar).collect()
 }
 
-/// La corrección de la respuesta de `id` dada en `ts`, el texto de su línea de respuesta.
 #[wasm_bindgen]
 pub fn corregir_respuesta(id: String, ts: String, nota: Ts<NotaDeDesarrollo>, ahora: f64) -> Js<LineaDeDesarrollo> {
     let ahora = jiff::Timestamp::from_second(en_segundos(ahora))?;
@@ -203,7 +195,6 @@ pub fn restaurar_desarrollo(
     crate::desarrollo::restaurar_desarrollo(&leer(datos)?, &leer(guardado)?, en_segundos(ahora)).map(dar).transpose()
 }
 
-/// Las columnas del PC antes de mover un tirador.
 #[wasm_bindgen]
 pub fn columnas() -> Js<Columnas> {
     dar(Columnas::default())

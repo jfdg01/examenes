@@ -1,5 +1,3 @@
-//! Cada test crea una raíz temporal de exámenes, arranca el servidor y le habla por HTTP.
-
 use std::fs;
 use std::path::Path;
 
@@ -372,7 +370,6 @@ async fn una_pregunta_editada_entra_en_preguntas_json_con_su_id() {
     let banco = inicio(&url, "ln").await["banco"].clone();
     assert_eq!(banco[2], q);
     assert_eq!(banco.as_array().unwrap().len(), 6);
-    // El archivo cambia solo en los textos editados, con el formato de `banco revision`.
     let esperado = BANCO_LN.replacen(&pregunta.to_string(), "\"¿Un enunciado editado?\"", 1).replacen(
         &distractor.to_string(),
         "\"Un distractor editado\"",
@@ -406,7 +403,6 @@ async fn una_edicion_mal_formada_no_toca_preguntas_json() {
     assert_eq!(fs::read_to_string(raiz.path().join("ln/preguntas.json")).unwrap(), BANCO_LN);
 }
 
-/// Copia el examen de prueba, con conceptos y desarrollo, en `<raiz>/prueba`.
 fn crear_prueba(raiz: &Path) -> std::path::PathBuf {
     let origen = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/datos/prueba");
     let dir = raiz.join("prueba");
@@ -469,7 +465,6 @@ async fn un_temporal_a_medio_escribir_deja_el_archivo_viejo_entero() {
         || fs::read_dir(&dir).unwrap().filter(|e| e.as_ref().unwrap().file_name().to_string_lossy().ends_with(".tmp")).count();
     assert_eq!(temporales(), 0, "la escritura renombra su temporal");
 
-    // Un corte a mitad de la escritura deja el temporal cortado, y no toca el archivo.
     fs::write(dir.join(".ronda.json.tmp"), "{\"guardada\": \"2026-11-2").unwrap();
     assert_eq!(ronda(&url).await, g("2026-11-21T10:00:00Z"));
 

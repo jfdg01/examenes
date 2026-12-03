@@ -46,14 +46,11 @@
     restante: number;
     // La elección de esta pantalla. Una pregunta contestada antes de recargar la página no la tiene.
     eleccion: Eleccion | null;
-    // Sin respuesta, la pregunta espera su respuesta. La revisión desde el final cuenta como contestada.
     contestada: boolean;
-    // Las otras opciones de una pregunta contestada, plegadas en el móvil.
     abiertas: boolean;
     nota: string;
     notasVisibles: boolean;
     error: string;
-    // La hoja, que va al lado de las opciones.
     children: Snippet;
     onabandonar: () => void;
     oncontestar: (opcion: number | null, seguro: boolean) => void;
@@ -62,16 +59,12 @@
     onnotasvisibles: () => void;
     onverpagina: () => void;
     onsiguiente: () => void;
-    // La sesión corrige al momento, y el simulacro al final.
     corregida: boolean;
-    // La revisión desde el final, sin contestar.
     revision: boolean;
     marcas: Marca[];
-    // Guarda la edición en el servidor, y da un error o "".
     oneditar: (edicion: Edicion) => Promise<string>;
     onir: (k: number) => void;
     onterminar: () => void;
-    // El texto del botón grande: "Siguiente", "Terminar" o "Resultado".
     etiqueta: string;
   } = $props();
 
@@ -89,21 +82,16 @@
     onir(k);
   }
 
-  // El botón de copiar se marca un segundo después de copiar.
   let copiada = $state(false);
   async function copiar() {
-    // Sin permiso del portapapeles, el botón no se marca.
     if (!(await navigator.clipboard.writeText(q.copiar).then(() => true, () => false))) return;
     copiada = true;
     setTimeout(() => (copiada = false), 1000);
   }
 
-  // En el móvil, editar, la nota y copiar van en el menú «⋯». Un toque en un botón o fuera lo cierra.
   let mas = $state(false);
   let menu: HTMLElement;
-  // Los botones de la línea de arriba.
   const accion = "flex h-7 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border bg-tarjeta text-[12px]";
-  // Una respuesta del simulacro cambia hasta el final. La corregida queda fija.
   const fija = $derived(contestada && corregida);
   // En la sesión, «En blanco» parece no puntuar, y el botón dice «No la sé». En el simulacro, «En blanco» es la regla del examen.
   const enBlancoTexto = $derived(simulacro ? "En blanco" : "No la sé");
@@ -112,21 +100,16 @@
 
 <svelte:window onclick={(ev) => mas && !menu.contains(ev.target as Node) && (mas = false)} />
 
-<!-- En el PC, cada parte ocupa su área de la rejilla de la ronda, y el cuerpo deja pasar sus 2 columnas. -->
 <p
   class="m-0 flex items-center gap-2 px-3.5 pt-2 pb-1.5 text-[12px] whitespace-nowrap text-tenue pc:gap-1.5 pc:px-0 pc:pt-0 pc:pb-2.5 pc:text-[13px] pc:[grid-area:meta]"
 >
-  <!-- En el móvil, el texto pasa a una segunda línea antes que cortarse: los botones ocupan casi todo el ancho. -->
   <span class="donde min-w-0 flex-1 leading-tight whitespace-normal pc:truncate">
-    <!-- La posición en la ronda va en el botón de la cuadrícula. -->
     {#if revision}Revisión · {q.apartado}
     {:else if simulacro}{Math.floor(restante / 60)}:{String(restante % 60).padStart(2, "0")} · {q.apartado}
     {:else}{q.apartado} · {q.probabilidad}{/if}
   </span>
-  <!-- En un simulacro solo se ve su reloj. -->
   {#if !simulacro}<Pomodoro />{/if}
   <span class="relative flex pc:contents" bind:this={menu}>
-  <!-- El botón del menú lleva la marca de editar y de copiar, porque el menú se cierra al tocar. -->
   <button
     class={[accion, "pc:hidden", borrador ? "border-acento text-acento" : copiada ? "border-acierto text-acierto" : "border-linea text-tenue"]}
     title="Más"
@@ -162,7 +145,6 @@
   </button>
   </span>
   </span>
-  <!-- Cerrar va en la esquina, en rojo, para que no se confunda con los otros. -->
   <button
     class={[accion, "border-linea text-tenue hover:border-fallo hover:text-fallo"]}
     title={revision ? "Volver al resultado" : "Abandonar"}
@@ -238,7 +220,6 @@
         {/if}
       </div>
     {/each}
-    <!-- En el móvil, el botón en blanco y la ayuda van bajo la última opción, y se van al contestar. -->
     {#if !fija}
       <div class="pc:hidden">
         {@render botonEnBlanco()}
@@ -267,13 +248,10 @@
       ></textarea>
     {/if}
   </div>
-  <!-- La edición ya lleva la explicación, así que la hoja se oculta mientras dura. -->
   {#if !borrador}{@render children()}{/if}
 </div>
 <div class="border-t-2 border-linea px-3.5 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] pc:border-t-0 pc:p-0 pc:[grid-area:pie]">
-  <!-- En el PC, el botón en blanco de una pregunta corregida queda invisible, y la fila de debajo no salta. -->
   <div class={["hidden pc:block", fija && "invisible"]}>{@render botonEnBlanco()}</div>
-  <!-- En el móvil, la fila es siempre la página, la cuadrícula y el botón grande. Lo que aún no toca queda invisible. Las 2 columnas iguales centran la cuadrícula. -->
   <div class="grid grid-cols-[1fr_auto_1fr] gap-2 pc:hidden">
     <button
       class={["ver-pagina flex cursor-pointer justify-self-start items-center gap-1.5 rounded-[10px] border-2 border-linea bg-tarjeta px-3 text-[13px] whitespace-nowrap", !(contestada && corregida && q.pagina) && "invisible"]}
@@ -287,13 +265,11 @@
       onclick={onsiguiente}>{etiqueta}</button
     >
   </div>
-  <!-- En el PC, la fila es siempre anterior, la cuadrícula y siguiente. El botón grande de una pregunta corregida va en la hoja. -->
   <div class="hidden gap-2 pc:grid pc:grid-cols-[1fr_auto_1fr]">
     <button class={flecha} disabled={i === 0} onclick={() => onir(i - 1)}>‹ Anterior</button>
     {@render rejilla()}
     <button class={flecha} disabled={i === total - 1} onclick={() => onir(i + 1)}>Siguiente ›</button>
   </div>
-  <!-- En el PC, la ayuda va bajo la fila, y su hueco no queda entre el botón en blanco y la fila. -->
   {#if !fija}<p class="m-0 mt-4 hidden text-center text-[13px] text-tenue pc:block">{@render ayuda()}</p>{/if}
   {#if error}<p class="m-0 mt-1 text-center text-[12px] text-aviso pc:text-left">{error}</p>{/if}
 </div>
@@ -307,7 +283,6 @@
     <Cuadricula {marcas} {i} onir={ir} />
     {#if !revision}
       {@const faltan = marcas.filter((m) => m === "falta").length}
-      <!-- Terminar queda gris hasta que la ronda no tiene preguntas sin contestar. -->
       <button
         class="mt-3.5 w-full cursor-pointer rounded-[10px] bg-acento p-3 text-[14px] font-semibold text-sobre-acento disabled:cursor-default disabled:bg-linea disabled:text-tenue"
         disabled={faltan > 0}
@@ -333,8 +308,6 @@
 
 {#snippet ayuda()}Si estás seguro, toca la respuesta.<br />Si dudas, toca «dudo».<br />Si no la sabes, toca «{enBlancoTexto}».{/snippet}
 
-<!-- Los iconos de la app: un trazo de 24 × 24. -->
-<!-- El botón de la cuadrícula, con la posición en la ronda. -->
 {#snippet rejilla()}
   <button
     class="flex shrink-0 cursor-pointer items-center justify-center gap-2 self-stretch rounded-[10px] border-2 border-linea bg-tarjeta px-3 py-2 text-[15px] font-semibold whitespace-nowrap text-texto"

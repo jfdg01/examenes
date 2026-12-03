@@ -4,7 +4,6 @@
   let { onmover, onsoltar }: { onmover: (tirador: Tirador, x: number) => void; onsoltar: () => void } = $props();
 </script>
 
-<!-- Cada tirador es una franja de 24 px en el PC. El separador muestra su línea, y el asa sale al pasar el ratón. -->
 {#each ["L", "S", "R"] as const as k (k)}
   <div
     class={[

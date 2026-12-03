@@ -3,7 +3,6 @@
   import Cuadricula, { aviso, type Marca } from "./Cuadricula.svelte";
   import type { PreguntaDeDesarrolloDeSesion } from "./nucleo/nucleo.js";
 
-  // Una pregunta de desarrollo del simulacro: el enunciado y el cuadro de texto. El modelo y los puntos salen al final.
   let { q, i, total, restante, texto, marcas, ontexto, onir, onterminar, onabandonar }: {
     q: PreguntaDeDesarrolloDeSesion;
     i: number;

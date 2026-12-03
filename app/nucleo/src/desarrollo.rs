@@ -1,4 +1,4 @@
-//! La sesión de desarrollo, con su historial `desarrollo.jsonl` y su estado de FSRS, aparte del test (ADR 0006).
+// ADR-0006
 
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
@@ -6,7 +6,6 @@ use tsify::Tsify;
 
 use crate::{Azar, Concepto, Estado, Examen, OTRA_SESION, Pagina, Par, PreguntaDeDesarrollo, Resultado, en_porcentaje};
 
-/// La nota de FSRS de una respuesta de desarrollo: "No la sabía", "A medias" o "La sabía".
 #[derive(Deserialize, Serialize, Tsify, Clone, Copy, PartialEq, Debug)]
 pub enum NotaDeDesarrollo {
     Again,
@@ -14,7 +13,6 @@ pub enum NotaDeDesarrollo {
     Good,
 }
 
-/// Una línea de `desarrollo.jsonl`: una respuesta con su texto, o la corrección de la respuesta de `id` y `ts`.
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
 #[serde(untagged)]
 pub enum LineaDeDesarrollo {
@@ -31,7 +29,6 @@ pub struct RespuestaDeDesarrollo {
     pub texto: String,
 }
 
-/// `ts` es el de su respuesta. Una respuesta con el cuadro vacío no tiene línea de respuesta, solo su corrección.
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct CorreccionDeDesarrollo {
@@ -44,7 +41,6 @@ pub struct CorreccionDeDesarrollo {
 }
 
 impl LineaDeDesarrollo {
-    /// La clave de unión: el `id` y el `ts` de una respuesta, y además `corregida` en una corrección.
     pub fn clave(&self) -> (&str, Timestamp, Option<Timestamp>) {
         match self {
             LineaDeDesarrollo::Respuesta(r) => (&r.id, r.ts, None),
@@ -60,7 +56,6 @@ impl LineaDeDesarrollo {
     }
 }
 
-/// Las líneas de una respuesta corregida en `ahora`. Un texto vacío no lleva línea de respuesta.
 pub fn calificar(id: &str, texto: &str, nota: NotaDeDesarrollo, ahora: Timestamp) -> Vec<LineaDeDesarrollo> {
     let respuesta = (!texto.trim().is_empty())
         .then(|| LineaDeDesarrollo::Respuesta(RespuestaDeDesarrollo { id: id.into(), ts: ahora, texto: texto.into() }));
@@ -68,8 +63,6 @@ pub fn calificar(id: &str, texto: &str, nota: NotaDeDesarrollo, ahora: Timestamp
     respuesta.into_iter().chain([correccion]).collect()
 }
 
-/// Las líneas de 2 historiales de desarrollo, en orden de hora. Una respuesta con el mismo `id` y `ts` entra una vez,
-/// y una corrección con el mismo `id`, `ts` y `corregida` también.
 pub fn unir_desarrollo(a: &[LineaDeDesarrollo], b: &[LineaDeDesarrollo]) -> Vec<LineaDeDesarrollo> {
     let mut vistas = std::collections::HashSet::new();
     let mut u: Vec<LineaDeDesarrollo> = a.iter().chain(b).filter(|l| vistas.insert(l.clave())).cloned().collect();
@@ -79,8 +72,6 @@ pub fn unir_desarrollo(a: &[LineaDeDesarrollo], b: &[LineaDeDesarrollo]) -> Vec<
 
 type Estados<'a> = std::collections::HashMap<&'a str, Estado>;
 
-/// El estado de cada pregunta corregida del banco, por su `id`. De cada respuesta cuenta su corrección más nueva,
-/// a la hora de la respuesta. Again es una fallada, Hard un acierto con duda y Good un acierto seguro.
 fn estados<'a>(desarrollo: &'a [PreguntaDeDesarrollo], historial: &[LineaDeDesarrollo]) -> Estados<'a> {
     let mut nota: std::collections::BTreeMap<(Timestamp, &str), &CorreccionDeDesarrollo> = Default::default();
     for l in historial {
@@ -103,7 +94,6 @@ fn estados<'a>(desarrollo: &'a [PreguntaDeDesarrollo], historial: &[LineaDeDesar
     estado
 }
 
-/// La nota como una respuesta de test: Again es un fallo, Hard un acierto con "dudo", y Good un acierto con "seguro".
 fn como_respuesta(nota: NotaDeDesarrollo) -> (Resultado, bool) {
     match nota {
         NotaDeDesarrollo::Again => (Resultado::Fallo, false),
@@ -112,7 +102,6 @@ fn como_respuesta(nota: NotaDeDesarrollo) -> (Resultado, bool) {
     }
 }
 
-/// Un punto de la solución: su concepto, la idea y su página.
 #[derive(Serialize, Deserialize, Tsify, Clone, PartialEq, Debug)]
 pub struct Punto {
     pub concepto: String,
@@ -120,11 +109,9 @@ pub struct Punto {
     pub pagina: Option<Pagina>,
 }
 
-/// Una pregunta de la sesión de desarrollo, con lo que muestran la pregunta y su solución.
 #[derive(Serialize, Deserialize, Tsify, Clone, PartialEq, Debug)]
 pub struct PreguntaDeDesarrolloDeSesion {
     pub id: String,
-    /// El nombre del apartado.
     pub apartado: String,
     pub enunciado: String,
     pub modelo: String,
@@ -138,12 +125,10 @@ pub struct PreguntaDeDesarrolloDeSesion {
     pub vuelve_tras_good: String,
 }
 
-/// El PDF de cada concepto, por su `id`.
 fn pdfs(conceptos: &[Concepto]) -> std::collections::HashMap<&str, &str> {
     conceptos.iter().map(|c| (c.id.as_str(), c.fuente.pdf.as_str())).collect()
 }
 
-/// Si la pregunta está en el apartado `apartado` del tema `pdf`: es de ese apartado, y algún punto sale de ese PDF.
 fn en(
     examen: &Examen,
     pdfs: &std::collections::HashMap<&str, &str>,
@@ -154,7 +139,6 @@ fn en(
     q.apartado == apartado && q.puntos.iter().any(|c| pdfs.get(c.as_str()) == Some(&pdf)) && examen.pdfs.contains_key(pdf)
 }
 
-/// Las preguntas de desarrollo de los pares marcados. Sin selección, todo el banco.
 pub fn desarrollo_de_la_seleccion(
     examen: &Examen,
     desarrollo: &[PreguntaDeDesarrollo],
@@ -169,19 +153,15 @@ pub fn desarrollo_de_la_seleccion(
         .collect()
 }
 
-/// Las preguntas de desarrollo que sabes y las que hay, para el inicio.
 #[derive(Serialize, Tsify, PartialEq, Debug)]
 pub struct CifraDeDesarrollo {
-    /// Las preguntas de la sesión de desarrollo de la selección.
     pub sesion: u32,
-    /// Las preguntas de desarrollo del simulacro de la selección.
     pub simulacro: u32,
     /// Las respuestas sin corregir del examen entero, de cualquier selección.
     pub sin_corregir: u32,
     /// Las preguntas de la selección vistas y no vencidas, como el "sabes" del test.
     pub sabes: u32,
     pub hay: u32,
-    /// La cuenta de cada apartado de cada tema, de todo el banco.
     pub pares: Vec<CuentaDelPar>,
 }
 
@@ -193,7 +173,6 @@ pub struct CuentaDelPar {
     pub hay: u32,
 }
 
-/// La cifra de la selección en `ahora`, en segundos desde 1970. Sin banco de desarrollo, no hay cifra.
 pub fn cifra_de_desarrollo(
     examen: &Examen,
     desarrollo: &[PreguntaDeDesarrollo],
@@ -233,8 +212,6 @@ pub fn cifra_de_desarrollo(
     })
 }
 
-/// Las líneas de una respuesta del simulacro, dada en `ahora`. Un texto vacío lleva su corrección Again, y un texto
-/// con contenido queda sin corregir.
 pub fn responder(id: &str, texto: &str, ahora: Timestamp) -> Vec<LineaDeDesarrollo> {
     if texto.trim().is_empty() {
         return calificar(id, texto, NotaDeDesarrollo::Again, ahora);
@@ -242,7 +219,6 @@ pub fn responder(id: &str, texto: &str, ahora: Timestamp) -> Vec<LineaDeDesarrol
     vec![LineaDeDesarrollo::Respuesta(RespuestaDeDesarrollo { id: id.into(), ts: ahora, texto: texto.into() })]
 }
 
-/// La corrección en `ahora` de la respuesta de `id` y `ts`.
 pub fn corregir_respuesta(id: &str, ts: Timestamp, nota: NotaDeDesarrollo, ahora: Timestamp) -> LineaDeDesarrollo {
     LineaDeDesarrollo::Correccion(CorreccionDeDesarrollo { id: id.into(), ts, nota, corregida: ahora })
 }
@@ -267,7 +243,6 @@ pub fn sin_corregir(historial: &[LineaDeDesarrollo]) -> Vec<&RespuestaDeDesarrol
     r
 }
 
-/// `n` preguntas de desarrollo al azar, para el simulacro.
 pub(crate) fn al_azar(
     examen: &Examen,
     desarrollo: &[PreguntaDeDesarrollo],
@@ -285,9 +260,6 @@ pub(crate) fn al_azar(
 
 const TAMANO: usize = 4;
 
-/// La sesión de 4: las falladas, del fallo más viejo al más nuevo, las demás vencidas, las sin ver, y las no vencidas.
-/// Las vencidas y las no vencidas van de la menor probabilidad de acierto a la mayor, y el azar rompe los empates.
-/// `ahora` va en segundos desde 1970.
 pub fn sesion_de_desarrollo(
     examen: &Examen,
     desarrollo: &[PreguntaDeDesarrollo],
@@ -344,7 +316,6 @@ fn de_la_ronda(
     }
 }
 
-/// Lo que el estudiante hizo con una pregunta de una sesión de desarrollo: su nota, o «Corregir luego».
 #[derive(Deserialize, Serialize, Tsify, Clone, Copy, PartialEq, Debug)]
 pub enum Hecha {
     Again,
@@ -365,7 +336,6 @@ pub struct RondaDeDesarrollo {
     pub hechas: Vec<Option<Hecha>>,
 }
 
-/// Una sesión de desarrollo a medias, con una entrada de `hechas` por pregunta.
 #[derive(Serialize, Tsify)]
 pub struct DesarrolloAMedias {
     pub preguntas: Vec<PreguntaDeDesarrolloDeSesion>,
@@ -373,7 +343,6 @@ pub struct DesarrolloAMedias {
     pub hechas: Vec<Option<Hecha>>,
 }
 
-/// Las preguntas y los textos de una ronda guardada, o nada si un id no está en el banco de desarrollo.
 pub(crate) fn de_la_ronda_guardada(
     d: &crate::Datos,
     r: &RondaDeDesarrollo,
@@ -435,7 +404,6 @@ mod tests {
         }
     }
 
-    /// `d0`, `d1`… en SSH, con el punto `c0`, `c1`… cada una.
     fn banco_de(n: usize) -> Vec<PreguntaDeDesarrollo> {
         (0..n).map(|i| pregunta(&format!("d{i}"), "ssh", &format!("c{i}"))).collect()
     }
@@ -466,7 +434,6 @@ mod tests {
         Timestamp::from_second(s).unwrap()
     }
 
-    /// Una respuesta en `ts` con su corrección en `corregida`.
     fn corregida(id: &str, ts: i64, nota: NotaDeDesarrollo, corregida: i64) -> Vec<LineaDeDesarrollo> {
         vec![
             LineaDeDesarrollo::Respuesta(RespuestaDeDesarrollo { id: id.into(), ts: hora(ts), texto: "mi texto".into() }),
@@ -547,7 +514,6 @@ mod tests {
     #[test]
     fn la_union_cuenta_una_vez_cada_linea_con_la_misma_clave() {
         let a = [corregida("d0", 100, NotaDeDesarrollo::Hard, 100), corregida("d1", 50, NotaDeDesarrollo::Good, 50)].concat();
-        // La misma respuesta de d0, con su corrección vieja y una nueva.
         let b =
             [corregida("d0", 100, NotaDeDesarrollo::Hard, 100), corregida("d0", 100, NotaDeDesarrollo::Good, 200)[1..].to_vec()]
                 .concat();
@@ -575,7 +541,6 @@ mod tests {
 
     #[test]
     fn la_sesion_lleva_4_las_falladas_primero_despues_las_vencidas_las_sin_ver_y_las_que_sabes() {
-        // d0 y d1 sabidas hoy, d2 vencida hace mucho, d3 y d4 falladas (d4 primero), d5 sin ver.
         let historial = [
             corregida("d0", 100 * DIA, NotaDeDesarrollo::Good, 100 * DIA),
             corregida("d1", 100 * DIA, NotaDeDesarrollo::Good, 100 * DIA),

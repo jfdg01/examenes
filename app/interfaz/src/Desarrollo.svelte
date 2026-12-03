@@ -26,9 +26,7 @@
     i: number;
     total: number;
     texto: string;
-    // Lo hecho con la pregunta, que entonces se ve sin cambiarla.
     hecha: Hecha | undefined;
-    // La respuesta modelo está abierta.
     solucion: boolean;
     nota: string;
     notasVisibles: boolean;
@@ -63,7 +61,6 @@
     <button class={["ver-nota", accion, notasVisibles ? "border-acento text-acento" : "border-linea text-tenue"]} title="Mostrar u ocultar la nota" onclick={onnotasvisibles}>
       {@render icono("M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5zM15 3v4a2 2 0 0 0 2 2h4M7 13h7M7 17h4")}
     </button>
-    <!-- Cerrar va en la esquina, en rojo, como en la pregunta de test. -->
     <button class={[accion, "border-linea text-tenue hover:border-fallo hover:text-fallo"]} title="Abandonar" onclick={onabandonar}>
       {@render icono("M6 6l12 12M18 6L6 18", 2.5)}
     </button>
@@ -80,7 +77,6 @@
         oninput={(e) => onnota(e.currentTarget.value)}
       ></textarea>
     {/if}
-    <!-- Con la solución abierta, el texto queda al lado de la respuesta modelo en el PC, y encima en el móvil. -->
     <div class={["gap-4", solucion && "pc:grid pc:grid-cols-2"]}>
       <div>
         {#if solucion}<p class="m-0 mb-1 text-[12px] text-tenue">Tu respuesta</p>{/if}
@@ -104,7 +100,6 @@
       <p class="mt-4 mb-1 text-[12px] text-tenue">Los puntos</p>
       <ul class="puntos m-0 list-none p-0">
         {#each q.puntos as p, k (k)}
-          <!-- Como en la pregunta de test: el concepto y la fuente, que abre su página. -->
           <li class="border-b border-linea py-1.5">
             {p.idea}
             <p class="m-0 mt-0.5 text-[12px] text-tenue">
@@ -121,7 +116,6 @@
     {/if}
     {#if error}<p class="my-3 text-[12px] text-aviso">{error}</p>{/if}
   </div>
-  <!-- Las notas van en una fila propia, y «Corregir luego» o «Ver respuesta modelo» entre las flechas. -->
   <div class="border-t-2 border-linea p-3 pb-[calc(12px+env(safe-area-inset-bottom))] pc:border-t-0 pc:px-0">
     {#if solucion && !hechaComo}
       <div class="mb-2 grid grid-cols-3 gap-2">
@@ -135,7 +129,6 @@
       {#if hechaComo}
         <p class={["hecha m-0 rounded-[10px] border-2 bg-tarjeta px-2 py-2.5 text-center text-[15px] font-semibold", hechaComo[1]]}>{hechaComo[0]}</p>
       {:else if solucion}
-        <!-- Con la respuesta modelo delante se ve si cuesta corregirla. Un cuadro vacío no deja nada que corregir. -->
         <button
           class={["corregir-luego cursor-pointer rounded-[10px] border-2 border-dashed bg-tarjeta px-2 py-2.5 text-[15px] font-semibold disabled:cursor-default disabled:opacity-50", sinCorregir]}
           disabled={!texto.trim()}

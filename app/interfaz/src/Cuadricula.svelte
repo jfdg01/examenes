@@ -1,5 +1,4 @@
 <script lang="ts" module>
-  // La marca de una pregunta de la ronda. "contestada" es una respuesta del simulacro, sin corregir hasta el final.
   export type Marca = "falta" | "contestada" | "acierto" | "fallo" | "blanco";
   export const aviso = (n: number) => `Te ${n === 1 ? "falta 1 pregunta" : `faltan ${n} preguntas`}. Contéstala${n === 1 ? "" : "s"} para terminar.`;
 </script>
@@ -16,7 +15,6 @@
   };
 </script>
 
-<!-- Tantas columnas como filas, más o menos: 12 son 4 × 3, y 20 son 5 × 4. -->
 <div class="cuadricula mx-auto grid w-fit gap-2" style:grid-template-columns="repeat({Math.ceil(Math.sqrt(marcas.length))}, 3.25rem)">
   {#each marcas as m, k (k)}
     <button

@@ -1,4 +1,3 @@
-//! La lógica de la app. `nucleo` no lee archivos ni la red.
 
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
@@ -7,23 +6,16 @@ use tsify::Tsify;
 pub mod desarrollo;
 pub mod wasm;
 
-/// Las cifras de un examen, de `examen.json`.
 #[derive(Deserialize, Serialize, Tsify, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Examen {
     pub titulo: String,
-    /// Las preguntas del examen real.
     pub preguntas: u32,
-    /// Las opciones de cada pregunta.
     pub opciones: u32,
-    /// La duración del examen real, con sus dos partes.
     pub minutos: u32,
-    /// La parte de un acierto que resta un fallo.
     pub penalizacion: f64,
-    /// La probabilidad de acierto con la que vence una pregunta. Se edita a mano.
     #[serde(default = "retencion")]
     pub retencion: f64,
-    /// Los temas, por el nombre de su PDF de `pdfs/`.
     pub pdfs: std::collections::BTreeMap<String, Tema>,
     /// El nombre de cada apartado, por su clave. Un apartado tiene un solo nombre, aunque salga en 2 temas.
     pub apartados: std::collections::BTreeMap<String, String>,
@@ -33,10 +25,8 @@ pub struct Examen {
     /// El banco es anterior a la regla de 3 preguntas por concepto, y no se reescribe: `banco comprobar` da esa cuenta como aviso, y no como error.
     #[serde(default)]
     pub congelado: bool,
-    /// Las preguntas de desarrollo del examen real. Sin ellas, el simulacro es solo de test.
     #[serde(default, skip_serializing_if = "es_cero")]
     pub desarrollo: u32,
-    /// Los puntos de cada parte del examen real.
     #[serde(default, skip_serializing_if = "Pesos::por_defecto")]
     pub pesos: Pesos,
 }
@@ -49,7 +39,6 @@ fn es_cero(n: &u32) -> bool {
     *n == 0
 }
 
-/// Los puntos del test y los del desarrollo. Un examen sin desarrollo da 10 puntos al test.
 #[derive(Deserialize, Serialize, Tsify, Clone, Copy, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Pesos {
@@ -69,7 +58,6 @@ impl Pesos {
     }
 }
 
-/// Un tema: un PDF del temario, con su nombre y las claves de sus apartados.
 #[derive(Deserialize, Serialize, Tsify, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Tema {
@@ -77,14 +65,12 @@ pub struct Tema {
     pub apartados: Vec<String>,
 }
 
-/// Un examen de la lista de la raíz, que abre `/<carpeta>/`.
 #[derive(Serialize, Tsify)]
 pub struct ExamenDeLaLista {
     pub carpeta: String,
     pub titulo: String,
 }
 
-/// Una pregunta del banco, de `preguntas.json`.
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Pregunta {
@@ -98,19 +84,16 @@ pub struct Pregunta {
     pub explicacion: String,
 }
 
-/// Un concepto de `conceptos.json`: una idea del temario, de la que salen sus preguntas de test y un punto de desarrollo.
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Concepto {
     /// El slug, como `transporte-ssh-clave-de-sesion`, o `sigla-…` para una sigla.
     pub id: String,
     pub apartado: String,
-    /// La idea en una frase que se entiende sola.
     pub idea: String,
     pub fuente: Fuente,
 }
 
-/// La forma de una pregunta de desarrollo: lo que pide su enunciado.
 #[derive(Deserialize, Serialize, Tsify, Clone, Copy, PartialEq, Debug)]
 #[serde(rename_all = "kebab-case")]
 pub enum Forma {
@@ -125,11 +108,9 @@ pub enum Forma {
     Criterio,
 }
 
-/// Una pregunta de `desarrollo.json`.
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct PreguntaDeDesarrollo {
-    /// Como `ssh-d001`.
     pub id: String,
     pub apartado: String,
     pub forma: Forma,
@@ -140,8 +121,6 @@ pub struct PreguntaDeDesarrollo {
     pub puntos: Vec<String>,
 }
 
-/// La página de cada pregunta de test, que es la de su concepto. Una pregunta de un examen congelado sin `conceptos.json`
-/// no tiene página, y está en cada tema que lleva su apartado.
 struct Paginas<'a> {
     examen: &'a Examen,
     de: std::collections::HashMap<&'a str, &'a Fuente>,
@@ -160,7 +139,6 @@ impl<'a> Paginas<'a> {
         self.examen.pdfs.get(pdf).is_some_and(|t| t.apartados.iter().any(|a| self.en(q, pdf, a)))
     }
 
-    /// Si la pregunta está en el apartado `apartado` del tema `pdf`.
     fn en(&self, q: &Pregunta, pdf: &str, apartado: &str) -> bool {
         q.apartado == apartado
             && match self.de(q) {
@@ -170,7 +148,6 @@ impl<'a> Paginas<'a> {
     }
 }
 
-/// La página del PDF de `pdfs/` que respalda una pregunta o un concepto.
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Fuente {
@@ -178,7 +155,6 @@ pub struct Fuente {
     pub pagina: u32,
 }
 
-/// Una línea de `respuestas.jsonl`. `ts` es la hora en ISO 8601 con `Z`, como `2026-11-04T12:41:22Z`.
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Respuesta {
@@ -197,27 +173,22 @@ pub struct Nota {
     pub texto: String,
 }
 
-/// Lo que el servidor da de un examen: sus cifras, su banco y su historial.
 #[derive(Deserialize, Serialize, Tsify)]
 pub struct Datos {
     pub examen: Examen,
-    /// Las preguntas de test.
     pub banco: Vec<Pregunta>,
     pub conceptos: Vec<Concepto>,
     pub desarrollo: Vec<PreguntaDeDesarrollo>,
     pub historial: Vec<Respuesta>,
-    /// Las líneas de `desarrollo.jsonl`.
     pub historial_de_desarrollo: Vec<desarrollo::LineaDeDesarrollo>,
 }
 
-/// FSRS-7 con los parámetros por defecto.
+// ADR-0004
 static FSRS: std::sync::LazyLock<fsrs::FSRS> = std::sync::LazyLock::new(fsrs::FSRS::default);
 
 const DIA: f32 = 86_400.0;
 const OTRA_SESION: &str = "vuelve en la próxima sesión";
 
-/// El estado de una pregunta vista: su memoria de FSRS, la hora de su última respuesta en segundos,
-/// y si esa respuesta fue un fallo o una pregunta en blanco.
 #[derive(Clone, Copy, Debug)]
 struct Estado {
     memoria: fsrs::MemoryState,
@@ -226,10 +197,8 @@ struct Estado {
 }
 
 impl Estado {
-    /// El estado tras una respuesta en `t`, desde el estado de antes, o desde una pregunta sin ver.
-    /// Un fallo y una pregunta en blanco son Again, un acierto con "dudo" es Hard, y un acierto con "seguro" es Good.
     fn tras(antes: Option<Estado>, resultado: Resultado, seguro: bool, t: i64) -> Estado {
-        // La retención cambia solo el intervalo de cada botón, que aquí no cuenta.
+        // ADR-0004
         let siguientes = FSRS
             .next_states_with_elapsed_days(antes.map(|e| e.memoria), 0.9, antes.map_or(0.0, |e| e.dias_hasta(t)))
             .expect("con los parámetros por defecto, FSRS da siempre una memoria finita");
@@ -241,22 +210,19 @@ impl Estado {
         Estado { memoria: siguiente.memory, ultima: t, fallada: resultado != Resultado::Acierto }
     }
 
-    /// Los días desde la última respuesta hasta `t`. Un reloj por detrás de la última respuesta da 0.
     fn dias_hasta(&self, t: i64) -> f32 {
         t.saturating_sub(self.ultima).max(0) as f32 / DIA
     }
 
-    /// La probabilidad de acierto en `ahora`, de 0 a 1.
     fn probabilidad(&self, ahora: i64) -> f64 {
         FSRS.current_retrievability(self.memoria, self.dias_hasta(ahora)) as f64
     }
 
-    /// Una fallada vence siempre, aunque FSRS le dé unas horas: la sesión siguiente la saca primero.
+    // ADR-0004
     fn vencida(&self, ahora: i64, retencion: f64) -> bool {
         self.fallada || self.probabilidad(ahora) < retencion
     }
 
-    /// Cuándo vuelve la pregunta, visto desde `ahora`: cuando su probabilidad de acierto baje de la retención.
     fn vuelve(&self, ahora: i64, retencion: f64) -> String {
         let vence = self.ultima as f64 + FSRS.interval_at_retrievability(self.memoria, retencion as f32) as f64 * DIA as f64;
         let horas = ((vence - ahora as f64) / 3600.0).round();
@@ -272,19 +238,16 @@ impl Estado {
     }
 }
 
-/// La probabilidad de acierto de una pregunta en `ahora`, como `62 %`, o `sin ver`.
 fn en_porcentaje(estado: Option<&Estado>, ahora: i64) -> String {
     estado.map_or("sin ver".into(), |e| format!("{} %", (100.0 * e.probabilidad(ahora)).round()))
 }
 
-/// La respuesta a una pregunta de la ronda, con cuándo vuelve la pregunta tras ella.
 #[derive(Serialize, Tsify, PartialEq, Debug)]
 pub struct Correccion {
     pub respuesta: Respuesta,
     pub vuelve: String,
 }
 
-/// Corrige una pregunta de la ronda. Sin `opcion`, la pregunta queda en blanco, sin "seguro".
 pub fn corregir(q: &PreguntaDeSesion, opcion: Option<u32>, seguro: bool, ahora: Timestamp) -> Correccion {
     let resultado = match opcion {
         None => Resultado::Blanco,
@@ -303,14 +266,12 @@ pub fn corregir(q: &PreguntaDeSesion, opcion: Option<u32>, seguro: bool, ahora: 
     }
 }
 
-/// Los segundos que quedan de un simulacro que termina en `limite`. Las horas van en milisegundos.
 pub fn restante(limite: f64, ahora: f64) -> u32 {
     ((limite - ahora) / 1000.0).round().max(0.0) as u32
 }
 
 type Estados<'a> = std::collections::HashMap<&'a str, Estado>;
 
-/// El estado de cada pregunta vista del banco, por su `id`.
 fn estados<'a>(banco: &'a [Pregunta], historial: &[Respuesta]) -> Estados<'a> {
     let ids: std::collections::HashSet<&str> = banco.iter().map(|q| q.id.as_str()).collect();
     let mut ordenado: Vec<&Respuesta> = historial.iter().collect();
@@ -326,15 +287,12 @@ fn estados<'a>(banco: &'a [Pregunta], historial: &[Respuesta]) -> Estados<'a> {
     estado
 }
 
-/// Lo que muestra la pantalla del inicio.
 #[derive(Serialize, Tsify, PartialEq, Debug)]
 #[serde(tag = "estado")]
 pub enum Inicio {
     BancoVacio {
         titulo: String,
     },
-    /// `sesion` y `simulacro` son el número de preguntas de cada ronda con la selección, y la tarjeta usa solo la selección.
-    /// `parte` dice "Solo se muestran 3 de 5 temas" cuando falta algún par.
     Listo {
         titulo: String,
         sesion: u32,
@@ -345,7 +303,6 @@ pub enum Inicio {
     },
 }
 
-/// Un par de la selección: un apartado dentro de un tema, por el PDF del tema.
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Par {
@@ -353,7 +310,6 @@ pub struct Par {
     pub apartado: String,
 }
 
-/// Un tema en el inicio, con su número de preguntas, las que están en "sabes", y sus apartados.
 #[derive(Serialize, Tsify, PartialEq, Debug)]
 pub struct TemaDelInicio {
     pub pdf: String,
@@ -372,7 +328,6 @@ pub struct ApartadoDelInicio {
     pub marcado: bool,
 }
 
-/// Las preguntas de los pares marcados. Sin selección, todo el banco.
 pub fn de_la_seleccion(examen: &Examen, banco: &[Pregunta], conceptos: &[Concepto], seleccion: Option<&[Par]>) -> Vec<Pregunta> {
     let paginas = Paginas::new(examen, conceptos);
     banco.iter().filter(|q| seleccion.is_none_or(|s| s.iter().any(|p| paginas.en(q, &p.pdf, &p.apartado)))).cloned().collect()
@@ -386,8 +341,6 @@ fn distintos(banco: &[Pregunta]) -> u32 {
     banco.iter().map(|q| q.concepto.as_str()).collect::<std::collections::HashSet<_>>().len() as u32
 }
 
-/// La pantalla de la ronda. Del inicio sale una sesión, cada pregunta pasa de sin contestar a contestada,
-/// y la última lleva al final. El botón ✕ y el final vuelven al inicio.
 #[derive(Serialize, Tsify)]
 #[serde(tag = "estado")]
 pub enum Ronda {
@@ -396,8 +349,6 @@ pub enum Ronda {
     Final,
 }
 
-/// El inicio, con la tarjeta de la nota para sacar más de `objetivo` sobre 10.
-/// Sin selección, todo está marcado. Un par de la selección que no existe no cuenta. `ahora` va en segundos desde 1970.
 pub fn inicio(
     examen: &Examen,
     banco: &[Pregunta],
@@ -447,7 +398,6 @@ pub fn inicio(
 
 const TAMANO_SESION: usize = 12;
 
-/// El azar de la sesión, de una semilla: la misma semilla da el mismo orden.
 pub struct Azar(u64);
 
 impl Azar {
@@ -455,7 +405,6 @@ impl Azar {
         Azar(semilla)
     }
 
-    /// Un número de `0..n`, con SplitMix64.
     fn hasta(&mut self, n: usize) -> usize {
         self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mut z = self.0;
@@ -464,7 +413,6 @@ impl Azar {
         ((z ^ (z >> 31)) % n as u64) as usize
     }
 
-    /// Fisher-Yates.
     fn barajar<T>(&mut self, lista: &mut [T]) {
         for i in (1..lista.len()).rev() {
             lista.swap(i, self.hasta(i + 1));
@@ -472,41 +420,29 @@ impl Azar {
     }
 }
 
-/// Una pregunta de la sesión, con lo que muestran la pregunta y su solución.
 #[derive(Serialize, Deserialize, Tsify, Clone)]
 pub struct PreguntaDeSesion {
     pub id: String,
-    /// El nombre del apartado.
     pub apartado: String,
     pub concepto: String,
     pub pregunta: String,
     pub opciones: Vec<String>,
-    /// El índice de la opción correcta en `opciones`.
     pub correcta: u32,
     pub explicacion: String,
-    /// La probabilidad de acierto antes de contestar, como `62 %`, o `sin ver`.
     pub probabilidad: String,
-    /// Cuándo vuelve la pregunta con su estado de ahora, como `vuelve en 3 días`.
     pub vuelve: String,
-    /// Cuándo vuelve tras un acierto con "seguro", con "dudo", y tras un fallo o una pregunta en blanco.
     pub vuelve_tras_seguro: String,
     pub vuelve_tras_dudo: String,
     pub vuelve_tras_fallo: String,
-    /// La página de su concepto. Un examen sin `conceptos.json` no tiene página.
     pub pagina: Option<Pagina>,
-    /// La pregunta y sus opciones con su letra, sin la solución, para preguntar a otra herramienta.
     pub copiar: String,
 }
 
-/// La página de una pregunta de la ronda.
 #[derive(Serialize, Deserialize, Tsify, Clone, PartialEq, Debug)]
 pub struct Pagina {
-    /// El PDF y la página, como `2A _Teoría.pdf · pág. 7`.
     pub fuente: String,
     pub numero: u32,
-    /// La imagen de la página en `paginas/`, relativa a la página del examen.
     pub imagen: String,
-    /// El PDF abierto en la página.
     pub pdf: String,
 }
 
@@ -555,7 +491,6 @@ pub fn sesion(
     elegidas.into_iter().map(|q| de_la_ronda(examen, &paginas, q, &estado, ahora, azar)).collect()
 }
 
-/// La pregunta con sus opciones al azar, su probabilidad de acierto y cuándo vuelve.
 fn de_la_ronda(
     examen: &Examen,
     paginas: &Paginas,
@@ -586,7 +521,6 @@ fn de_la_ronda(
     }
 }
 
-/// La pregunta y sus opciones con su letra.
 fn para_copiar(pregunta: &str, opciones: &[String]) -> String {
     std::iter::once(format!("{pregunta}\n"))
         .chain(opciones.iter().zip('A'..).map(|(o, letra)| format!("{letra}) {o}")))
@@ -594,7 +528,6 @@ fn para_copiar(pregunta: &str, opciones: &[String]) -> String {
         .join("\n")
 }
 
-/// Los textos de una pregunta editada durante el test, con las opciones en el orden de la pantalla.
 #[derive(Deserialize, Tsify)]
 #[serde(deny_unknown_fields)]
 pub struct Edicion {
@@ -603,7 +536,6 @@ pub struct Edicion {
     pub explicacion: String,
 }
 
-/// La pregunta editada: la del banco, para `preguntas.json`, y la de la ronda, con sus opciones en el mismo sitio.
 #[derive(Serialize, Tsify)]
 pub struct Editada {
     pub banco: Pregunta,
@@ -640,7 +572,6 @@ pub fn editar(banco: &[Pregunta], q: &PreguntaDeSesion, e: &Edicion) -> Option<E
 #[derive(Serialize, Tsify)]
 pub struct Simulacro {
     pub segundos: u32,
-    /// Las preguntas de desarrollo, que van antes que las de test.
     pub desarrollo: Vec<desarrollo::PreguntaDeDesarrolloDeSesion>,
     pub preguntas: Vec<PreguntaDeSesion>,
 }
@@ -673,15 +604,12 @@ pub fn simulacro(d: &Datos, ahora: i64, azar: &mut Azar) -> Simulacro {
     }
 }
 
-/// `ronda.json`, y la ronda de `localStorage`: la ronda a medias, la selección y la hora del guardado, en ISO 8601 con `Z`.
-/// Sin ronda a medias, `ronda` es `None`.
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Guardado {
     #[tsify(type = "string")]
     pub guardada: Timestamp,
     pub ronda: Option<RondaGuardada>,
-    /// Los pares marcados. Sin selección, todo está marcado.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seleccion: Option<Vec<Par>>,
 }
@@ -704,12 +632,10 @@ pub struct RondaGuardada {
     pub desarrollo: Option<desarrollo::RondaDeDesarrollo>,
 }
 
-/// El guardado más nuevo. Con la misma hora gana `a`.
 pub fn gana(a: Guardado, b: Guardado) -> Guardado {
     if b.guardada > a.guardada { b } else { a }
 }
 
-/// Las respuestas de 2 historiales en orden de hora. Una respuesta con el mismo `id` y `ts` entra una vez.
 pub fn unir(a: &[Respuesta], b: &[Respuesta]) -> Vec<Respuesta> {
     let mut vistas = std::collections::HashSet::new();
     let mut u: Vec<Respuesta> = a.iter().chain(b).filter(|r| vistas.insert((&r.id, &r.ts))).cloned().collect();
@@ -717,8 +643,6 @@ pub fn unir(a: &[Respuesta], b: &[Respuesta]) -> Vec<Respuesta> {
     u
 }
 
-/// La ronda a medias de un guardado, con las preguntas del banco y un resultado por pregunta.
-/// La pregunta actual es la primera sin resultado. Un simulacro mixto lleva sus preguntas de desarrollo con su texto.
 #[derive(Serialize, Tsify)]
 pub struct RondaAMedias {
     pub preguntas: Vec<PreguntaDeSesion>,
@@ -765,7 +689,6 @@ pub fn restaurar(d: &Datos, guardado: &Guardado, ahora: i64, azar: &mut Azar) ->
     })
 }
 
-/// Lo que pasó en una pregunta: un acierto, un fallo o una pregunta en blanco.
 #[derive(Deserialize, Serialize, Tsify, Clone, Copy, PartialEq, Debug)]
 pub enum Resultado {
     Acierto,
@@ -773,8 +696,6 @@ pub enum Resultado {
     Blanco,
 }
 
-/// El cierre de un simulacro: sus preguntas de test, el resultado de las que tuvieron respuesta antes del límite, y la
-/// nota de cada pregunta de desarrollo, o nada si está sin corregir.
 #[derive(Deserialize, Serialize, Tsify)]
 pub struct Cierre {
     pub preguntas: u32,
@@ -783,14 +704,12 @@ pub struct Cierre {
     pub desarrollo: Vec<Option<desarrollo::NotaDeDesarrollo>>,
 }
 
-/// Una nota y los puntos que vale, con 2 decimales como mucho. Una nota sin corregir no tiene valor.
 #[derive(Serialize, Tsify, PartialEq, Debug)]
 pub struct Parte {
     pub nota: Option<String>,
     pub sobre: String,
 }
 
-/// El final del simulacro. Sin preguntas de desarrollo, el test vale el examen entero, y no hay más partes.
 #[derive(Serialize, Tsify, PartialEq, Debug)]
 pub struct NotaDelSimulacro {
     pub aciertos: u32,
@@ -806,8 +725,6 @@ fn decimal(x: f64) -> String {
     x.trim_end_matches('0').trim_end_matches('.').replace('.', ",")
 }
 
-/// La nota del simulacro. En el test, un fallo resta `penalizacion` aciertos, y cada pregunta sin resultado cuenta en
-/// blanco. En el desarrollo, Again vale 0, Hard la mitad de su pregunta y Good la pregunta entera.
 pub fn nota_del_simulacro(cierre: &Cierre, examen: &Examen) -> NotaDelSimulacro {
     let cuenta = |r| cierre.resultados.iter().filter(|&&x| x == r).count() as u32;
     let (aciertos, fallos) = (cuenta(Resultado::Acierto), cuenta(Resultado::Fallo));
@@ -839,21 +756,16 @@ pub fn nota_del_simulacro(cierre: &Cierre, examen: &Examen) -> NotaDelSimulacro 
     }
 }
 
-/// La tarjeta de la nota, con la barra del camino. Los porcentajes van redondeados.
 #[derive(Serialize, Tsify, PartialEq, Debug)]
 pub struct Tarjeta {
     pub sabes: u32,
     pub no_sabes: u32,
     pub sin_ver: u32,
-    /// La probabilidad de sacar el objetivo hoy, con la forma de las dudas que da más.
     pub hoy: u32,
-    /// Las preguntas en "sabes" que dan un 95 %.
     pub meta: u32,
-    /// "✓", "≈1 sesión", "≈n sesiones" o "? sesiones".
     pub sesiones: String,
 }
 
-/// La tarjeta de la nota para sacar más de `objetivo` sobre 10, en `ahora`.
 pub fn tarjeta(examen: &Examen, banco: &[Pregunta], historial: &[Respuesta], objetivo: f64, ahora: i64) -> Tarjeta {
     let (sabes, no_sabes, sin_ver) = cuenta(examen, banco, historial, ahora);
     let n = sabes + no_sabes + sin_ver;
@@ -865,7 +777,6 @@ pub fn tarjeta(examen: &Examen, banco: &[Pregunta], historial: &[Respuesta], obj
         meta += 1;
     }
     let faltan = meta - sabes;
-    // El ritmo: las preguntas que pasaron a "sabes" en las últimas respuestas, por sesión.
     let mut ordenado = historial.to_vec();
     ordenado.sort_by_key(|r| r.ts);
     let antes = cuenta(examen, banco, &ordenado[..ordenado.len().saturating_sub(VENTANA)], ahora).0;
@@ -896,7 +807,6 @@ pub fn tarjeta(examen: &Examen, banco: &[Pregunta], historial: &[Respuesta], obj
 /// y a ciegas en lo que no viste.
 fn acierto_de_una_duda(examen: &Examen, historial: &[Respuesta], no_sabes: u32, sin_ver: u32) -> f64 {
     let a_ciegas = 1.0 / examen.opciones as f64;
-    // Una pregunta en blanco no es una duda contestada.
     let dudas = historial.iter().filter(|r| !r.seguro && r.resultado != Resultado::Blanco).count();
     let aciertos = historial.iter().filter(|r| !r.seguro && r.resultado == Resultado::Acierto).count();
     let dudo = if dudas == 0 { a_ciegas } else { aciertos as f64 / dudas as f64 };
@@ -904,10 +814,8 @@ fn acierto_de_una_duda(examen: &Examen, historial: &[Respuesta], no_sabes: u32, 
 }
 
 const META: f64 = 0.95;
-/// Las respuestas que cuentan para el ritmo: 5 sesiones de 12.
 const VENTANA: usize = 60;
 
-/// Las preguntas en "sabes", en "no sabes" y sin ver, en `ahora`.
 fn cuenta(examen: &Examen, banco: &[Pregunta], historial: &[Respuesta], ahora: i64) -> (u32, u32, u32) {
     let estado = estados(banco, historial);
     let sabes = estado.values().filter(|e| !e.vencida(ahora, examen.retencion)).count();
@@ -919,9 +827,6 @@ fn binomial(n: u32, k: u32, p: f64) -> f64 {
     c * p.powi(k as i32) * (1.0 - p).powi((n - k) as i32)
 }
 
-/// La probabilidad de sacar más de `objetivo` si cada pregunta está en "sabes" con probabilidad `sabes`.
-/// Otra pregunta acierta con probabilidad `acierto`, o queda en blanco con `None`.
-/// El objetivo pide `objetivo × preguntas / 10` aciertos netos, y un fallo resta la penalización.
 fn probabilidad(sabes: f64, acierto: Option<f64>, objetivo: f64, examen: &Examen) -> f64 {
     let n = examen.preguntas;
     let netos = objetivo * n as f64 / 10.0;
@@ -943,7 +848,6 @@ fn probabilidad(sabes: f64, acierto: Option<f64>, objetivo: f64, examen: &Examen
     total
 }
 
-/// Las 2 columnas del PC, en partes del ancho de la ventana: el borde izquierdo, el separador y el borde derecho.
 #[derive(Deserialize, Serialize, Tsify, Clone, Copy, PartialEq, Debug)]
 pub struct Columnas {
     pub l: f64,
@@ -966,7 +870,6 @@ pub enum Tirador {
 
 const COLUMNA_MINIMA: f64 = 0.15;
 
-/// Lleva un tirador a `x`, sin dejar una columna más estrecha que `COLUMNA_MINIMA`.
 pub fn mover(c: Columnas, tirador: Tirador, x: f64) -> Columnas {
     match tirador {
         Tirador::L => Columnas { l: x.clamp(0.0, c.s - COLUMNA_MINIMA), ..c },
@@ -994,12 +897,10 @@ mod tests {
         pesos: Pesos { test: 10.0, desarrollo: 0.0 },
     };
 
-    /// Un banco de `n` conceptos `c0`, `c1`…, con una pregunta `q0`, `q1`… cada uno.
     fn banco_de(n: usize) -> Vec<Pregunta> {
         (0..n).map(|i| pregunta(&format!("q{i}"), &format!("c{i}"))).collect()
     }
 
-    /// Una respuesta por minuto, de `(pregunta, acierto, seguro)`.
     fn historial_de(respuestas: &[(usize, bool, bool)]) -> Vec<Respuesta> {
         respuestas
             .iter()
@@ -1011,7 +912,6 @@ mod tests {
             .collect()
     }
 
-    /// Una hora después de `historial_de`.
     const TRAS: i64 = 2 * 3600;
 
     fn cerca(a: f64, b: f64) {
@@ -1035,23 +935,18 @@ mod tests {
         let h = historial_de(&[(0, true, true), (1, false, false), (2, true, false)]);
         let t = tarjeta(&LN, &banco_de(10), &h, 5.0, TRAS);
         assert_eq!((t.sabes, t.no_sabes, t.sin_ver), (2, 1, 7));
-        // Una pregunta al 50 % y 7 al 25 %: 9/32.
         cerca(acierto_de_una_duda(&LN, &h, 1, 7), 9.0 / 32.0);
     }
 
     #[test]
     fn la_tarjeta_sigue_la_forma_de_las_dudas_con_la_probabilidad_mas_alta() {
-        // 10 preguntas que sabes y 10 con un fallo con dudo: contestar solo resta, y una duda acierta 0 %.
         let respuestas: Vec<_> = (0..10).map(|i| (i, true, true)).chain((10..20).map(|i| (i, false, false))).collect();
         let t = tarjeta(&LN, &banco_de(20), &historial_de(&respuestas), 5.0, TRAS);
-        // Dejar las dudas en blanco da un 59 %, y contestarlas un 25 %.
         assert_eq!(t.hoy, 59);
     }
 
     #[test]
     fn el_camino_cuenta_las_preguntas_para_un_95_y_las_sesiones_salen_del_ritmo() {
-        // Para un 10 con 20 preguntas solo valen 20 aciertos, así que el 95 % pide todas las preguntas.
-        // 4 preguntas nuevas en 4 respuestas son 12 por sesión, y faltan 16.
         let h = historial_de(&[(0, true, true), (1, true, true), (2, true, true), (3, true, true)]);
         let t = tarjeta(&LN, &banco_de(20), &h, 10.0, TRAS);
         assert_eq!((t.sabes, t.meta), (4, 20));
@@ -1060,7 +955,6 @@ mod tests {
 
     #[test]
     fn una_sola_sesion_va_en_singular() {
-        // 19 preguntas nuevas en 19 respuestas son 12 por sesión, y falta 1.
         let respuestas: Vec<_> = (0..19).map(|i| (i, true, true)).collect();
         let t = tarjeta(&LN, &banco_de(20), &historial_de(&respuestas), 10.0, TRAS);
         assert_eq!(t.sesiones, "≈1 sesión");
@@ -1068,7 +962,6 @@ mod tests {
 
     #[test]
     fn el_ritmo_cuenta_solo_las_60_ultimas_respuestas() {
-        // 10 preguntas nuevas en las 60 últimas respuestas son 2 por sesión, y faltan 50.
         let respuestas: Vec<_> = (0..50).map(|i| (i, true, true)).chain((0..50).map(|_| (0, true, true))).collect();
         let t = tarjeta(&LN, &banco_de(100), &historial_de(&respuestas), 10.0, TRAS);
         assert_eq!((t.sabes, t.meta), (50, 100));
@@ -1092,12 +985,10 @@ mod tests {
 
     #[test]
     fn sabes_es_una_pregunta_vista_y_no_vencida() {
-        // q0 acierta con "dudo", q1 falla tras un acierto, y una respuesta huérfana no cuenta.
         let mut h = historial_de(&[(0, true, true), (0, true, false), (1, true, true), (1, false, true)]);
         h.push(respuesta("x", "1970-01-01T01:00:00Z", true, true));
         let t = tarjeta(&LN, &banco_de(3), &h, 5.0, TRAS);
         assert_eq!((t.sabes, t.no_sabes, t.sin_ver), (1, 1, 1));
-        // Un mes después, q0 bajó de la retención y vence.
         let t = tarjeta(&LN, &banco_de(3), &h, 5.0, 30 * 86_400);
         assert_eq!((t.sabes, t.no_sabes, t.sin_ver), (0, 2, 1));
     }
@@ -1138,7 +1029,6 @@ mod tests {
     fn la_nota_suma_un_acierto_resta_la_penalizacion_de_un_fallo_y_no_cuenta_una_en_blanco() {
         use Resultado::*;
         let n = nota_del_simulacro(&cierre(4, &[Acierto, Acierto, Fallo, Blanco]), &con_penalizacion(0.25));
-        // (2 − 0,25) / 4 × 10 = 4,375.
         assert_eq!((n.aciertos, n.fallos, n.en_blanco, n.test.nota.as_deref()), (2, 1, 1, Some("4,38")));
         assert_eq!(nota_del_simulacro(&cierre(2, &[Acierto, Acierto]), &con_penalizacion(0.25)).test.nota.unwrap(), "10");
         assert_eq!(nota_del_simulacro(&cierre(2, &[Fallo, Blanco]), &con_penalizacion(0.25)).test.nota.unwrap(), "-1,25");
@@ -1161,13 +1051,11 @@ mod tests {
             resultados: vec![Resultado::Acierto, Resultado::Acierto, Resultado::Acierto, Resultado::Fallo],
             desarrollo,
         };
-        // Test: (3 − 0,5) / 4 × 5 = 3,125. Desarrollo: 0 + 1,25 / 2 + 1,25 + 1,25 = 3,125.
         let n = nota_del_simulacro(&mixto(vec![Some(Again), Some(Hard), Some(Good), Some(Good)]), &ps);
         let parte = |nota: &str, sobre: &str| Some(Parte { nota: Some(nota.into()), sobre: sobre.into() });
         assert_eq!((Some(n.test), n.desarrollo, n.total), (parte("3,13", "5"), parte("3,13", "5"), parte("6,25", "10")));
         let n = nota_del_simulacro(&mixto(vec![Some(Good), None, Some(Good), Some(Good)]), &ps);
         assert_eq!((n.desarrollo.unwrap().nota, n.total.unwrap().nota), (None, None));
-        // Sin preguntas de desarrollo, el test vale el examen entero.
         let n = nota_del_simulacro(&mixto(vec![]), &ps);
         assert_eq!((n.test.sobre.as_str(), n.test.nota.as_deref(), n.desarrollo), ("10", Some("6,25"), None));
     }
@@ -1194,10 +1082,8 @@ mod tests {
             c.len()
         };
         for semilla in 0..20 {
-            // 30 conceptos de 3 preguntas: 20 conceptos distintos.
             let grande: Vec<Pregunta> = (0..90).map(|i| pregunta(&format!("q{i}"), &format!("c{}", i / 3))).collect();
             assert_eq!(conceptos_de(&simulacro(&datos(&grande, &[]), 0, &mut Azar::new(semilla))), 20);
-            // 10 conceptos de 3 preguntas: los 10 conceptos, y 10 hermanas sin repetir pregunta.
             let corto = &grande[..30];
             let s = simulacro(&datos(corto, &[]), 0, &mut Azar::new(semilla));
             let mut ids: Vec<&str> = s.preguntas.iter().map(|q| q.id.as_str()).collect();
@@ -1339,7 +1225,6 @@ mod tests {
         Par { pdf: pdf.into(), apartado: apartado.into() }
     }
 
-    /// 2 temas: «Uno» con RGPD, y «Dos» con ENS y Riesgos. Un concepto por apartado, y 2 preguntas en ENS.
     fn temario() -> (Examen, Vec<Pregunta>, Vec<Concepto>) {
         let tema = |nombre: &str, apartados: &[&str]| Tema {
             nombre: nombre.into(),
@@ -1426,13 +1311,11 @@ mod tests {
         let Inicio::Listo { temas, .. } = inicio(&examen, &banco, &conceptos, &[], None, 5.0, TRAS) else { panic!() };
         assert_eq!(temas.iter().map(|t| t.preguntas).collect::<Vec<_>>(), [0, 1]);
         assert!(de_la_seleccion(&examen, &banco, &conceptos, Some(&[par("1.pdf", "ens")])).is_empty());
-        // Sin conceptos, la pregunta está en los 2 temas de su apartado.
         let Inicio::Listo { temas, .. } = inicio(&examen, &banco, &[], &[], None, 5.0, TRAS) else { panic!() };
         assert_eq!(temas.iter().map(|t| t.preguntas).collect::<Vec<_>>(), [1, 1]);
         assert_eq!(de_la_seleccion(&examen, &banco, &[], Some(&[par("1.pdf", "ens")])).len(), 1);
     }
 
-    /// La única pregunta del banco, como la muestra una sesión en `ahora`.
     fn la_pregunta(banco: &[Pregunta], historial: &[Respuesta], ahora: &str) -> PreguntaDeSesion {
         sesion(&LN, banco, &[], historial, ahora.parse::<Timestamp>().unwrap().as_second(), &mut Azar::new(1)).remove(0)
     }
@@ -1442,7 +1325,6 @@ mod tests {
         let banco = [pregunta("a1", "a")];
         let historial = [respuesta("a1", "2026-11-04T12:00:00Z", true, true)];
         let probabilidad = |ahora| la_pregunta(&banco, &historial, ahora).probabilidad;
-        // Un acierto con "seguro" en una pregunta sin ver es Good: FSRS-7 la deja en el 90 % a los 4,78 días.
         assert_eq!(probabilidad("2026-11-04T12:00:00Z"), "100 %");
         assert_eq!(probabilidad("2026-11-09T06:40:00Z"), "90 %");
         assert_eq!(la_pregunta(&banco, &[], AHORA).probabilidad, "sin ver");
@@ -1454,7 +1336,6 @@ mod tests {
 
     const AHORA: &str = "2026-11-04T13:00:00Z";
 
-    /// Un banco de `n` conceptos `<prefijo>0`, `<prefijo>1`…, con una pregunta cada uno.
     fn conceptos(prefijo: &str, n: usize) -> Vec<Pregunta> {
         (0..n).map(|i| pregunta(&format!("{prefijo}{i}-1"), &format!("{prefijo}{i}"))).collect()
     }
@@ -1475,7 +1356,6 @@ mod tests {
         ids
     }
 
-    /// Un fallo en cada pregunta, una por minuto: cada concepto vence en el acto.
     fn fallos(banco: &[Pregunta]) -> Vec<Respuesta> {
         banco.iter().enumerate().map(|(i, q)| respuesta(&q.id, &minuto(i as i64, 0), false, false)).collect()
     }
@@ -1498,7 +1378,6 @@ mod tests {
         let fallados = conceptos("f", 3);
         let vencidos = conceptos("v", 20);
         let sin_ver = conceptos("s", 5);
-        // Los vencidos, fallados y acertados el día antes, vencieron antes que los fallos, y aun así los fallados entran primero.
         let mut historial: Vec<Respuesta> = vencidos
             .iter()
             .enumerate()
@@ -1536,7 +1415,6 @@ mod tests {
 
     #[test]
     fn una_pregunta_fallada_vuelve_aunque_su_hermana_este_al_dia() {
-        // a1 falla y a2 acierta: a1 sigue fallada, y entra en la sesión antes que su hermana vencida.
         let banco = [pregunta("a1", "a"), pregunta("a2", "a")];
         let historial = [respuesta("a2", &minuto(0, 0), true, true), respuesta("a1", &minuto(1, 0), false, false)];
         let ahora = AHORA.parse::<Timestamp>().unwrap().as_second();
@@ -1548,7 +1426,6 @@ mod tests {
 
     #[test]
     fn una_hermana_sin_ver_entra_antes_que_un_concepto_sin_ver() {
-        // a1 está al día, y 12 conceptos sin ver compiten con a2 por los 12 huecos de la sesión.
         let banco = [vec![pregunta("a1", "a"), pregunta("a2", "a")], conceptos("b", 12)].concat();
         let historial = [respuesta("a1", &minuto(59, 0), true, true)];
         let ahora = AHORA.parse::<Timestamp>().unwrap().as_second();
@@ -1615,7 +1492,6 @@ mod tests {
 
     #[test]
     fn corregir_dice_cuando_vuelve_la_pregunta() {
-        // En una pregunta sin ver, FSRS-7 da 4,78 días a Good y 0,6 días a Hard hasta el 90 %.
         let q = &sesion(&LN, &[pregunta("a1", "a")], &[], &[], 0, &mut Azar::new(3))[0];
         let otra = (q.correcta + 1) % 4;
         let vuelve = |opcion, seguro| corregir(q, opcion, seguro, Timestamp::UNIX_EPOCH).vuelve;
@@ -1639,7 +1515,6 @@ mod tests {
         h.push(Respuesta { resultado: Resultado::Blanco, ..respuesta("q0", "1970-01-01T01:00:00Z", false, false) });
         let t = tarjeta(&LN, &banco_de(2), &h, 5.0, TRAS);
         assert_eq!((t.sabes, t.no_sabes), (1, 1));
-        // La única duda contestada es el acierto de q1.
         cerca(acierto_de_una_duda(&LN, &h, 1, 0), 1.0);
     }
 

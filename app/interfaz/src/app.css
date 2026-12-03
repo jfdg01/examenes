@@ -11,8 +11,6 @@
   font-weight: 600 800;
 }
 
-/* El corte del móvil y del PC: `pc:` aplica desde 900 px. La paleta es Gruvbox dark, la de la terminal. */
-
 @theme {
   --breakpoint-pc: 900px;
   --default-font-family: "JetBrains Mono", monospace;

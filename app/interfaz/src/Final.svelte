@@ -4,13 +4,11 @@
   import Pomodoro from "./Pomodoro.svelte";
 
   let { simulacro, nota, preguntas, desarrollo, error, onvolver, marcas, onrevisar, oncorregir }: {
-    // La cuadrícula corregida del test: cada número abre su pregunta.
     marcas: Marca[];
     onrevisar: (k: number) => void;
     simulacro: boolean;
     nota: NotaDelSimulacro | null;
     preguntas: number;
-    // Las preguntas de desarrollo del simulacro, con su texto y su nota. Sin nota, la respuesta está sin corregir.
     desarrollo: { q: PreguntaDeDesarrolloDeSesion; texto: string; nota: NotaDeDesarrollo | undefined }[];
     error: string;
     onvolver: () => void;
@@ -48,7 +46,6 @@
   {#each desarrollo as d, k (d.q.id)}
     <section class={["correccion", tarjeta]}>
       <p class="m-0 mb-2.5 font-semibold">{k + 1}. {d.q.enunciado}</p>
-      <!-- El texto queda al lado de la respuesta modelo en el PC, y encima en el móvil. -->
       <div class="gap-4 pc:grid pc:grid-cols-2">
         <div>
           <p class="m-0 mb-1 text-[12px] text-tenue">Tu respuesta</p>
