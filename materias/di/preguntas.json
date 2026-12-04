@@ -1,1 +1,770 @@
-[]
+[
+  {
+    "id": "introduccion-001",
+    "concepto": "introduccion-deteccion-de-intrusiones",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué es la detección de intrusiones?",
+    "correcta": "Monitorizar eventos de un sistema o red en busca de problemas de seguridad",
+    "distractores": [
+      "Bloquear el tráfico no autorizado en el perímetro de la red",
+      "Cifrar los datos almacenados para que un intruso no los lea"
+    ],
+    "explicacion": "✓ Observa de forma continua lo que ocurre en el sistema o la red, para encontrar actividad que comprometa la seguridad.\n✗ «Bloquear el tráfico no autorizado»: eso lo hace un cortafuegos, y no vigila ni alarma\n✗ «Cifrar los datos almacenados»: el cifrado previene la lectura, y no monitoriza eventos"
+  },
+  {
+    "id": "introduccion-002",
+    "concepto": "introduccion-deteccion-de-intrusiones",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué dos funciones cumple la detección de intrusiones sobre los eventos que monitoriza?",
+    "correcta": "Vigilancia y alarma",
+    "distractores": [
+      "Vigilancia y bloqueo automático del atacante",
+      "Registro y recuperación del sistema atacado"
+    ],
+    "explicacion": "✓ Vigila los eventos de forma continua y, cuando encuentra un problema de seguridad, da la alarma.\n✗ «Vigilancia y bloqueo»: la detección alarma, y no bloquea por sí misma\n✗ «Registro y recuperación»: restaurar el sistema no es una función de la detección"
+  },
+  {
+    "id": "introduccion-003",
+    "concepto": "introduccion-deteccion-de-intrusiones",
+    "apartado": "introduccion",
+    "pregunta": "En la detección de intrusiones, ¿qué hace la alarma?",
+    "correcta": "Avisa cuando la vigilancia encuentra un problema de seguridad",
+    "distractores": [
+      "Corrige la vulnerabilidad que el atacante explotó",
+      "Elimina al intruso del sistema comprometido"
+    ],
+    "explicacion": "✓ La vigilancia observa los eventos, y la alarma es la señal que se emite al encontrar algo anómalo.\n✗ «Corrige la vulnerabilidad»: corregir es una tarea posterior de quien administra\n✗ «Elimina al intruso»: la alarma avisa, y no actúa sobre el intruso"
+  },
+  {
+    "id": "introduccion-004",
+    "concepto": "introduccion-intrusion-definicion",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué es una intrusión en una computadora o una red?",
+    "correcta": "Un compromiso de la confidencialidad, la integridad o la disponibilidad, o una evasión de los mecanismos de seguridad",
+    "distractores": [
+      "Un fallo de hardware que provoca la pérdida de datos almacenados en el sistema",
+      "Un análisis de vulnerabilidades que revela una debilidad todavía sin explotar"
+    ],
+    "explicacion": "✓ La intrusión es un hecho sobre las propiedades de la seguridad o sobre sus barreras, sin importar la técnica usada.\n✗ «fallo de hardware»: un fallo físico no es un ataque a la seguridad\n✗ «análisis de vulnerabilidades»: hallar una debilidad no la compromete todavía"
+  },
+  {
+    "id": "introduccion-005",
+    "concepto": "introduccion-intrusion-definicion",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué tres propiedades de la seguridad compromete una intrusión?",
+    "correcta": "La confidencialidad, la integridad y la disponibilidad",
+    "distractores": [
+      "La confidencialidad, la integridad y la autenticidad",
+      "La integridad, la disponibilidad y el no repudio"
+    ],
+    "explicacion": "✓ Son las tres propiedades que la definición de intrusión nombra: que los datos no se lean, no se alteren y estén accesibles.\n✗ «La confidencialidad, la integridad y la autenticidad»: la autenticidad no es una de las tres de la definición\n✗ «La integridad, la disponibilidad y el no repudio»: falta la confidencialidad, y el no repudio no está en la definición"
+  },
+  {
+    "id": "introduccion-006",
+    "concepto": "introduccion-intrusion-definicion",
+    "apartado": "introduccion",
+    "pregunta": "Además de comprometer una propiedad de la seguridad, ¿qué otro hecho constituye una intrusión?",
+    "correcta": "La evasión de los mecanismos de seguridad de una computadora o red",
+    "distractores": [
+      "El uso de contraseñas débiles por parte de los usuarios",
+      "La detección de un ataque por parte de un IDS"
+    ],
+    "explicacion": "✓ Saltarse una barrera como un control de acceso ya es intrusión, aunque no llegue a dañar ninguna de las tres propiedades.\n✗ «El uso de contraseñas débiles»: es una debilidad que facilita la intrusión, y no la intrusión\n✗ «La detección de un ataque»: es la respuesta a la intrusión, y no la intrusión"
+  },
+  {
+    "id": "introduccion-007",
+    "concepto": "introduccion-origenes-de-intrusion",
+    "apartado": "introduccion",
+    "pregunta": "En la detección de intrusiones, ¿cuál es un origen de las intrusiones?",
+    "correcta": "Los usuarios del sistema que hacen mal uso de los privilegios asignados",
+    "distractores": [
+      "Los administradores durante el mantenimiento autorizado",
+      "Los fallos de hardware del servidor durante el funcionamiento normal"
+    ],
+    "explicacion": "✓ Un usuario con privilegios legítimos también puede causar una intrusión, si los emplea de forma indebida.\n✗ «Los administradores durante el mantenimiento autorizado»: es actividad legítima, y no una intrusión\n✗ «Los fallos de hardware del servidor»: no hay un agente que ataque"
+  },
+  {
+    "id": "introduccion-008",
+    "concepto": "introduccion-origenes-de-intrusion",
+    "apartado": "introduccion",
+    "pregunta": "En la detección de intrusiones, ¿desde dónde actúa un atacante externo como origen de una intrusión?",
+    "correcta": "Desde Internet",
+    "distractores": [
+      "Desde la red interna de la organización",
+      "Desde un puesto dentro de la sala de servidores"
+    ],
+    "explicacion": "✓ El atacante externo no pertenece al sistema, y llega a él a través de la red pública.\n✗ «Desde la red interna»: desde dentro actúan los usuarios del sistema, y no los atacantes externos\n✗ «Desde un puesto dentro de la sala de servidores»: eso describe a un usuario con acceso físico, y no a un atacante externo"
+  },
+  {
+    "id": "introduccion-009",
+    "concepto": "introduccion-origenes-de-intrusion",
+    "apartado": "introduccion",
+    "pregunta": "En la detección de intrusiones, ¿en qué se diferencia el usuario que intenta ganar privilegios adicionales del que hace mal uso de los asignados?",
+    "correcta": "El primero busca privilegios que no tiene, y el segundo abusa de los que ya tiene",
+    "distractores": [
+      "El primero es un atacante externo desde Internet, y el segundo es un usuario interno",
+      "El primero compromete la disponibilidad y el segundo compromete la confidencialidad"
+    ],
+    "explicacion": "✓ Los dos son usuarios del sistema, y se distinguen por si el privilegio se consigue o ya se poseía.\n✗ «atacante externo»: los dos son usuarios del sistema\n✗ «disponibilidad»: el origen no determina la propiedad que se compromete"
+  },
+  {
+    "id": "introduccion-010",
+    "concepto": "introduccion-evolucion-de-los-ataques",
+    "apartado": "introduccion",
+    "pregunta": "Entre 1985 y 2000, ¿cómo cambió el conocimiento técnico que exige al atacante una herramienta de ataque?",
+    "correcta": "Bajó, aunque las herramientas ganaron sofisticación",
+    "distractores": [
+      "Subió, porque las herramientas se hicieron más complejas",
+      "Se mantuvo estable mientras la tecnología evolucionaba"
+    ],
+    "explicacion": "✓ Las herramientas más sofisticadas hacen la parte difícil por el atacante, y por eso exigen menos conocimiento.\n✗ «Subió»: la complejidad de la herramienta no pasa a quien la usa\n✗ «Se mantuvo estable»: el gráfico muestra un descenso claro"
+  },
+  {
+    "id": "introduccion-011",
+    "concepto": "introduccion-evolucion-de-los-ataques",
+    "apartado": "introduccion",
+    "pregunta": "Entre 1985 y 2000, ¿qué tendencia siguió la sofisticación de las herramientas de ataque?",
+    "correcta": "Creció",
+    "distractores": [
+      "Bajó, porque los ataques se simplificaron",
+      "Se estancó tras la aparición de los IDS"
+    ],
+    "explicacion": "✓ Las técnicas más tardías, como las anti-IDS, son más elaboradas que las primeras, como la adivinación de contraseñas.\n✗ «Bajó»: lo que bajó fue el conocimiento exigido, y no la sofisticación\n✗ «Se estancó»: el gráfico crece hasta las técnicas anti-IDS"
+  },
+  {
+    "id": "introduccion-012",
+    "concepto": "introduccion-evolucion-de-los-ataques",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué dos variables cruza el gráfico de la evolución de las intrusiones y ataques digitales entre 1985 y 2000?",
+    "correcta": "La sofisticación de las herramientas de ataque y el conocimiento técnico requerido",
+    "distractores": [
+      "El número de ataques y el coste económico de sus daños",
+      "La sofisticación de las defensas y la experiencia del administrador"
+    ],
+    "explicacion": "✓ El gráfico muestra la sofisticación subiendo mientras el conocimiento requerido baja, con los años en el eje horizontal.\n✗ «número de ataques»: el gráfico no mide cantidad ni coste\n✗ «defensas»: el gráfico trata de las herramientas de ataque"
+  },
+  {
+    "id": "introduccion-013",
+    "concepto": "introduccion-ataques-simples-y-sofisticados",
+    "apartado": "introduccion",
+    "pregunta": "En el gráfico de la evolución de los ataques digitales, ¿cuál es una de las técnicas más sofisticadas y tardías?",
+    "correcta": "Las técnicas anti-IDS",
+    "distractores": [
+      "El cracking de contraseñas",
+      "Las puertas traseras"
+    ],
+    "explicacion": "✓ Evadir un sistema de detección exige conocer cómo funciona, por eso aparece en la zona más alta del gráfico.\n✗ «El cracking de contraseñas»: es una técnica temprana y de poca sofisticación\n✗ «Las puertas traseras»: están entre las técnicas tempranas del gráfico"
+  },
+  {
+    "id": "introduccion-014",
+    "concepto": "introduccion-ataques-simples-y-sofisticados",
+    "apartado": "introduccion",
+    "pregunta": "En el gráfico de la evolución de los ataques digitales, ¿qué técnica pertenece a las más tempranas?",
+    "correcta": "La adivinación de contraseñas",
+    "distractores": [
+      "Los sniffers de tráfico de red",
+      "El hijacking de sesiones"
+    ],
+    "explicacion": "✓ Es la técnica más simple y la que menos conocimiento exige, así que ocupa el origen del gráfico.\n✗ «Los sniffers»: están entre las técnicas sofisticadas y tardías\n✗ «El hijacking»: es una técnica sofisticada y tardía"
+  },
+  {
+    "id": "introduccion-015",
+    "concepto": "introduccion-ataques-simples-y-sofisticados",
+    "apartado": "introduccion",
+    "pregunta": "En el gráfico de la evolución de los ataques digitales, ¿qué técnicas ocupan el nivel intermedio?",
+    "correcta": "Explotar vulnerabilidades y desactivar auditorías",
+    "distractores": [
+      "Código autorreplicado y puertas traseras de acceso",
+      "Spoofing y escaneos ocultos de redes"
+    ],
+    "explicacion": "✓ Aparecen después de las técnicas de contraseñas y puertas traseras, y antes de las de hijacking y spoofing.\n✗ «Código autorreplicado y puertas traseras»: son técnicas tempranas\n✗ «Spoofing y escaneos ocultos»: son técnicas sofisticadas y tardías"
+  },
+  {
+    "id": "introduccion-016",
+    "concepto": "introduccion-ataques-contra-infraestructuras",
+    "apartado": "introduccion",
+    "pregunta": "Cuando se dice que los ataques no se limitan a redes y sistemas, ¿qué más alcanzan?",
+    "correcta": "Infraestructuras de servicios básicos",
+    "distractores": [
+      "Los equipos de usuario desconectados de cualquier red",
+      "Los programas de formación de los usuarios"
+    ],
+    "explicacion": "✓ Los servicios de los que depende la sociedad, como la electricidad, también son objetivo de los ataques digitales.\n✗ «Los equipos de usuario»: no pueden recibir un ataque por red\n✗ «Los programas de formación»: no son un objetivo de ataque informático"
+  },
+  {
+    "id": "introduccion-017",
+    "concepto": "introduccion-ataques-contra-infraestructuras",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué conclusión plantea el tema sobre la exposición ante los ataques digitales hoy en día?",
+    "correcta": "Que nadie está a salvo",
+    "distractores": [
+      "Que las grandes empresas están protegidas por sus recursos",
+      "Que los sistemas actualizados son inmunes a los ataques"
+    ],
+    "explicacion": "✓ Si hasta las infraestructuras de servicios básicos pueden ser atacadas, ningún tipo de organización queda fuera.\n✗ «Que las grandes empresas están protegidas»: ningún tamaño de organización garantiza la protección\n✗ «Que los sistemas actualizados son inmunes»: un sistema actualizado sigue siendo atacable"
+  },
+  {
+    "id": "introduccion-018",
+    "concepto": "introduccion-ataques-contra-infraestructuras",
+    "apartado": "introduccion",
+    "pregunta": "En los ataques digitales, ¿qué tipo de objetivo es la red de suministro eléctrico de una ciudad?",
+    "correcta": "Una infraestructura de servicios básicos",
+    "distractores": [
+      "Un sistema de usuario final conectado a la red",
+      "Una red de ciberactivistas organizados"
+    ],
+    "explicacion": "✓ Su caída afecta a la vida diaria de la población, y por eso se clasifica aparte de las redes y sistemas corrientes.\n✗ «Un sistema de usuario final»: un equipo de usuario no presta un servicio básico a una población\n✗ «Una red de ciberactivistas»: es un agente de ataque, y no un objetivo"
+  },
+  {
+    "id": "introduccion-019",
+    "concepto": "introduccion-ataques-evitables",
+    "apartado": "introduccion",
+    "pregunta": "Según Tecnocom (Indra), ¿qué porcentaje de ataques se podrían haber evitado con políticas de seguridad básicas?",
+    "correcta": "El 96%",
+    "distractores": [
+      "El 69% de los ataques",
+      "El 46% de los ataques"
+    ],
+    "explicacion": "✓ Casi todos los ataques analizados aprovechaban descuidos que una política básica habría cerrado.\n✗ «El 69%»: es una cifra menor que la que da el tema\n✗ «El 46%»: es menos de la mitad, y el tema habla de casi todos"
+  },
+  {
+    "id": "introduccion-020",
+    "concepto": "introduccion-ataques-evitables",
+    "apartado": "introduccion",
+    "pregunta": "Según Tecnocom (Indra), ¿qué habría evitado el 96% de los ataques?",
+    "correcta": "Aplicar políticas de seguridad básicas",
+    "distractores": [
+      "Un IDS de última generación desplegado en cada red",
+      "Auditorías externas cada año por una empresa independiente"
+    ],
+    "explicacion": "✓ El análisis apunta a medidas elementales, y no a defensas de última generación.\n✗ «IDS de última generación»: un IDS detecta, y no es una política básica\n✗ «Auditorías externas»: una auditoría evalúa, y no es una política básica"
+  },
+  {
+    "id": "introduccion-021",
+    "concepto": "introduccion-ataques-evitables",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué indica el dato de Tecnocom (Indra) de que el 96% de los ataques se podían haber evitado?",
+    "correcta": "Que la mayoría de los ataques no exige defensas avanzadas",
+    "distractores": [
+      "Que ninguna política de seguridad evita un ataque dirigido",
+      "Que la mayoría de los ataques es imposible de detectar a tiempo"
+    ],
+    "explicacion": "✓ Si lo básico basta contra casi todos, la mayor parte del riesgo viene de no aplicar lo elemental.\n✗ «Que ninguna política»: el dato dice lo contrario\n✗ «imposible de detectar»: el dato habla de evitar, y no de detectar"
+  },
+  {
+    "id": "introduccion-022",
+    "concepto": "introduccion-phreak",
+    "apartado": "introduccion",
+    "pregunta": "¿De qué expresión procede el término phreak?",
+    "correcta": "Phone Hacker Freak",
+    "distractores": [
+      "Phishing Hacker Freak",
+      "Phone Hijacking Freak"
+    ],
+    "explicacion": "✓ El nombre mezcla el teléfono con la palabra hacker, y señala el origen de esta categoría de atacante.\n✗ «Phishing Hacker Freak»: el phreak actúa sobre la telefonía, y no sobre el phishing\n✗ «Phone Hijacking Freak»: la palabra es hacker, y no hijacking"
+  },
+  {
+    "id": "introduccion-023",
+    "concepto": "introduccion-phreak",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué sistema ataca un phreak?",
+    "correcta": "El sistema telefónico",
+    "distractores": [
+      "El sistema postal tradicional",
+      "El sistema de nombres de dominio de Internet"
+    ],
+    "explicacion": "✓ Un phreak es un hacker especializado en telefonía, y no en ordenadores o redes de datos.\n✗ «El sistema postal»: el phreak actúa sobre el teléfono\n✗ «El sistema de nombres de dominio»: eso lo atacaría un hacker de redes, y no un phreak"
+  },
+  {
+    "id": "introduccion-024",
+    "concepto": "introduccion-phreak",
+    "apartado": "introduccion",
+    "pregunta": "Kevin Poulsen, perseguido por el FBI desde 1988, ganó 2 Porsches, 20.000$ y 2 vacaciones a costa de la emisora KIIS-FM en 1990. ¿Qué tipo de hacker era?",
+    "correcta": "Un phreak",
+    "distractores": [
+      "Un cracker de software",
+      "Un hacker de sistemas de archivos"
+    ],
+    "explicacion": "✓ Su especialidad era el sistema telefónico, y esa es la definición de phreak.\n✗ «Un cracker de software»: el cracker rompe protecciones de programas, y no actúa sobre el teléfono\n✗ «Un hacker de sistemas de archivos»: no existe esa categoría en el tema"
+  },
+  {
+    "id": "introduccion-025",
+    "concepto": "introduccion-stuxnet",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué es Stuxnet?",
+    "correcta": "Un malware que atacó el programa nuclear iraní",
+    "distractores": [
+      "Un ransomware que afectó a millones de equipos",
+      "Un malware diseñado para ciberespionaje"
+    ],
+    "explicacion": "✓ Fue un ataque dirigido contra una instalación concreta, y no una infección general de equipos.\n✗ «Un ransomware que afectó»: eso es WannaCry, y no Stuxnet\n✗ «Un malware diseñado para ciberespionaje»: eso es Flame, y no Stuxnet"
+  },
+  {
+    "id": "introduccion-026",
+    "concepto": "introduccion-stuxnet",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué objetivo atacó Stuxnet en septiembre de 2010?",
+    "correcta": "El programa nuclear iraní",
+    "distractores": [
+      "La bolsa de EEUU y su sistema de negociación",
+      "La empresa de seguridad RSA"
+    ],
+    "explicacion": "✓ Fue su objetivo declarado, y por eso el caso se cita como un ataque entre Estados.\n✗ «La bolsa de EEUU»: el ataque a NASDAQ ocurrió en enero de 2011\n✗ «La empresa de seguridad RSA»: RSA sufrió otro ataque, en marzo de 2011"
+  },
+  {
+    "id": "introduccion-027",
+    "concepto": "introduccion-stuxnet",
+    "apartado": "introduccion",
+    "pregunta": "¿Por qué se cita el ataque de Stuxnet de 2010 como un hito de la historia de los ataques digitales?",
+    "correcta": "Porque se plantea como el posible comienzo de la ciberguerra",
+    "distractores": [
+      "Porque fue el primer ransomware que se conoció",
+      "Porque inició el ciberactivismo global de protesta"
+    ],
+    "explicacion": "✓ Un malware dirigido contra el programa nuclear de un país lleva el conflicto entre Estados al terreno digital.\n✗ «Porque fue el primer ransomware»: el hito de Stuxnet no es la extorsión\n✗ «Porque inició el ciberactivismo»: el ciberactivismo tiene otros episodios"
+  },
+  {
+    "id": "introduccion-028",
+    "concepto": "introduccion-ciberactivismo",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué es el ciberactivismo o ciberhacktivismo?",
+    "correcta": "El activismo mediante ataques informáticos",
+    "distractores": [
+      "El espionaje informático con fines económicos",
+      "La formación de usuarios en seguridad"
+    ],
+    "explicacion": "✓ Une una causa política o social con el ataque informático como forma de protesta.\n✗ «El espionaje»: el ciberespionaje busca información, y no defiende una causa\n✗ «La formación»: concienciar es una medida de protección, y no un ataque"
+  },
+  {
+    "id": "introduccion-029",
+    "concepto": "introduccion-ciberactivismo",
+    "apartado": "introduccion",
+    "pregunta": "¿En defensa de qué se libró en 2010 la primera guerrilla informática global?",
+    "correcta": "De WikiLeaks",
+    "distractores": [
+      "De la neutralidad de la red",
+      "De Anonymous"
+    ],
+    "explicacion": "✓ El ataque a los enemigos de WikiLeaks fue la primera gran acción global de ciberactivismo.\n✗ «De la neutralidad de la red»: no es la causa de esa guerrilla\n✗ «De Anonymous»: Anonymous fue un actor, y no la causa defendida"
+  },
+  {
+    "id": "introduccion-030",
+    "concepto": "introduccion-ciberactivismo",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué dos episodios de ciberactivismo recoge el tema?",
+    "correcta": "La guerrilla en defensa de WikiLeaks y la guerra informática en torno a una ley contra la piratería",
+    "distractores": [
+      "El gusano de Morris y el virus Melissa, dos casos de malware con fecha y nombre propio",
+      "Stuxnet y Flame, dos malware que sirvieron a la ciberguerra y al espionaje"
+    ],
+    "explicacion": "✓ El primero, en 2010, defendía una filtradora, y el segundo, en 2011 y 2012, se libró alrededor de una ley.\n✗ «gusano de Morris»: son casos de malware, y no de activismo\n✗ «Stuxnet»: son malware de ciberguerra y de espionaje, y no de activismo"
+  },
+  {
+    "id": "introduccion-031",
+    "concepto": "introduccion-flame",
+    "apartado": "introduccion",
+    "pregunta": "¿Para qué se diseñó Flame o sKyWIper?",
+    "correcta": "Para el ciberespionaje",
+    "distractores": [
+      "Para el cifrado de equipos a cambio de un rescate",
+      "Para el sabotaje de un programa nuclear"
+    ],
+    "explicacion": "✓ Su fin es obtener información de los sistemas infectados sin que lo noten.\n✗ «Para el cifrado»: eso es un ransomware como WannaCry\n✗ «Para el sabotaje»: eso es Stuxnet"
+  },
+  {
+    "id": "introduccion-032",
+    "concepto": "introduccion-flame",
+    "apartado": "introduccion",
+    "pregunta": "¿Con qué otro nombre se conoce al malware Flame, de mayo de 2012?",
+    "correcta": "sKyWIper",
+    "distractores": [
+      "Duqu, un malware de espionaje",
+      "Regin, otro malware de espionaje"
+    ],
+    "explicacion": "✓ Es el otro nombre con el que se cita a este malware de ciberespionaje.\n✗ «Duqu»: es un malware distinto, de otra campaña\n✗ «Regin»: es otro malware distinto, de otra familia"
+  },
+  {
+    "id": "introduccion-033",
+    "concepto": "introduccion-flame",
+    "apartado": "introduccion",
+    "pregunta": "¿En qué se distingue el propósito de Flame del de WannaCry?",
+    "correcta": "Flame espía información, y WannaCry cifra equipos como ransomware",
+    "distractores": [
+      "Flame cifra equipos y WannaCry espía información",
+      "Flame ataca la red eléctrica y WannaCry el sistema telefónico"
+    ],
+    "explicacion": "✓ Uno busca información sin dejar rastro visible, y el otro exige un rescate tras bloquear el equipo.\n✗ «Flame cifra equipos»: están cambiados\n✗ «Flame ataca la red eléctrica»: ninguno de los dos tiene esos objetivos"
+  },
+  {
+    "id": "introduccion-034",
+    "concepto": "introduccion-wannacry",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué es WannaCry?",
+    "correcta": "Un ransomware que afectó a millones de equipos",
+    "distractores": [
+      "Un gusano que afectó a 6000 sistemas",
+      "Un virus de macro que atacó Word y Outlook"
+    ],
+    "explicacion": "✓ Cifra los equipos y pide un rescate, y su difusión fue mundial.\n✗ «Un gusano»: eso es el gusano de Morris, de 1988\n✗ «Un virus de macro»: eso es Melissa, de 1999"
+  },
+  {
+    "id": "introduccion-035",
+    "concepto": "introduccion-wannacry",
+    "apartado": "introduccion",
+    "pregunta": "¿En qué año se produjo el ataque de ransomware WannaCry?",
+    "correcta": "2017",
+    "distractores": [
+      "2013, año de otro ataque",
+      "2021, año posterior al ataque"
+    ],
+    "explicacion": "✓ Es el año en que ese ransomware se extendió por el mundo.\n✗ «2013»: ese año fue el ataque a la red eléctrica de Chicago\n✗ «2021»: ese año empieza el periodo de tendencias recientes, posterior a WannaCry"
+  },
+  {
+    "id": "introduccion-036",
+    "concepto": "introduccion-wannacry",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué alcance tuvo el ataque de ransomware WannaCry?",
+    "correcta": "Millones de equipos en todo el mundo",
+    "distractores": [
+      "Una única empresa de seguros y sus sucursales",
+      "Las redes eléctricas de una ciudad concreta"
+    ],
+    "explicacion": "✓ Una sola campaña llegó a muchos países a la vez, y por eso se recuerda como un caso global.\n✗ «Una única empresa»: no fue un ataque dirigido\n✗ «Las redes eléctricas»: afectó a equipos de todo tipo, y no a un solo sector"
+  },
+  {
+    "id": "introduccion-037",
+    "concepto": "introduccion-tendencia-2021-2026",
+    "apartado": "introduccion",
+    "pregunta": "¿Hacia qué evolucionaron los ciberataques entre 2021 y 2026?",
+    "correcta": "Hacia el robo de credenciales en la nube, la extorsión de infraestructuras críticas y los ataques en cascada a proveedores",
+    "distractores": [
+      "Hacia el spoofing de direcciones IP, los escaneos ocultos, los gusanos de red y las puertas traseras",
+      "Hacia el hacking telefónico, la defensa de causas políticas, el espionaje de Estado y los virus de macro"
+    ],
+    "explicacion": "✓ Los ataques pasaron del equipo individual a las credenciales, las infraestructuras y las cadenas de proveedores.\n✗ «spoofing de direcciones IP»: son técnicas anteriores, de los años 90\n✗ «hacking telefónico»: son episodios de la historia anterior"
+  },
+  {
+    "id": "introduccion-038",
+    "concepto": "introduccion-tendencia-2021-2026",
+    "apartado": "introduccion",
+    "pregunta": "Entre 2021 y 2026, ¿desde qué tipo de ataque evolucionaron los ciberataques hacia el robo masivo de credenciales en la nube?",
+    "correcta": "Desde el bloqueo tradicional de equipos",
+    "distractores": [
+      "Desde el robo de credenciales locales de usuarios",
+      "Desde el sabotaje industrial de plantas de producción"
+    ],
+    "explicacion": "✓ Antes el objetivo era dejar un equipo inservible, y ahora es acceder a cuentas y servicios en la nube.\n✗ «Desde el robo de credenciales»: el robo de credenciales es el destino de la evolución, y no su origen\n✗ «Desde el sabotaje industrial»: no es el punto de partida que describe el tema"
+  },
+  {
+    "id": "introduccion-039",
+    "concepto": "introduccion-tendencia-2021-2026",
+    "apartado": "introduccion",
+    "pregunta": "Entre 2021 y 2026, ¿sobre qué objetivos se desplegó la extorsión de los ciberataques?",
+    "correcta": "Sobre infraestructuras críticas",
+    "distractores": [
+      "Sobre los equipos domésticos de los usuarios finales",
+      "Sobre las redes sociales y sus plataformas"
+    ],
+    "explicacion": "✓ Atacar servicios esenciales da más presión al extorsionador, y por eso se convirtió en una tendencia del periodo.\n✗ «equipos domésticos»: la extorsión del periodo apunta a servicios esenciales\n✗ «redes sociales»: la extorsión del periodo no va contra plataformas sociales"
+  },
+  {
+    "id": "introduccion-040",
+    "concepto": "introduccion-vector-de-entrada-actual",
+    "apartado": "introduccion",
+    "pregunta": "¿Cuál es el vector de entrada principal de los ataques entre 2021 y 2026?",
+    "correcta": "El abuso de credenciales válidas, tokens en la nube y fallos sin parchear",
+    "distractores": [
+      "Los virus de macro ocultos en documentos adjuntos de ofimática",
+      "El malware tradicional distribuido por correo o por descargas"
+    ],
+    "explicacion": "✓ El atacante entra con accesos legítimos o con debilidades conocidas, y no con malware nuevo.\n✗ «virus de macro»: son del periodo anterior, y no el vector actual\n✗ «malware tradicional»: el vector se desplazó desde él"
+  },
+  {
+    "id": "introduccion-041",
+    "concepto": "introduccion-vector-de-entrada-actual",
+    "apartado": "introduccion",
+    "pregunta": "Entre 2021 y 2026, ¿de qué vector de entrada se desplazaron los ataques hacia el abuso de credenciales válidas?",
+    "correcta": "Del malware tradicional",
+    "distractores": [
+      "Del phishing hiperpersonalizado",
+      "De los exploits de día cero"
+    ],
+    "explicacion": "✓ El atacante pasó de instalar código propio a usar accesos que ya existen y parecen legítimos.\n✗ «Del phishing»: el phishing crece en el periodo, y no es el vector del que se huye\n✗ «De los exploits de día cero»: el tema no lo cita como el origen del desplazamiento"
+  },
+  {
+    "id": "introduccion-042",
+    "concepto": "introduccion-vector-de-entrada-actual",
+    "apartado": "introduccion",
+    "pregunta": "Entre 2021 y 2026, ¿qué elemento de la nube se abusa como vector de entrada, junto con las credenciales válidas?",
+    "correcta": "Los tokens",
+    "distractores": [
+      "Los certificados raíz",
+      "Las claves de cifrado de disco"
+    ],
+    "explicacion": "✓ Un token válido da acceso a un servicio sin contraseña, y el atacante lo reutiliza como si fuera el usuario.\n✗ «certificados raíz»: el tema cita los tokens, y no los certificados\n✗ «claves de cifrado de disco»: el tema cita los tokens, y no las claves de disco"
+  },
+  {
+    "id": "introduccion-043",
+    "concepto": "introduccion-efecto-multiplicador",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué es el efecto multiplicador entre los ataques de 2021 a 2026?",
+    "correcta": "Comprometer un proveedor de software o integración SaaS para acceder en cascada a cientos de clientes",
+    "distractores": [
+      "Repetir el mismo ataque contra cada empresa, una por una, hasta comprometerlas a todas",
+      "Amplificar el tráfico de un ataque con servidores intermedios hasta saturar a la víctima"
+    ],
+    "explicacion": "✓ Un único compromiso en la cadena de suministro abre la puerta a muchas organizaciones que usan al proveedor.\n✗ «Repetir el mismo ataque»: es lo contrario del efecto multiplicador\n✗ «Amplificar el tráfico»: eso es una técnica de denegación de servicio, y no el efecto del tema"
+  },
+  {
+    "id": "introduccion-044",
+    "concepto": "introduccion-efecto-multiplicador",
+    "apartado": "introduccion",
+    "pregunta": "¿A quién ataca el actor que busca el efecto multiplicador?",
+    "correcta": "A un proveedor de software o a una integración SaaS",
+    "distractores": [
+      "A cada cliente final por separado, uno tras otro",
+      "Al cortafuegos de cada organización cliente"
+    ],
+    "explicacion": "✓ Los clientes confían en el proveedor, y por eso un acceso a él lleva a muchos de ellos.\n✗ «A cada cliente final»: eso es atacar empresa por empresa, sin multiplicar\n✗ «Al cortafuegos de cada organización»: no es el objetivo que cita el tema"
+  },
+  {
+    "id": "introduccion-045",
+    "concepto": "introduccion-efecto-multiplicador",
+    "apartado": "introduccion",
+    "pregunta": "¿En qué se diferencia el efecto multiplicador de atacar empresa por empresa?",
+    "correcta": "Un solo compromiso da acceso en cascada a cientos de clientes",
+    "distractores": [
+      "Exige más ataques, aunque cada uno es más sigiloso que el anterior",
+      "Cifra más datos de cada cliente que el ataque empresa por empresa"
+    ],
+    "explicacion": "✓ El esfuerzo del atacante se hace una vez y su alcance se multiplica por cada cliente del proveedor.\n✗ «Exige más ataques»: exige menos ataques, y no más\n✗ «Cifra más datos»: la diferencia es el número de clientes, y no los datos por cliente"
+  },
+  {
+    "id": "introduccion-046",
+    "concepto": "introduccion-doble-y-triple-extorsion",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué combina la doble y triple extorsión?",
+    "correcta": "Cifrado de sistemas, amenaza de publicar los datos robados y presión directa sobre clientes o reguladores",
+    "distractores": [
+      "Robo de credenciales, suplantación de proveedores, borrado de copias de seguridad y venta de accesos",
+      "Cifrado de sistemas, denegación de servicio, venta de accesos y suplantación de la identidad de la víctima"
+    ],
+    "explicacion": "✓ Al cifrado se suman dos presiones más, y así el atacante cobra aunque la víctima tenga copias de seguridad.\n✗ «Robo de credenciales»: son técnicas de entrada, y no un modelo de extorsión\n✗ «denegación de servicio»: no son los elementos que cita el tema"
+  },
+  {
+    "id": "introduccion-047",
+    "concepto": "introduccion-doble-y-triple-extorsion",
+    "apartado": "introduccion",
+    "pregunta": "En la doble y triple extorsión, ¿qué amenaza acompaña al cifrado de sistemas?",
+    "correcta": "Publicar los datos robados",
+    "distractores": [
+      "Borrar las copias de seguridad",
+      "Lanzar una denegación de servicio"
+    ],
+    "explicacion": "✓ Aunque la víctima recupere sus sistemas, el atacante sigue con una amenaza contra su información.\n✗ «Borrar las copias»: es una amenaza posible, pero no la que cita el tema\n✗ «denegación de servicio»: es un ataque de disponibilidad, y no una amenaza de extorsión del tema"
+  },
+  {
+    "id": "introduccion-048",
+    "concepto": "introduccion-doble-y-triple-extorsion",
+    "apartado": "introduccion",
+    "pregunta": "En la doble y triple extorsión, ¿sobre quién recae la presión directa, además de la víctima cifrada?",
+    "correcta": "Sobre clientes o reguladores",
+    "distractores": [
+      "Sobre proveedores de software",
+      "Sobre los medios de comunicación"
+    ],
+    "explicacion": "✓ Involucrar a terceros afectados añade presión, porque la víctima responde ante ellos.\n✗ «Sobre proveedores de software»: son un objetivo del efecto multiplicador, y no de esta presión\n✗ «Sobre los medios de comunicación»: el tema no los cita"
+  },
+  {
+    "id": "introduccion-049",
+    "concepto": "introduccion-impacto-de-la-ia",
+    "apartado": "introduccion",
+    "pregunta": "¿Para qué se usan los modelos generativos y los agentes autónomos en los ataques de 2021 a 2026?",
+    "correcta": "Para escalar el phishing hiperpersonalizado y automatizar el reconocimiento de redes",
+    "distractores": [
+      "Para cifrar equipos y exigir un rescate a cambio de devolver el acceso a los datos",
+      "Para borrar los registros del sistema y ocultar el rastro que deja el atacante"
+    ],
+    "explicacion": "✓ La IA reduce el esfuerzo humano de personalizar los engaños y de explorar objetivos.\n✗ «Para cifrar equipos»: el cifrado no es el uso de la IA que cita el tema\n✗ «Para borrar los registros»: el tema no cita ese uso"
+  },
+  {
+    "id": "introduccion-050",
+    "concepto": "introduccion-impacto-de-la-ia",
+    "apartado": "introduccion",
+    "pregunta": "Entre 2021 y 2026, ¿qué tipo de phishing se escala con modelos generativos?",
+    "correcta": "El hiperpersonalizado",
+    "distractores": [
+      "El genérico y masivo de mensajes iguales",
+      "El de voz por llamada telefónica"
+    ],
+    "explicacion": "✓ Un modelo generativo adapta cada mensaje a su destinatario, y puede hacerlo a gran escala.\n✗ «El genérico y masivo»: es el phishing tradicional, que no necesita IA\n✗ «El de voz»: el tema no lo cita"
+  },
+  {
+    "id": "introduccion-051",
+    "concepto": "introduccion-impacto-de-la-ia",
+    "apartado": "introduccion",
+    "pregunta": "Entre 2021 y 2026, ¿qué tarea previa al ataque automatizan los agentes autónomos?",
+    "correcta": "El reconocimiento de redes",
+    "distractores": [
+      "El cifrado de los equipos de la víctima",
+      "La limpieza de los registros tras el ataque"
+    ],
+    "explicacion": "✓ Explorar una red en busca de objetivos es repetitivo, y un agente lo hace sin intervención humana.\n✗ «cifrado de los equipos»: cifrar es el ataque, y no una tarea previa\n✗ «limpieza de los registros»: es una tarea posterior al ataque, y no previa"
+  },
+  {
+    "id": "introduccion-052",
+    "concepto": "introduccion-tendencias-actuales",
+    "apartado": "introduccion",
+    "pregunta": "¿Cuáles son las tendencias actuales de ataque que recoge el tema?",
+    "correcta": "El ransomware, los ataques basados en criptomonedas y el phishing y las estafas online",
+    "distractores": [
+      "El ransomware, la denegación de servicio y el phishing con suplantación de identidad",
+      "Los gusanos de red, los virus de macro y el spoofing de direcciones de origen"
+    ],
+    "explicacion": "✓ Son tres amenazas hoy frecuentes: el secuestro de datos, el ataque con criptomonedas y el engaño al usuario.\n✗ «denegación de servicio»: falta el ataque basado en criptomonedas, que sí es tendencia\n✗ «gusanos de red»: son técnicas de décadas anteriores"
+  },
+  {
+    "id": "introduccion-053",
+    "concepto": "introduccion-tendencias-actuales",
+    "apartado": "introduccion",
+    "pregunta": "¿Cuál de estos ataques es una tendencia actual?",
+    "correcta": "Los ataques basados en criptomonedas",
+    "distractores": [
+      "Los virus de macro en documentos de ofimática",
+      "Los gusanos de red como el de Morris"
+    ],
+    "explicacion": "✓ Es una de las tres tendencias del tema, junto con el ransomware y el phishing.\n✗ «Los virus de macro»: son un ataque de 1999\n✗ «Los gusanos de red»: son un ataque de 1988"
+  },
+  {
+    "id": "introduccion-054",
+    "concepto": "introduccion-tendencias-actuales",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué tendencia actual de ataque se apoya en el engaño al usuario?",
+    "correcta": "El phishing y las estafas online",
+    "distractores": [
+      "Los escaneos ocultos de puertos en una red",
+      "El hijacking de sesiones de usuarios autenticados"
+    ],
+    "explicacion": "✓ En vez de vulnerar un sistema, el atacante convence a la persona de que actúe contra sí misma.\n✗ «Los escaneos ocultos»: son una técnica de reconocimiento, y no una tendencia actual\n✗ «El hijacking de sesiones»: es una técnica de los años 90, y no una tendencia actual"
+  },
+  {
+    "id": "introduccion-055",
+    "concepto": "introduccion-relevancia-de-los-ataques",
+    "apartado": "introduccion",
+    "pregunta": "¿Por qué son relevantes el ransomware, los ataques basados en criptomonedas y el phishing?",
+    "correcta": "Por su impacto global, la evolución de las amenazas y los riesgos para la seguridad nacional",
+    "distractores": [
+      "Por su bajo coste, su facilidad de detección y su impacto local en cada organización",
+      "Por su origen en los usuarios internos y por su carácter teórico en el ámbito académico"
+    ],
+    "explicacion": "✓ Alcanzan a muchos países a la vez, cambian con rapidez y pueden afectar al Estado entero.\n✗ «bajo coste»: son ataques de alto impacto y difíciles de detectar\n✗ «usuarios internos»: son amenazas reales y externas"
+  },
+  {
+    "id": "introduccion-056",
+    "concepto": "introduccion-relevancia-de-los-ataques",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué riesgo, de nivel de Estado, hace relevantes al ransomware, a los ataques con criptomonedas y al phishing?",
+    "correcta": "El riesgo para la seguridad nacional",
+    "distractores": [
+      "El riesgo para la reputación de los fabricantes",
+      "El riesgo para la privacidad de cada usuario"
+    ],
+    "explicacion": "✓ Cuando el daño llega a servicios del Estado, el problema deja de ser solo de cada víctima.\n✗ «El riesgo para la reputación»: no es el riesgo que cita el tema\n✗ «El riesgo para la privacidad»: es un riesgo individual, y no de nivel de Estado"
+  },
+  {
+    "id": "introduccion-057",
+    "concepto": "introduccion-relevancia-de-los-ataques",
+    "apartado": "introduccion",
+    "pregunta": "Entre los motivos de relevancia del ransomware, los ataques con criptomonedas y el phishing, ¿cuál destaca que sus técnicas cambian con el tiempo?",
+    "correcta": "La evolución de las amenazas",
+    "distractores": [
+      "El impacto global",
+      "Los riesgos para la seguridad nacional"
+    ],
+    "explicacion": "✓ Estas amenazas se adaptan y se renuevan, así que las defensas de ayer no sirven siempre mañana.\n✗ «El impacto global»: habla de su alcance, y no de su cambio\n✗ «Los riesgos para la seguridad nacional»: habla del daño a un Estado, y no de su cambio"
+  },
+  {
+    "id": "introduccion-058",
+    "concepto": "introduccion-exposicion-de-todo-sistema",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué sistemas informáticos pueden estar expuestos a ataques o intrusiones?",
+    "correcta": "Todos, por sus posibles debilidades",
+    "distractores": [
+      "Los que se conectan a Internet, por su exposición a la red",
+      "Los que carecen de un IDS instalado"
+    ],
+    "explicacion": "✓ Cualquier sistema puede tener fallos de funcionamiento o debilidades, y eso basta para ser atacado.\n✗ «Los que se conectan a Internet»: un sistema aislado también puede tener debilidades\n✗ «Los que carecen de un IDS»: el IDS no elimina las debilidades"
+  },
+  {
+    "id": "introduccion-059",
+    "concepto": "introduccion-exposicion-de-todo-sistema",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué carácter tiene hoy el problema de las intrusiones en sistemas informáticos?",
+    "correcta": "Un problema muy real, con graves consecuencias",
+    "distractores": [
+      "Un problema teórico sin efectos prácticos",
+      "Un problema residual ya resuelto por los fabricantes"
+    ],
+    "explicacion": "✓ Las intrusiones ocurren con frecuencia y sus efectos pueden ser serios.\n✗ «Un problema teórico»: las intrusiones son reales\n✗ «Un problema residual»: sigue siendo un problema actual"
+  },
+  {
+    "id": "introduccion-060",
+    "concepto": "introduccion-exposicion-de-todo-sistema",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué hace vulnerable a un sistema informático frente a ataques o intrusiones?",
+    "correcta": "Los malfuncionamientos o las debilidades",
+    "distractores": [
+      "Un exceso de usuarios formados en seguridad",
+      "Las copias de seguridad recientes"
+    ],
+    "explicacion": "✓ Un fallo de funcionamiento o un punto débil es lo que el atacante aprovecha para entrar.\n✗ «Un exceso de usuarios formados»: la formación reduce la exposición, y no la causa\n✗ «Las copias de seguridad»: las copias ayudan a recuperarse, y no hacen vulnerable"
+  },
+  {
+    "id": "introduccion-061",
+    "concepto": "introduccion-medidas-de-proteccion",
+    "apartado": "introduccion",
+    "pregunta": "Para protegerse de las intrusiones, ¿en qué reside la clave?",
+    "correcta": "En la prevención",
+    "distractores": [
+      "En la detección de los ataques en curso",
+      "En la reacción posterior al incidente"
+    ],
+    "explicacion": "✓ Actuar antes del ataque, con medidas como las actualizaciones, evita el daño en vez de repararlo después.\n✗ «la detección»: detectar es reactivo, y el tema pone la clave antes del ataque\n✗ «la reacción»: reaccionar es posterior al daño, y el tema pone la clave en prevenir"
+  },
+  {
+    "id": "introduccion-062",
+    "concepto": "introduccion-medidas-de-proteccion",
+    "apartado": "introduccion",
+    "pregunta": "Para protegerse de las intrusiones, ¿qué medida se recomienda hacer con regularidad?",
+    "correcta": "Realizar copias de seguridad",
+    "distractores": [
+      "Desactivar las actualizaciones para evitar fallos",
+      "Compartir una contraseña robusta entre equipos"
+    ],
+    "explicacion": "✓ Una copia reciente permite recuperar los datos si el ataque los cifra o los destruye.\n✗ «Desactivar las actualizaciones»: hay que mantener el software actualizado\n✗ «Compartir una contraseña robusta»: hay que fortalecer las contraseñas, sin reutilizarlas"
+  },
+  {
+    "id": "introduccion-063",
+    "concepto": "introduccion-medidas-de-proteccion",
+    "apartado": "introduccion",
+    "pregunta": "Para protegerse de las intrusiones, ¿qué actitud se recomienda ante los correos electrónicos y los enlaces?",
+    "correcta": "La cautela",
+    "distractores": [
+      "Confiar en los de remitentes conocidos",
+      "Eliminarlos todos sin leerlos"
+    ],
+    "explicacion": "✓ Muchos ataques empiezan con un mensaje engañoso, y desconfiar de él corta ese primer paso.\n✗ «Confiar»: un remitente conocido puede estar suplantado\n✗ «Eliminarlos todos»: la recomendación es cautela, y no renunciar al correo"
+  },
+  {
+    "id": "introduccion-s01",
+    "concepto": "sigla-sopa",
+    "apartado": "introduccion",
+    "pregunta": "¿Qué significa SOPA, la sigla de la ley que desató una guerra informática de ciberactivismo en 2011 y 2012?",
+    "correcta": "Stop Online Piracy Act",
+    "distractores": [
+      "Secure Online Privacy Act",
+      "Stop Online Phishing Attacks"
+    ],
+    "explicacion": "✓ Es la ley contra la piratería en línea cuya discusión provocó la guerra informática.\n✗ «Secure Online Privacy Act»: la ley trata de piratería, y no de privacidad\n✗ «Stop Online Phishing Attacks»: la ley trata de piratería, y no de phishing"
+  }
+]
