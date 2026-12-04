@@ -16,10 +16,10 @@
     "concepto": "introduccion-deteccion-de-intrusiones",
     "apartado": "introduccion",
     "pregunta": "¿Qué dos funciones cumple la detección de intrusiones sobre los eventos que monitoriza?",
-    "correcta": "Vigilancia y alarma",
+    "correcta": "Vigilancia y alarma ante problemas",
     "distractores": [
-      "Prevención y bloqueo automático del atacante",
-      "Registro y recuperación del sistema atacado"
+      "Prevención y bloqueo del atacante",
+      "Registro y recuperación del sistema"
     ],
     "explicacion": "✓ Una parte observa y examina los eventos de forma continua, y la otra comunica el hallazgo a quien administra el sistema.\n✗ «Prevención y bloqueo»: la detección avisa, y no bloquea al atacante por sí misma\n✗ «Registro y recuperación»: restaurar el sistema no es una función de la detección"
   },
@@ -88,7 +88,7 @@
     "concepto": "introduccion-origenes-de-intrusion",
     "apartado": "introduccion",
     "pregunta": "En la detección de intrusiones, ¿desde dónde actúa un atacante externo como origen de una intrusión?",
-    "correcta": "Desde Internet, fuera del sistema",
+    "correcta": "Desde Internet, desde fuera del propio sistema",
     "distractores": [
       "Desde la red interna de la organización",
       "Desde dentro, con una cuenta del propio sistema"
@@ -103,7 +103,7 @@
     "correcta": "El primero busca privilegios que no tiene, y el segundo abusa de los que ya tiene",
     "distractores": [
       "El primero es un atacante externo desde Internet, y el segundo es un usuario interno",
-      "El primero compromete la disponibilidad y el segundo compromete la confidencialidad"
+      "El primero compromete la disponibilidad y el segundo la confidencialidad"
     ],
     "explicacion": "✓ Los dos son usuarios del sistema, y se distinguen por si el privilegio se consigue o ya se poseía.\n✗ «atacante externo»: los dos son usuarios del sistema\n✗ «disponibilidad»: el origen no determina la propiedad que se compromete"
   },
@@ -112,7 +112,7 @@
     "concepto": "introduccion-evolucion-de-los-ataques",
     "apartado": "introduccion",
     "pregunta": "Entre 1985 y 2000, ¿cómo evolucionó el conocimiento técnico que exige al atacante un ataque digital?",
-    "correcta": "Disminuyó a lo largo del periodo",
+    "correcta": "Disminuyó a lo largo de todo el periodo",
     "distractores": [
       "Aumentó con cada técnica más compleja",
       "Se mantuvo estable durante todo el periodo"
@@ -124,9 +124,9 @@
     "concepto": "introduccion-evolucion-de-los-ataques",
     "apartado": "introduccion",
     "pregunta": "Entre 1985 y 2000, ¿qué tendencia siguió la sofisticación de las herramientas de ataque?",
-    "correcta": "Creció",
+    "correcta": "Creció hasta las técnicas anti-IDS",
     "distractores": [
-      "Bajó, porque los ataques se simplificaron",
+      "Bajó, porque se simplificaron",
       "Se estancó tras la aparición de los IDS"
     ],
     "explicacion": "✓ Las técnicas más tardías, como las anti-IDS, son más elaboradas que las primeras, como la adivinación de contraseñas.\n✗ «Bajó»: el gráfico sube desde la adivinación de contraseñas hasta las técnicas anti-IDS\n✗ «Se estancó»: el gráfico crece hasta las técnicas anti-IDS, sin una meseta tras los IDS"
@@ -186,7 +186,7 @@
     "pregunta": "Hoy en día, los ataques digitales no se limitan a redes y sistemas: ¿qué otro tipo de objetivo alcanzan?",
     "correcta": "Infraestructuras de servicios básicos",
     "distractores": [
-      "Los sistemas de las grandes empresas con más recursos",
+      "Los sistemas de las grandes empresas",
       "Los dispositivos de los usuarios finales conectados a Internet"
     ],
     "explicacion": "✓ Un servicio del que depende la población es un blanco distinto de un ordenador o de una red corporativa.\n✗ «Los sistemas de las grandes empresas»: son sistemas, y ya entran en lo de redes y sistemas que la pregunta da por sabido\n✗ «Los dispositivos de los usuarios finales»: son sistemas, y no un objetivo más allá de redes y sistemas"
@@ -196,10 +196,10 @@
     "concepto": "introduccion-ataques-contra-infraestructuras",
     "apartado": "introduccion",
     "pregunta": "Hoy en día, ¿qué conclusión se extrae sobre quién está expuesto a los ataques digitales?",
-    "correcta": "Que nadie está a salvo",
+    "correcta": "Que ningún sistema ni organización está a salvo",
     "distractores": [
       "Que las grandes empresas están protegidas por sus recursos",
-      "Que los sistemas actualizados son inmunes a los ataques"
+      "Que los sistemas actualizados son inmunes"
     ],
     "explicacion": "✓ Si hasta las infraestructuras de servicios básicos pueden ser atacadas, ningún tipo de organización queda fuera.\n✗ «Que las grandes empresas están protegidas»: ningún tamaño de organización garantiza la protección\n✗ «Que los sistemas actualizados son inmunes»: un sistema actualizado sigue siendo atacable"
   },
@@ -211,7 +211,7 @@
     "correcta": "Una infraestructura de servicios básicos",
     "distractores": [
       "Un sistema de usuario final conectado a la red",
-      "Un sistema de una empresa privada con datos de clientes"
+      "Un sistema de una empresa privada"
     ],
     "explicacion": "✓ La red hidroeléctrica presta un servicio que sostiene la vida diaria, a diferencia de un equipo o de una red corporativa.\n✗ «Un sistema de usuario final»: un equipo de usuario no presta un servicio básico a una población\n✗ «Un sistema de una empresa privada»: guarda datos de sus clientes, y no presta un servicio del que dependa la población"
   },
@@ -232,10 +232,10 @@
     "concepto": "introduccion-ataques-evitables",
     "apartado": "introduccion",
     "pregunta": "Según Tecnocom (Indra), ¿qué habría evitado la gran mayoría de los ataques digitales?",
-    "correcta": "Aplicar políticas de seguridad básicas",
+    "correcta": "Aplicar las políticas de seguridad básicas",
     "distractores": [
-      "Un IDS de última generación desplegado en cada red",
-      "Auditorías externas cada año por una empresa independiente"
+      "Un IDS de última generación en cada red",
+      "Auditorías externas de una empresa independiente"
     ],
     "explicacion": "✓ Medidas como actualizar el software o fortalecer las contraseñas tapan las debilidades comunes que casi todos los ataques explotan.\n✗ «IDS de última generación»: un IDS detecta, y no es una política básica\n✗ «Auditorías externas»: una auditoría evalúa, y no es una política básica"
   },
@@ -244,7 +244,7 @@
     "concepto": "introduccion-ataques-evitables",
     "apartado": "introduccion",
     "pregunta": "Tecnocom (Indra) afirma que casi todos los ataques digitales se podían haber evitado. ¿Qué implica sobre el esfuerzo de defensa necesario?",
-    "correcta": "Que la mayoría de los ataques no exige defensas avanzadas",
+    "correcta": "Que la mayoría de los ataques no exige defensas más avanzadas",
     "distractores": [
       "Que ninguna política de seguridad evita un ataque dirigido",
       "Que la mayoría de los ataques es imposible de detectar a tiempo"
@@ -268,7 +268,7 @@
     "concepto": "introduccion-phreak",
     "apartado": "introduccion",
     "pregunta": "¿Qué sistema ataca un phreak?",
-    "correcta": "El sistema telefónico",
+    "correcta": "El sistema telefónico y sus centralitas",
     "distractores": [
       "Las redes de datos de las empresas",
       "Los programas comerciales protegidos por licencia"
@@ -280,7 +280,7 @@
     "concepto": "introduccion-phreak",
     "apartado": "introduccion",
     "pregunta": "¿Qué tipo de hacker manipula las líneas y las centralitas de una compañía telefónica para llamar sin pagar?",
-    "correcta": "Un phreak",
+    "correcta": "Un phreak de la telefonía",
     "distractores": [
       "Un cracker de software",
       "Un hacker de redes de datos"
@@ -304,7 +304,7 @@
     "concepto": "introduccion-stuxnet",
     "apartado": "introduccion",
     "pregunta": "¿Qué objetivo atacó el malware Stuxnet?",
-    "correcta": "El programa nuclear iraní",
+    "correcta": "El programa nuclear del Estado iraní",
     "distractores": [
       "La bolsa de EEUU y su sistema de negociación",
       "La empresa de seguridad RSA"
@@ -330,7 +330,7 @@
     "pregunta": "¿Qué es el ciberactivismo o ciberhacktivismo?",
     "correcta": "El activismo mediante ataques informáticos",
     "distractores": [
-      "El espionaje informático de una empresa a otra",
+      "El espionaje de una empresa a otra",
       "Los ataques informáticos de un Estado contra otro"
     ],
     "explicacion": "✓ Une una causa política o social con el ataque informático como forma de protesta.\n✗ «El espionaje»: el ciberespionaje busca información, y no defiende una causa\n✗ «Los ataques informáticos de un Estado»: eso es ciberguerra, y el ciberactivismo defiende una causa y no un conflicto entre Estados"
@@ -364,7 +364,7 @@
     "concepto": "introduccion-flame",
     "apartado": "introduccion",
     "pregunta": "¿Para qué se diseñó el malware Flame?",
-    "correcta": "Para el ciberespionaje",
+    "correcta": "Para el ciberespionaje de equipos infectados",
     "distractores": [
       "Para el cifrado de equipos a cambio de un rescate",
       "Para el sabotaje de un programa nuclear"
@@ -426,7 +426,7 @@
     "pregunta": "¿Qué alcance tuvo el ataque de WannaCry?",
     "correcta": "Millones de equipos en todo el mundo",
     "distractores": [
-      "Cientos de equipos de organizaciones de un solo país",
+      "Cientos de equipos de un solo país",
       "Unos 6000 sistemas conectados entre sí"
     ],
     "explicacion": "✓ El ransomware llegó a equipos de cualquier país a la vez, y por eso se recuerda como un ataque de alcance mundial.\n✗ «Cientos de equipos»: la página habla de millones de equipos en todo el mundo, y no de un alcance local\n✗ «Unos 6000 sistemas»: esa cifra es la del gusano de Morris, de 1988"
@@ -450,7 +450,7 @@
     "pregunta": "Entre 2021 y 2026, ¿desde qué tipo de ataque evolucionaron los ciberataques hacia el robo masivo de credenciales en la nube?",
     "correcta": "Desde el bloqueo tradicional de equipos",
     "distractores": [
-      "Desde el robo de credenciales locales de usuarios",
+      "Desde el robo de credenciales locales",
       "Desde el sabotaje industrial de plantas de producción"
     ],
     "explicacion": "✓ Antes el objetivo era dejar un equipo inservible, y ahora es acceder a cuentas y servicios en la nube.\n✗ «Desde el robo de credenciales»: el robo de credenciales es el destino de la evolución, y no su origen\n✗ «Desde el sabotaje industrial»: no es el punto de partida que describe el tema"
@@ -462,7 +462,7 @@
     "pregunta": "Entre 2021 y 2026, ¿sobre qué objetivos se concentró la extorsión de los ciberataques?",
     "correcta": "Sobre infraestructuras críticas",
     "distractores": [
-      "Sobre los equipos de los usuarios domésticos",
+      "Sobre los usuarios domésticos",
       "Sobre las pequeñas empresas con pocos recursos"
     ],
     "explicacion": "✓ Atacar servicios esenciales da más presión al extorsionador, y por eso se convirtió en una tendencia del periodo.\n✗ «usuarios domésticos»: es la extorsión por bloqueo de equipos, que es el punto de partida y no la del periodo\n✗ «pequeñas empresas»: la extorsión del periodo apunta a infraestructuras críticas, y no a empresas por su tamaño"
@@ -484,10 +484,10 @@
     "concepto": "introduccion-vector-de-entrada-actual",
     "apartado": "introduccion",
     "pregunta": "Entre 2021 y 2026, ¿de qué vector de entrada se desplazaron los ataques hacia el abuso de credenciales válidas?",
-    "correcta": "Del malware tradicional",
+    "correcta": "Del malware tradicional instalado en el equipo",
     "distractores": [
       "Del phishing hiperpersonalizado",
-      "De los exploits de día cero"
+      "De los exploits de día cero contra servidores"
     ],
     "explicacion": "✓ El atacante pasó de instalar código propio a usar accesos que ya existen y parecen legítimos.\n✗ «Del phishing»: el phishing crece en el periodo, y no es el vector del que se huye\n✗ «De los exploits de día cero»: el tema no lo cita como el origen del desplazamiento"
   },
