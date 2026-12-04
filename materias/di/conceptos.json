@@ -196,5 +196,1868 @@
       "pdf": "tema1.pdf",
       "pagina": 41
     }
+  },
+  {
+    "id": "intrusiones-ataque-informatico",
+    "apartado": "intrusiones",
+    "idea": "Un ataque informático (ciberataque) es una maniobra ofensiva y deliberada que explota un sistema informático para tomar su control, desestabilizarlo o dañarlo; el atacante es el individuo u organización que busca ese control con fines maliciosos, de robo de información o de simple daño.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 4
+    }
+  },
+  {
+    "id": "intrusiones-activos-pasivos",
+    "apartado": "intrusiones",
+    "idea": "En la clasificación de los ataques digitales, un ataque activo produce cambios en la información y en la situación de los recursos del sistema, y uno pasivo se limita a registrar el uso de recursos o a acceder a la información guardada o transmitida.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 5
+    }
+  },
+  {
+    "id": "intrusiones-reconocimiento",
+    "apartado": "intrusiones",
+    "idea": "Las actividades de reconocimiento de sistemas suelen no provocar daño: buscan información previa sobre las organizaciones y sus redes y sistemas, con técnicas como el escaneo de puertos para saber qué servicios están activos y el reconocimiento de las versiones de sistemas operativos y aplicaciones.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 7
+    }
+  },
+  {
+    "id": "intrusiones-deteccion-vulnerabilidades",
+    "apartado": "intrusiones",
+    "idea": "Los ataques de detección de vulnerabilidades tratan de detectar y documentar posibles vulnerabilidades de un sistema, como paso previo al desarrollo de exploits que las exploten.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 9
+    }
+  },
+  {
+    "id": "intrusiones-interceptacion-mensajes",
+    "apartado": "intrusiones",
+    "idea": "El robo de información mediante la interceptación de mensajes intenta capturar correos o documentos que viajan por Internet, y vulnera la confidencialidad del sistema y la privacidad de sus usuarios.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 11
+    }
+  },
+  {
+    "id": "intrusiones-replay",
+    "apartado": "intrusiones",
+    "idea": "En un ataque de repetición (replay attack), el intruso reenvía mensajes o documentos ya transmitidos en el sistema tras modificarlos de forma maliciosa, por ejemplo para generar una nueva transferencia bancaria contra la cuenta de la víctima.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 13
+    }
+  },
+  {
+    "id": "intrusiones-sniffers-eavesdropping",
+    "apartado": "intrusiones",
+    "idea": "El análisis del tráfico observa los datos y el tipo de tráfico con sniffers; el eavesdropping es la interceptación pasiva del tráfico de una red, sin modificar su contenido.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 15
+    }
+  },
+  {
+    "id": "intrusiones-proteccion-sniffers",
+    "apartado": "intrusiones",
+    "idea": "Contra los sniffers protegen las redes conmutadas (switches en lugar de hubs) y las redes locales virtuales (VLAN), pero ambas tienen inconvenientes: el MAC flooding desborda la tabla del switch, y en una VLAN un atacante puede aprovechar DTP para saltar de una VLAN a otra.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 15
+    }
+  },
+  {
+    "id": "sigla-cam",
+    "apartado": "intrusiones",
+    "idea": "CAM (Content Addressable Memory) es la tabla de memoria de un switch, que el ataque de MAC flooding desborda para que el switch funcione como un simple hub.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 15
+    }
+  },
+  {
+    "id": "sigla-dtp",
+    "apartado": "intrusiones",
+    "idea": "DTP (Dynamic Trunk Protocol) es el protocolo de trunk dinámico que un atacante puede aprovechar en redes VLAN para saltar de una VLAN a otra.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 15
+    }
+  },
+  {
+    "id": "intrusiones-mac-flooding",
+    "apartado": "intrusiones",
+    "idea": "El MAC flooding desborda las tablas de memoria CAM de un switch para que pase a funcionar como un simple hub, de modo que el tráfico llega a todos los puertos y un sniffer puede verlo.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 15
+    }
+  },
+  {
+    "id": "intrusiones-ip-spoofing",
+    "apartado": "intrusiones",
+    "idea": "En el IP spoofing el atacante modifica la cabecera de los paquetes para simular que proceden de un equipo distinto del que los origina; se evita en gran medida con filtros que exijan que todo tráfico saliente lleve una dirección IP de la red desde la que se origina.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 17
+    }
+  },
+  {
+    "id": "intrusiones-hijacking",
+    "apartado": "intrusiones",
+    "idea": "El secuestro de sesiones (hijacking) suplanta una sesión ya establecida: el atacante imita la dirección IP de la víctima y el número de secuencia del próximo paquete de datos que ella va a transmitir.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 17
+    }
+  },
+  {
+    "id": "intrusiones-dns-spoofing",
+    "apartado": "intrusiones",
+    "idea": "El DNS spoofing provoca un direccionamiento erróneo, con redirección a páginas web falsas o interceptación de correo, al conseguir que un servidor DNS legítimo acepte y utilice información incorrecta de un ordenador sin autoridad para darla (DNS poisoning).",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 19
+    }
+  },
+  {
+    "id": "intrusiones-dns-spoofing-consecuencias",
+    "apartado": "intrusiones",
+    "idea": "Un DNS spoofing permite redirigir a sitios web que simulan ser reales (descarga de software modificado, phishing), provocar una denegación de servicio con una redirección permanente a otros servidores y desviar el correo a servidores no autorizados, donde puede leerse, modificarse o eliminarse.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 20
+    }
+  },
+  {
+    "id": "intrusiones-smtp-spoofing",
+    "apartado": "intrusiones",
+    "idea": "El SMTP spoofing envía mensajes con remitente falso (masquerading) para engañar al destinatario o dañar la reputación del supuesto remitente; lo usan spammers y muchos virus para propagarse, y su origen es que el protocolo SMTP carece totalmente de autenticación.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 22
+    }
+  },
+  {
+    "id": "intrusiones-captura-contrasenas",
+    "apartado": "intrusiones",
+    "idea": "La captura de cuentas y contraseñas suplanta la identidad del usuario con herramientas como los key-loggers, con el snooping (observar la actividad del usuario mediante snoopers, troyanos que monitorizan los dispositivos de entrada) o con ingeniería social que engaña al usuario para que entregue sus claves.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 24
+    }
+  },
+  {
+    "id": "intrusiones-modificacion-rutas",
+    "apartado": "intrusiones",
+    "idea": "Los ataques a las tablas de enrutamiento desvían los paquetes de su ruta original para que atraviesen otras redes o equipos intermedios antes de llegar a su destino legítimo, con técnicas como el source routing, el IP spoofing y el ICMP redirect.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 26
+    }
+  },
+  {
+    "id": "intrusiones-conexion-no-autorizada",
+    "apartado": "intrusiones",
+    "idea": "La conexión no autorizada a equipos y servidores se logra violando el control de acceso, explotando agujeros de seguridad (exploits), con puertas traseras (backdoors), rootkits, wardialing (conexión remota a un sistema a través de un módem) o con la pérdida o el robo de equipos con información sensible.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 28
+    }
+  },
+  {
+    "id": "intrusiones-consecuencias-conexion",
+    "apartado": "intrusiones",
+    "idea": "Una conexión no autorizada permite acceder a información confidencial, incluidos los ficheros borrados del sistema, usar servicios sin permiso, retransmitir correo ajeno (mail relaying) y aprovechar la capacidad de procesamiento de los equipos para otros fines.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 29
+    }
+  },
+  {
+    "id": "intrusiones-consecuencias-conexion-2",
+    "apartado": "intrusiones",
+    "idea": "Una conexión no autorizada también permite crear cuentas con privilegios administrativos, consumir el ancho de banda de la red, almacenar contenidos ilegales, modificar o destruir archivos y practicar website vandalism.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 30
+    }
+  },
+  {
+    "id": "intrusiones-malware",
+    "apartado": "intrusiones",
+    "idea": "El malware es cualquier programa, documento o mensaje capaz de causar daños en redes y sistemas (virus, troyanos, gusanos, bombas lógicas); destaca su rapidez de propagación por correo, P2P y mensajería instantánea, y obliga a no relegar la protección antivirus a un segundo plano frente a ataques contra servidores.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 32
+    }
+  },
+  {
+    "id": "sigla-xss",
+    "apartado": "intrusiones",
+    "idea": "XSS (Cross-Site Scripting) es la ejecución de código script arbitrario en el navegador de un usuario, en el contexto de seguridad de su conexión a un servidor web; va dirigido contra los usuarios y no contra el servidor, y permite actuar en el servidor suplantando al usuario afectado.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 34
+    }
+  },
+  {
+    "id": "intrusiones-xss-mecanismo",
+    "apartado": "intrusiones",
+    "idea": "El XSS ocurre cuando el servidor no filtra las peticiones HTTP del usuario: el código incluido se reenvía al usuario y se ejecuta en su navegador, lo que permite robar cookies e identificadores para capturar sesiones, o modificar contenidos y construir formularios que roben contraseñas o datos bancarios.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 35
+    }
+  },
+  {
+    "id": "sigla-sql",
+    "apartado": "intrusiones",
+    "idea": "SQL es un lenguaje textual para interactuar con bases de datos relacionales.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 37
+    }
+  },
+  {
+    "id": "intrusiones-sql-injection",
+    "apartado": "intrusiones",
+    "idea": "En la inyección SQL, el servidor no filtra bien la información que envía el usuario y un usuario malicioso incluye textos que son nuevas sentencias SQL que se ejecutan; es independiente del sistema de bases de datos, puede dar acceso a otras bases del mismo servidor y a la ejecución de comandos arbitrarios del sistema operativo.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 37
+    }
+  },
+  {
+    "id": "intrusiones-ataques-criptograficos",
+    "apartado": "intrusiones",
+    "idea": "Los ataques contra los sistemas criptográficos buscan descubrir claves de cifrado o información sobre el algoritmo, mediante fuerza bruta, diccionario, ataques al diseño del algoritmo, ataques a los dispositivos hardware o software que lo implementan y técnicas de criptoanálisis (lineal, diferencial, análisis estadístico de frecuencias).",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 40
+    }
+  },
+  {
+    "id": "intrusiones-phishing-pharming",
+    "apartado": "intrusiones",
+    "idea": "El phishing obtiene números de cuenta y claves de servicios bancarios con páginas web falsas que imitan a las originales; el pharming es su variante en la que un virus conecta a las víctimas desde su ordenador a las páginas falsas, y ambos sirven también para robar números de tarjeta de crédito.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 42
+    }
+  },
+  {
+    "id": "intrusiones-ataque-salami",
+    "apartado": "intrusiones",
+    "idea": "El ataque salami repite una gran cantidad de pequeñas operaciones, como transferencias bancarias de importe reducido.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 42
+    }
+  },
+  {
+    "id": "intrusiones-ransomware",
+    "apartado": "intrusiones",
+    "idea": "El ransomware es software malicioso cuyo fin es el lucro de su creador mediante el cobro de rescates.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 43
+    }
+  },
+  {
+    "id": "intrusiones-dos",
+    "apartado": "intrusiones",
+    "idea": "Un ataque de denegación de servicio (DoS) busca colapsar equipos o redes, con actividades de alto consumo de recursos, tráfico masivo desde múltiples equipos, paquetes malformados o que incumplen las reglas de un protocolo, o routers maliciosos que dan información falsa de enrutamiento.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 45
+    }
+  },
+  {
+    "id": "sigla-dos",
+    "apartado": "intrusiones",
+    "idea": "DoS (Denial of Service) es la denegación de servicio: un ataque que persigue colapsar determinados equipos o redes.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 45
+    }
+  },
+  {
+    "id": "intrusiones-dos-bacteria-mail-reflector",
+    "apartado": "intrusiones",
+    "idea": "Otros mecanismos de DoS son los programas bacteria, que se replican dentro de un sistema consumiendo recursos, el mail bombing (envío masivo de miles de correos) y el ataque reflector, que genera un intercambio ininterrumpido de tráfico entre dos o más equipos.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 46
+    }
+  },
+  {
+    "id": "intrusiones-dos-protocolo",
+    "apartado": "intrusiones",
+    "idea": "Un DoS por incumplimiento de las reglas de un protocolo usa protocolos no orientados a conexión, como UDP o ICMP, o bien TCP sin llegar a establecer una conexión completa.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 46
+    }
+  },
+  {
+    "id": "intrusiones-ping-muerte-land",
+    "apartado": "intrusiones",
+    "idea": "El ping de la muerte envía un ping con un paquete de tamaño excesivo (ping -l 65510), y el Land Attack envía paquetes construidos con la dirección y el puerto de origen idénticos a los de destino.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 47
+    }
+  },
+  {
+    "id": "intrusiones-winnuke",
+    "apartado": "intrusiones",
+    "idea": "El Supernuke o Winnuke ataca sistemas Windows con paquetes UDP manipulados (fragmentos Out-Of-Band) dirigidos contra el puerto 137.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 47
+    }
+  },
+  {
+    "id": "intrusiones-teardrop",
+    "apartado": "intrusiones",
+    "idea": "El Teardrop es un DoS que envía paquetes TCP/IP fragmentados de forma incorrecta.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 48
+    }
+  },
+  {
+    "id": "intrusiones-syn-flood",
+    "apartado": "intrusiones",
+    "idea": "El SYN Flood abusa del three-way handshake: envía peticiones de conexión a la víctima sin responder a su aceptación (con una dirección IP falsa), de modo que deja conexiones semiabiertas que consumen recursos de la máquina.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 48
+    }
+  },
+  {
+    "id": "intrusiones-flood-smurf",
+    "apartado": "intrusiones",
+    "idea": "El Smurf envía muchos mensajes ICMP de solicitud de eco a direcciones broadcast usando como origen la dirección de la víctima, que se desborda con las respuestas; Connection Flood es tráfico masivo contra un servidor y Net Flood contra una red.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 49
+    }
+  },
+  {
+    "id": "intrusiones-bomba-snork-udp",
+    "apartado": "intrusiones",
+    "idea": "La bomba UDP es un ataque reflector sobre el protocolo UDP, y el Snork UDP es similar y se dirige contra sistemas Windows.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 49
+    }
+  },
+  {
+    "id": "intrusiones-ddos",
+    "apartado": "intrusiones",
+    "idea": "En un DoS distribuido (DDoS), un ataque coordinado desde muchos equipos zombis, infectados sin que el usuario lo sepa por virus o troyanos que abren puertas traseras para su control remoto, colapsa objetivos como redes u otros servidores; una red de zombis es una botnet.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 51
+    }
+  },
+  {
+    "id": "sigla-ddos",
+    "apartado": "intrusiones",
+    "idea": "DDoS (Distributed Denial of Service) es la denegación de servicio distribuida: un DoS coordinado desde una red de equipos zombis.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 51
+    }
+  },
+  {
+    "id": "intrusiones-hackers",
+    "apartado": "intrusiones",
+    "idea": "Un hacker se introduce en sistemas por pasatiempo o reto técnico, para demostrar y poner a prueba su inteligencia y conocimientos; en su mayoría no pretende causar daños, pero su actividad se considera delito, y su perfil típico es una persona joven, experta en programación, arquitectura de ordenadores, protocolos y sistemas operativos, que dedica mucho tiempo a su afición.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 54
+    }
+  },
+  {
+    "id": "intrusiones-hackers-danos",
+    "apartado": "intrusiones",
+    "idea": "Aunque un hacker alegue que no busca dañar, el acceso no autorizado es ya un delito en muchos países, puede revelar información confidencial, causa daños colaterales como puertas traseras abiertas o ralentización del sistema, y obliga a la organización a dedicar tiempo y recursos a detectar y recuperar los sistemas comprometidos.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 55
+    }
+  },
+  {
+    "id": "intrusiones-crackers",
+    "apartado": "intrusiones",
+    "idea": "Un cracker (blackhat) ataca un sistema para obtener beneficios de forma ilegal o provocar daño, motivado por intereses económicos, políticos o religiosos.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 57
+    }
+  },
+  {
+    "id": "intrusiones-sniffers-intrusos",
+    "apartado": "intrusiones",
+    "idea": "Un sniffer, como tipo de intruso, rastrea y trata de recomponer y descifrar los mensajes que circulan por redes de ordenadores como Internet.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 59
+    }
+  },
+  {
+    "id": "intrusiones-phreakers",
+    "apartado": "intrusiones",
+    "idea": "Un phreaker sabotea redes telefónicas para hacer llamadas gratuitas; desarrolló las cajas azules, que emiten tonos en las frecuencias que las operadoras usaban para la señalización interna de sus redes analógicas.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 61
+    }
+  },
+  {
+    "id": "intrusiones-spammers",
+    "apartado": "intrusiones",
+    "idea": "Un spammer envía masivamente miles de correos no solicitados, que pueden colapsar servidores y sobrecargar buzones, y que además pueden contener malware o formar parte de estafas de phishing.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 63
+    }
+  },
+  {
+    "id": "intrusiones-piratas",
+    "apartado": "intrusiones",
+    "idea": "Un pirata informático se especializa en el pirateo de programas y contenidos digitales, infringiendo la legislación sobre propiedad intelectual.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 65
+    }
+  },
+  {
+    "id": "intrusiones-creadores-virus",
+    "apartado": "intrusiones",
+    "idea": "Los creadores de virus y programas dañinos pretenden demostrar sus conocimientos, sus programas se propagan de forma exponencial por Internet, y sus técnicas se han refinado con una clara actividad delictiva, por ejemplo para obtener datos sensibles de las víctimas.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 67
+    }
+  },
+  {
+    "id": "intrusiones-lamers",
+    "apartado": "intrusiones",
+    "idea": "Un lamer (wannabe, script kiddie o click kiddie) usa herramientas de ataque obtenidas, generalmente, de un servidor de Internet sin saber cómo funcionan; pese a sus conocimientos limitados, es responsable de la mayoría de los ataques actuales.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 69
+    }
+  },
+  {
+    "id": "intrusiones-personal-interno",
+    "apartado": "intrusiones",
+    "idea": "Muchos incidentes los causan, voluntaria o involuntariamente, los propios empleados (insiders): fisgones en la red, usuarios incautos o despistados y empleados descontentos o desleales; por eso la seguridad debe reforzarse tanto frente al personal interno como frente a los usuarios externos (outsiders).",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 71
+    }
+  },
+  {
+    "id": "intrusiones-ex-empleados",
+    "apartado": "intrusiones",
+    "idea": "Un ex-empleado puede actuar por despecho o venganza, acceder con cuentas de usuario que aún no se han cancelado y activar bombas lógicas (eliminación de ficheros, envío de información confidencial a terceros).",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 73
+    }
+  },
+  {
+    "id": "intrusiones-intrusos-remunerados",
+    "apartado": "intrusiones",
+    "idea": "Un intruso remunerado es un experto informático contratado por un tercero para sustraer información confidencial o realizar sabotajes informáticos.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 75
+    }
+  },
+  {
+    "id": "sigla-mice",
+    "apartado": "intrusiones",
+    "idea": "MICE (Money, Ideology, Compromise, Ego) son las 4 motivaciones de un atacante según el FBI: dinero, ideología, compromiso y ego.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 76
+    }
+  },
+  {
+    "id": "intrusiones-motivaciones",
+    "apartado": "intrusiones",
+    "idea": "Las motivaciones de un atacante son económicas (operaciones fraudulentas, robo de información confidencial, ransomware, manipulación de cotizaciones bursátiles), la diversión, la ideología, la autorrealización y la búsqueda de reconocimiento social.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 76
+    }
+  },
+  {
+    "id": "intrusiones-fases-ataque",
+    "apartado": "intrusiones",
+    "idea": "Las fases de un ataque informático son, por orden: descubrimiento y exploración del sistema, búsqueda de vulnerabilidades, explotación de las vulnerabilidades detectadas (exploits), corrupción o compromiso del sistema y eliminación de las pruebas que revelen el ataque.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 78
+    }
+  },
+  {
+    "id": "intrusiones-triangulo",
+    "apartado": "intrusiones",
+    "idea": "El triángulo de la intrusión dice que una intrusión necesita 3 elementos a la vez: un motivo (diversión, lucro personal), una oportunidad (un fallo de seguridad en la red o el equipo) y unos medios (conocimientos técnicos y herramientas).",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 79
+    }
+  },
+  {
+    "id": "intrusiones-herramientas",
+    "apartado": "intrusiones",
+    "idea": "Las herramientas del atacante (hacking tools) son escáneres de puertos, sniffers, capturadores de contraseñas, exploits, backdoor kits, rootkits, auto-rooters, password crackers, generadores de virus, herramientas de spoofing para dificultar su identificación y herramientas de cifrado y protocolos criptográficos (PGP, SSH, SSL, IPSec).",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 80
+    }
+  },
+  {
+    "id": "intrusiones-auditoria-definicion",
+    "apartado": "intrusiones",
+    "idea": "Una auditoría de seguridad informática es el estudio, hecho por profesionales, que analiza y gestiona los sistemas informáticos de una empresa para identificar, enumerar y describir las vulnerabilidades que pueden aparecer en su funcionamiento rutinario.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 82
+    }
+  },
+  {
+    "id": "intrusiones-auditoria-resultados",
+    "apartado": "intrusiones",
+    "idea": "Los resultados de una auditoría se detallan, archivan y trasladan a los responsables, que deben establecer medidas preventivas de refuerzo o corrección en un proceso secuencial que permita aprender de errores anteriores; la auditoría da la situación exacta de los activos de información en el momento de realizarse.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 83
+    }
+  },
+  {
+    "id": "intrusiones-auditoria-alcance",
+    "apartado": "intrusiones",
+    "idea": "Una auditoría cubre equipos, servidores, programas y sistemas operativos, sus vulnerabilidades, la gestión de los sistemas instalados, el análisis de seguridad de equipos y red, los procedimientos, la optimización de software y hardware, el cumplimiento de la LOPD y el protocolo de actuación ante una amenaza tecnológica.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 84
+    }
+  },
+  {
+    "id": "intrusiones-auditoria-interna-perimetral",
+    "apartado": "intrusiones",
+    "idea": "La auditoría de seguridad interna comprueba el nivel de privacidad y seguridad de la LAN, y la perimetral estudia la frontera entre la red interna y el exterior.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 85
+    }
+  },
+  {
+    "id": "intrusiones-pentest",
+    "apartado": "intrusiones",
+    "idea": "Un test de intrusión (pentest) usa métodos de ataque controlado para acceder a los sistemas y comprobar la resistencia de la red; es un aspecto fundamental de una auditoría perimetral.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 85
+    }
+  },
+  {
+    "id": "intrusiones-auditoria-forense-codigo",
+    "apartado": "intrusiones",
+    "idea": "El análisis forense se usa cuando ya ha ocurrido un incidente, para averiguar la posible entrada no autorizada y valorar las pérdidas ocasionadas, y la auditoría de código de aplicaciones revisa el código de las páginas web y de las aplicaciones de la empresa.",
+    "fuente": {
+      "pdf": "tema2.pdf",
+      "pagina": 86
+    }
+  },
+  {
+    "id": "firewalls-definicion",
+    "apartado": "firewalls",
+    "idea": "Un firewall es un elemento hardware o software que previene accesos no autorizados desde o hacia una red privada, y se sitúa en el punto de entrada (gateway) entre dos redes, habitualmente entre una red privada e Internet.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 5
+    }
+  },
+  {
+    "id": "firewalls-criterios-de-filtrado",
+    "apartado": "firewalls",
+    "idea": "Un firewall examina todos los mensajes entrantes y salientes de una red y bloquea los que incumplen unos criterios de seguridad, atendiendo al tipo de tráfico y a los puertos y direcciones de origen y de destino.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 6
+    }
+  },
+  {
+    "id": "firewalls-reduce-riesgo-no-elimina",
+    "apartado": "firewalls",
+    "idea": "Un firewall reduce los riesgos pero no los elimina: un ataque puede tener éxito igualmente, por lo que se usa en combinación con otros sistemas de detección de intrusiones (IDS).",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 7
+    }
+  },
+  {
+    "id": "firewalls-es-ids-elemental",
+    "apartado": "firewalls",
+    "idea": "Un firewall es un IDS elemental que gestiona el tráfico entrante y saliente de una red y bloquea el acceso a sitios potencialmente peligrosos, pero no es una protección eficaz si no se combina con otros detectores de intrusiones.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 80
+    }
+  },
+  {
+    "id": "firewalls-arquitecturas",
+    "apartado": "firewalls",
+    "idea": "En la arquitectura de un firewall típico hay tres tipos: host bastión, subred filtrada (screened subnet) y firewalls múltiples.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 9
+    }
+  },
+  {
+    "id": "firewalls-host-bastion",
+    "apartado": "firewalls",
+    "idea": "Un host bastión es un sistema diseñado y configurado para proteger los recursos de la red: todo el tráfico entrante y saliente lo atraviesa, y tiene dos interfaces, una pública conectada a Internet y una privada conectada a la intranet.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 10
+    }
+  },
+  {
+    "id": "sigla-dmz",
+    "apartado": "firewalls",
+    "idea": "DMZ (DeMilitarized Zone, zona desmilitarizada) es la red perimétrica de una subred filtrada: contiene los recursos que ofrecen servicios públicos y atiende las peticiones públicas, sin que sus recursos sean accesibles desde la red privada.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 11
+    }
+  },
+  {
+    "id": "firewalls-subred-filtrada",
+    "apartado": "firewalls",
+    "idea": "En una subred filtrada (screened subnet), la DMZ impide el acceso a la zona privada desde Internet, mientras atiende las peticiones públicas con sus recursos.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 11
+    }
+  },
+  {
+    "id": "firewalls-dmz-tres-interfaces",
+    "apartado": "firewalls",
+    "idea": "La DMZ es una subred que actúa como buffer entre la red interna e Internet, y puede implementarse con un firewall de tres o más interfaces de red, cada una con un rol distinto: red interna de confianza, red DMZ y red externa insegura (Internet).",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 12
+    }
+  },
+  {
+    "id": "firewalls-firewalls-multiples",
+    "apartado": "firewalls",
+    "idea": "En la arquitectura de firewalls múltiples, el firewall tiene tres o más interfaces para subdividir el sistema según objetivos de seguridad específicos de la organización.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 13
+    }
+  },
+  {
+    "id": "firewalls-politica-restrictiva",
+    "apartado": "firewalls",
+    "idea": "En una política restrictiva de un firewall se deniega todo el tráfico excepto el que está explícitamente permitido, y hay que habilitar expresamente el tráfico de los servicios necesarios; es la propia de empresas y organismos gubernamentales.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 15
+    }
+  },
+  {
+    "id": "firewalls-politica-permisiva",
+    "apartado": "firewalls",
+    "idea": "En una política permisiva de un firewall se permite todo el tráfico excepto el que está explícitamente denegado, y cada servicio potencialmente peligroso se aísla caso por caso mientras el resto del tráfico no se filtra; es la propia de universidades, centros de investigación y servicios públicos de acceso a Internet.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 15
+    }
+  },
+  {
+    "id": "firewalls-categorias",
+    "apartado": "firewalls",
+    "idea": "Las categorías de firewalls son cinco: de capa de red o filtrado de paquetes, circuito a nivel de pasarela, de capa de aplicación, multicapa de inspección de estado y personal.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 17
+    }
+  },
+  {
+    "id": "firewalls-filtrado-de-paquetes-capa",
+    "apartado": "firewalls",
+    "idea": "Un cortafuegos de filtrado de paquetes trabaja en la capa de red (la capa IP de TCP/IP) y suele situarse en el router.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 18
+    }
+  },
+  {
+    "id": "firewalls-filtrado-de-paquetes-reglas",
+    "apartado": "firewalls",
+    "idea": "Un cortafuegos de filtrado de paquetes compara cada paquete recibido con unos criterios antes de reenviarlo, y puede bloquearlo, dejarlo pasar o enviar una notificación al remitente; las reglas se refieren a direcciones IP, puertos y protocolos.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 18
+    }
+  },
+  {
+    "id": "firewalls-circuito-pasarela-capa",
+    "apartado": "firewalls",
+    "idea": "Un circuito a nivel de pasarela trabaja en la capa de sesión (la capa TCP de TCP/IP) y monitoriza las peticiones de creación de sesiones para determinar si se autorizan o no.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 21
+    }
+  },
+  {
+    "id": "firewalls-circuito-pasarela-streams",
+    "apartado": "firewalls",
+    "idea": "Un circuito a nivel de pasarela autoriza o bloquea streams y no filtra los paquetes individualmente; la información que llega a un servidor remoto parece haberse generado en la propia pasarela.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 21
+    }
+  },
+  {
+    "id": "firewalls-capa-aplicacion",
+    "apartado": "firewalls",
+    "idea": "Un cortafuegos de capa de aplicación es un proxy que filtra a nivel de aplicación: restringe el tráfico a los servicios que el proxy soporta, deniega el resto de peticiones y filtra comandos de aplicación, como el post y el get de HTTP.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 24
+    }
+  },
+  {
+    "id": "firewalls-inspeccion-de-estado",
+    "apartado": "firewalls",
+    "idea": "Un cortafuegos multicapa de inspección de estado combina las características de los tres tipos anteriores: filtra paquetes en la capa de red para determinar si la sesión es legítima, y evalúa el contenido de los paquetes en la capa de aplicación.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 27
+    }
+  },
+  {
+    "id": "firewalls-personal",
+    "apartado": "firewalls",
+    "idea": "Un cortafuegos personal es una aplicación software instalada en un terminal que filtra las comunicaciones entre ese terminal y el resto de la red.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 30
+    }
+  },
+  {
+    "id": "firewalls-identificacion-metodos",
+    "apartado": "firewalls",
+    "idea": "Los métodos para identificar un firewall son el escaneo de puertos, el firewalking y el banner grabbing.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 32
+    }
+  },
+  {
+    "id": "firewalls-escaneo-de-puertos",
+    "apartado": "firewalls",
+    "idea": "El escaneo de puertos identifica los puertos abiertos de un sistema, permite averiguar qué servicios y versiones se ejecutan en ellos y reconocer sus vulnerabilidades; algunos firewalls se reconocen unívocamente por los puertos que responden al escaneo.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 33
+    }
+  },
+  {
+    "id": "sigla-acl",
+    "apartado": "firewalls",
+    "idea": "ACL (Access Control List) es la lista de reglas de control de acceso con la que una pasarela filtra el tráfico; el firewalking usa valores TTL para determinar los filtros ACL de la pasarela.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 35
+    }
+  },
+  {
+    "id": "firewalls-firewalking",
+    "apartado": "firewalls",
+    "idea": "En el firewalking el atacante envía un paquete TCP o UDP al firewall objetivo con un TTL igual a un salto más del que tiene el firewall; si el paquete atraviesa la pasarela y se reenvía al siguiente salto, se genera un ICMP de \"TTL excedido en tránsito\", lo que permite mapear la red y localizar el firewall como fase inicial de ataques más complejos.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 35
+    }
+  },
+  {
+    "id": "firewalls-banner-grabbing",
+    "apartado": "firewalls",
+    "idea": "El banner grabbing es un método de fingerprinting sencillo: se lee el banner, el mensaje que un servicio de red emite al recibir una petición de conexión, para obtener el desarrollador y la versión del firewall o de los servicios de la red; lo emiten sobre todo FTP, telnet y los servidores web.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 37
+    }
+  },
+  {
+    "id": "firewalls-limitaciones",
+    "apartado": "firewalls",
+    "idea": "Un firewall no protege de ataques cuyo tráfico no pasa por él, de ataques internos o usuarios negligentes (como copiar datos sensibles a un medio físico), de ingeniería social, de virus o malware, ni de fallos o errores de configuración en servicios y protocolos cuyo tráfico está permitido.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 52
+    }
+  },
+  {
+    "id": "firewalls-evasion-ip-spoofing",
+    "apartado": "firewalls",
+    "idea": "En el IP spoofing el atacante altera la dirección de origen en la cabecera del paquete IP para hacerse pasar por un servidor de confianza y confundir al firewall, por ejemplo para ocultar su identidad o conseguir acceso no autorizado a una red.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 55
+    }
+  },
+  {
+    "id": "firewalls-evasion-ip-spoofing-ejemplo",
+    "apartado": "firewalls",
+    "idea": "En un IP spoofing, si el servidor B confía en el servidor C, el servidor A modifica la cabecera de sus paquetes maliciosos para hacerse pasar por C, y B cree que se los envía C.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 56
+    }
+  },
+  {
+    "id": "firewalls-evasion-enrutamiento-en-origen",
+    "apartado": "firewalls",
+    "idea": "El enrutamiento en origen permite al emisor del paquete especificar, parcial o totalmente, la ruta que seguirá por la red, de modo que el emisor toma las decisiones de siguiente salto que normalmente toma cada router.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 58
+    }
+  },
+  {
+    "id": "firewalls-evasion-microfragmentos",
+    "apartado": "firewalls",
+    "idea": "En la microfragmentación el atacante descompone el paquete en fragmentos muy pequeños para dividir la cabecera entre varios, de modo que los patrones de las reglas de filtrado no se pueden aplicar y el firewall, que solo comprueba la cabecera TCP del primer fragmento, deja pasar el resto.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 60
+    }
+  },
+  {
+    "id": "firewalls-evasion-url-por-ip",
+    "apartado": "firewalls",
+    "idea": "Sustituir la URL por la dirección IP del sitio bloqueado en la barra del navegador evade un firewall que filtra por URL, pero es inútil si el firewall tiene en cuenta también la dirección IP.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 62
+    }
+  },
+  {
+    "id": "firewalls-evasion-anonimizadores",
+    "apartado": "firewalls",
+    "idea": "Los anonimizadores de red permiten navegar de forma anónima o cifrar las URLs: al ocultar la IP real, el sitio puede no ser bloqueado y se accede a él.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 64
+    }
+  },
+  {
+    "id": "firewalls-evasion-servidor-proxy",
+    "apartado": "firewalls",
+    "idea": "Para evadir un firewall con un servidor proxy se busca un proxy adecuado y se configura el navegador para usarlo, indicando su IP y puerto, y se excluye el proxy al conectar con otros equipos de la LAN.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 67
+    }
+  },
+  {
+    "id": "firewalls-evasion-tunneling-icmp",
+    "apartado": "firewalls",
+    "idea": "En el tunneling ICMP se usa parte del campo de datos de un paquete ICMP como puerta trasera: el estándar no define qué contiene ese campo, la mayoría de firewalls no lo revisan, y los ICMP suelen mantenerse abiertos por su utilidad en ping o traceroute.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 69
+    }
+  },
+  {
+    "id": "firewalls-evasion-tunneling-ack",
+    "apartado": "firewalls",
+    "idea": "En el tunneling ACK se usa el bit ACK de un paquete TCP como puerta trasera, porque algunos firewalls no examinan los paquetes con el bit ACK activo al suponer que corresponden a paquetes ya aceptados.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 71
+    }
+  },
+  {
+    "id": "firewalls-evasion-tunneling-http",
+    "apartado": "firewalls",
+    "idea": "En el tunneling HTTP se aprovecha que el puerto 80 de los servicios web no suele filtrarse y que muchos firewalls no revisan el contenido de los paquetes HTTP.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 73
+    }
+  },
+  {
+    "id": "firewalls-evasion-sistemas-externos",
+    "apartado": "firewalls",
+    "idea": "En la evasión mediante sistemas externos, un atacante escucha y capta el ID de sesión o las cookies de un usuario legítimo que accede desde fuera a la red corporativa, entra saltándose el firewall, accede al proceso del navegador y con openURL() lo conecta a su propio servidor web para insertar código malicioso que se ejecuta en el equipo del usuario.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 75
+    }
+  },
+  {
+    "id": "firewalls-evasion-man-in-the-middle",
+    "apartado": "firewalls",
+    "idea": "En la evasión con Man in the Middle, el atacante envenena el servidor DNS corporativo para que el usuario reciba la dirección del servidor malicioso, y puede redirigir el tráfico HTTP al servidor original mientras se descarga y ejecuta código malicioso en el equipo del usuario.",
+    "fuente": {
+      "pdf": "tema4.pdf",
+      "pagina": 77
+    }
+  },
+  {
+    "id": "sigla-ids",
+    "apartado": "ids",
+    "idea": "IDS (Intrusion Detection System) es un sistema automático, de software o hardware, cuyo objetivo principal es detectar accesos no autorizados a un equipo informático o a una red.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 5
+    }
+  },
+  {
+    "id": "ids-analisis-de-trafico",
+    "apartado": "ids",
+    "idea": "Un IDS analiza el tráfico de red en busca de firmas de ataques conocidos o de comportamientos sospechosos, y revisa el contenido y el comportamiento del tráfico, no solo su tipo.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 6
+    }
+  },
+  {
+    "id": "ids-no-protege-como-firewall",
+    "apartado": "ids",
+    "idea": "Un IDS no siempre protege frente a los ataques, a diferencia de un firewall: su función es detectar.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 6
+    }
+  },
+  {
+    "id": "ids-discrecion-y-rendimiento",
+    "apartado": "ids",
+    "idea": "Un IDS busca no ser reconocido por los atacantes y no interferir en el rendimiento de la red: se conecta con dispositivos de escucha, y la interfaz de monitorización se configura sin dirección IP.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 7
+    }
+  },
+  {
+    "id": "ids-conexion-network-tap",
+    "apartado": "ids",
+    "idea": "Un IDS puede conectarse a la red con un cable de solo recepción o con un network tap, un dispositivo de escucha de red, para no emitir tráfico.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 7
+    }
+  },
+  {
+    "id": "ids-arquitectura",
+    "apartado": "ids",
+    "idea": "La arquitectura de un IDS tiene tres partes: la fuente de recogida de datos (un log, un dispositivo de red o el propio sistema en un IDS de host), las reglas y filtros que detectan anomalías de seguridad, y un dispositivo generador de informes y alarmas, que puede avisar por correo o SMS.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 8
+    }
+  },
+  {
+    "id": "ids-requisitos",
+    "apartado": "ids",
+    "idea": "Un IDS debe ser automático (corre continuamente sin interacción del usuario), aceptable (no sobrecarga el sistema ni genera demasiados falsos positivos), adaptable, y tolerante a fallos y capaz de actuar ante situaciones inesperadas.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 10
+    }
+  },
+  {
+    "id": "ids-clasificacion-por-sistema-vigilado",
+    "apartado": "ids",
+    "idea": "Según el sistema que vigilan, los IDS son basados en máquina o basados en red; según cómo detectan, son de detección de anomalías o de usos indebidos.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 12
+    }
+  },
+  {
+    "id": "ids-basado-en-red-ambito",
+    "apartado": "ids",
+    "idea": "Un IDS basado en red monitoriza una red o subred sin tener que estar presente en todos los equipos que la componen.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 13
+    }
+  },
+  {
+    "id": "ids-basado-en-maquina",
+    "apartado": "ids",
+    "idea": "Un IDS basado en máquina protege un único sistema, se parece a un antivirus, trabaja en segundo plano buscando patrones de intentos de intrusión y alerta o toma medidas al detectarlos.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 15
+    }
+  },
+  {
+    "id": "ids-basado-en-maquina-actividades-sospechosas",
+    "apartado": "ids",
+    "idea": "Un IDS basado en máquina analiza los logs del sistema y de red, con herramientas como swatch o logcheck, para detectar actividades sospechosas como usos fallidos o exitosos de su, peticiones no habituales al servicio SMTP, conexiones rechazadas a varios puertos o intentos de acceso remoto como superusuario.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 16
+    }
+  },
+  {
+    "id": "ids-basado-en-maquina-categorias",
+    "apartado": "ids",
+    "idea": "Los IDS basados en máquina tienen tres categorías: verificadores de integridad del sistema (SIV), monitores de registros (LFM) y sistemas de decepción.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 18
+    }
+  },
+  {
+    "id": "sigla-siv",
+    "apartado": "ids",
+    "idea": "SIV (System Integrity Verifier) es un verificador de integridad del sistema: monitoriza los archivos de una máquina en busca de modificaciones no autorizadas, como las backdoors que deja un intruso. Tripwire es un ejemplo.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 19
+    }
+  },
+  {
+    "id": "sigla-aset",
+    "apartado": "ids",
+    "idea": "ASET (Automated Security Enhancement Tools) es el verificador de integridad que algunos sistemas Unix, como Solaris, integran de serie.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 19
+    }
+  },
+  {
+    "id": "sigla-lfm",
+    "apartado": "ids",
+    "idea": "LFM (Log File Monitor) es un monitor de registros: vigila los archivos de log de una máquina en busca de patrones que indiquen ataques, como conexiones rechazadas en varios puertos desde un mismo host o intentos de entrada remota como root. Swatch es un ejemplo.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 20
+    }
+  },
+  {
+    "id": "ids-sistemas-de-decepcion",
+    "apartado": "ids",
+    "idea": "Un sistema de decepción simula servicios con problemas de seguridad: el atacante cree que accede al sistema comprometido, y se aprovecha para registrar todas sus actividades y entretenerlo mientras se rastrea su conexión.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 21
+    }
+  },
+  {
+    "id": "ids-sistemas-de-decepcion-riesgo",
+    "apartado": "ids",
+    "idea": "Un sistema de decepción con un bug desconocido es un riesgo: el atacante puede aprovecharlo para acceder de verdad a la máquina.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 21
+    }
+  },
+  {
+    "id": "ids-honeypot-respuesta",
+    "apartado": "ids",
+    "idea": "Un honeypot detecta actividad hostil y actúa: alerta al responsable de seguridad, bloquea la dirección del atacante, o deja que el atacante crea que ha tenido éxito mientras se registra o se rastrea su actividad.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 22
+    }
+  },
+  {
+    "id": "ids-basado-en-red-sensor-y-promiscuo",
+    "apartado": "ids",
+    "idea": "Un IDS basado en red detecta ataques contra varios sistemas de la red, aunque suele ejecutarse en un solo host, la máquina sensor, cuya interfaz en modo promiscuo captura y analiza todos los paquetes que pasan por ella en busca de patrones de ataque.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 25
+    }
+  },
+  {
+    "id": "ids-basado-en-red-ubicacion",
+    "apartado": "ids",
+    "idea": "Un IDS basado en red puede situarse en cualquiera de los hosts o en un elemento que vea todo el tráfico, como un hub o un enrutador, y monitoriza varias máquinas en vez de una.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 24
+    }
+  },
+  {
+    "id": "ids-basado-en-red-patrones-de-paquete",
+    "apartado": "ids",
+    "idea": "Un IDS basado en red busca patrones de ataque en los campos de los paquetes: la fragmentación (valores incorrectos pueden causar denegaciones de servicio), las direcciones de origen y destino (detectan accesos a servidores restringidos), los puertos, los flags TCP y el campo de datos.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 26
+    }
+  },
+  {
+    "id": "ids-basado-en-red-ataques-por-repeticion",
+    "apartado": "ids",
+    "idea": "Un IDS basado en red detecta ataques cuyas peticiones no son sospechosas por sí solas y lo son por su repetición, como el escaneo de puertos o la denegación de servicio distribuida (DDoS).",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 27
+    }
+  },
+  {
+    "id": "ids-basado-en-red-usos-indebidos",
+    "apartado": "ids",
+    "idea": "Un IDS basado en red suele basarse en la detección de usos indebidos, porque con detección de anomalías puede actuar demasiado tarde.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 27
+    }
+  },
+  {
+    "id": "ids-honeynet",
+    "apartado": "ids",
+    "idea": "Una honeynet es como un honeypot extendido a una red completa, más compleja de administrar y formada por sistemas reales, no por una sola máquina. Su objetivo es más la monitorización de las acciones del atacante que la decepción, y permite corregir vulnerabilidades y errores de configuración en sistemas similares.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 28
+    }
+  },
+  {
+    "id": "ids-honeynet-control-del-flujo",
+    "apartado": "ids",
+    "idea": "En una honeynet hay que controlar el flujo de datos: tras un ataque, el sistema afectado no debe servir de plataforma de salto contra otras máquinas, y la honeynet permanece controlada y aislada del resto de segmentos de la organización.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 29
+    }
+  },
+  {
+    "id": "ids-honeynet-captura-de-datos",
+    "apartado": "ids",
+    "idea": "En una honeynet se captura toda la información posible de cada acción, de forma poco agresiva y sin que el atacante se entere, y los datos se guardan en un lugar seguro, nunca dentro de la honeynet.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 30
+    }
+  },
+  {
+    "id": "ids-clasificacion-por-metodo",
+    "apartado": "ids",
+    "idea": "Según cómo detectan, los IDS son de detección de anomalías (anomaly detection) o de detección de usos indebidos (misuse detection).",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 31
+    }
+  },
+  {
+    "id": "ids-anomalias-premisa",
+    "apartado": "ids",
+    "idea": "La detección de anomalías parte de que una intrusión es una anomalía del sistema: se define un perfil del comportamiento habitual y se detectan las intrusiones por estadística, como una desviación excesiva de la media del perfil.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 33
+    }
+  },
+  {
+    "id": "ids-anomalias-idea-basica",
+    "apartado": "ids",
+    "idea": "En la detección de anomalías se conoce lo normal de la red o las máquinas a lo largo del tiempo, se mantienen patrones y se comparan con los eventos nuevos: un evento que se sale de la normalidad, como un paquete de una máquina desconocida, se cataloga como sospechoso.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 34
+    }
+  },
+  {
+    "id": "ids-anomalias-aprendizaje-o-reglas",
+    "apartado": "ids",
+    "idea": "Un IDS de anomalías puede aprender el comportamiento de los usuarios, de sus procesos o del tráfico de red, o recibir un conjunto de reglas que especifiquen los perfiles de comportamiento habitual.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 35
+    }
+  },
+  {
+    "id": "ids-anomalias-por-aprendizaje",
+    "apartado": "ids",
+    "idea": "La detección de anomalías por aprendizaje usa métodos estadísticos (medias, varianzas) o aprendizaje automático para generar perfiles de comportamiento, que se actualizan y se comparan con el perfil actual del usuario.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 36
+    }
+  },
+  {
+    "id": "ids-anomalias-factores-del-perfil",
+    "apartado": "ids",
+    "idea": "Un perfil de comportamiento se genera con la intensidad de la actividad (ráfagas de comportamientos repetidos), medidas numéricas (ficheros leídos, intentos fallidos de acceso), medidas categóricas (relaciones entre eventos a lo largo del tiempo) y la distribución de los registros de auditoría (actividad reciente frente a históricos).",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 37
+    }
+  },
+  {
+    "id": "ids-anomalias-por-reglas",
+    "apartado": "ids",
+    "idea": "La detección de anomalías por reglas se basa en especificaciones: una gramática define el comportamiento normal o deseable del sistema, y el IDS monitoriza las actividades asociadas a esas reglas en busca de comportamientos no habituales.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 38
+    }
+  },
+  {
+    "id": "ids-anomalias-inconvenientes",
+    "apartado": "ids",
+    "idea": "La detección de anomalías tiene el inconveniente de que es difícil aprender o especificar lo habitual, y los sistemas grandes son más aleatorios e impredecibles.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 39
+    }
+  },
+  {
+    "id": "ids-anomalias-politica-de-aprendizaje",
+    "apartado": "ids",
+    "idea": "En la detección de anomalías, un aprendizaje rápido permite que un intruso genere eventos que distorsionen el modelo, y uno lento produce falsos positivos.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 39
+    }
+  },
+  {
+    "id": "ids-usos-indebidos-premisa",
+    "apartado": "ids",
+    "idea": "La detección de usos indebidos presupone que se pueden establecer patrones de los ataques conocidos y sus variaciones. A diferencia de la detección de anomalías, que conoce lo normal (conocimiento positivo) y detecta lo que no lo es, conoce lo anormal (conocimiento negativo) y espera a que ocurra.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 41
+    }
+  },
+  {
+    "id": "ids-usos-indebidos-modelos",
+    "apartado": "ids",
+    "idea": "La detección de usos indebidos tiene cuatro modelos: sistemas expertos, análisis de transición entre estados, emparejamiento de patrones (pattern matching) y detección basada en modelos.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 42
+    }
+  },
+  {
+    "id": "ids-sistemas-expertos",
+    "apartado": "ids",
+    "idea": "En los sistemas expertos, el primer modelo de detección de usos indebidos, las intrusiones se codifican como reglas que detectan eventos únicos o secuencias de eventos de una posible intrusión, a partir de los registros de auditoría del sistema.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 43
+    }
+  },
+  {
+    "id": "ids-transicion-entre-estados",
+    "apartado": "ids",
+    "idea": "El análisis de transición entre estados entiende una intrusión como una secuencia de eventos que lleva al atacante de un estado inicial, justo tras empezar la intrusión, a un estado final que viola la seguridad. Identificar los estados intermedios permite detener la intrusión antes de que se haga efectiva.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 44
+    }
+  },
+  {
+    "id": "ids-emparejamiento-de-patrones",
+    "apartado": "ids",
+    "idea": "En el emparejamiento de patrones el sistema llega a un estado comprometido al recibir como entrada el patrón de la intrusión, sin importar el estado inicial. Muchos IDS actuales, como Snort, se basan en él.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 45
+    }
+  },
+  {
+    "id": "ids-deteccion-basada-en-modelos",
+    "apartado": "ids",
+    "idea": "La detección basada en modelos representa los ataques como escenarios, cada uno una secuencia de eventos asociada a un ataque, y no como transiciones entre estados. Un proceso anticipador analiza los escenarios activos en busca de amenazas, y solo considera un subconjunto de todos los escenarios posibles.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 46
+    }
+  },
+  {
+    "id": "ids-usos-indebidos-ventajas-y-limites",
+    "apartado": "ids",
+    "idea": "Un IDS de usos indebidos es más robusto y genera menos falsos positivos que uno de anomalías, pero solo detecta ataques conocidos y es vulnerable a patrones de ataque camuflados.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 47
+    }
+  },
+  {
+    "id": "ids-ejemplo-anomalias-frente-a-usos-indebidos",
+    "apartado": "ids",
+    "idea": "Para vigilar las conexiones de un usuario, un modelo de anomalías mantiene la lista corta de direcciones habituales y alerta si conecta desde otra, y un modelo de usos indebidos mantiene una lista mucho más amplia de direcciones desde las que casi seguro no conectará, y actúa si detecta un acceso desde una de ellas.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 48
+    }
+  },
+  {
+    "id": "ids-activos-y-pasivos",
+    "apartado": "ids",
+    "idea": "Los IDS activos (Real-Time Intrusion Detection Systems) trabajan continuamente en busca de ataques. Los IDS pasivos (Vulnerability Scanners) los ejecuta regularmente el administrador, a mano o automáticamente, para verificar que los sistemas no tengan problemas de seguridad.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 49
+    }
+  },
+  {
+    "id": "ids-puntos-de-implantacion",
+    "apartado": "ids",
+    "idea": "Un IDS se implanta en los puntos clásicos de defensa entre el atacante y el objetivo: en el router, en el firewall, en la red (por ejemplo, Snort) y en la máquina.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 52
+    }
+  },
+  {
+    "id": "ids-indicadores-en-el-sistema",
+    "apartado": "ids",
+    "idea": "Las intrusiones en el sistema se señalan con archivos o programas desconocidos, cambios de permisos, cambios poco razonables de tamaño, archivos con nombres extraños (sobre todo en carpetas del sistema) y archivos desaparecidos.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 53
+    }
+  },
+  {
+    "id": "ids-indicadores-en-la-red",
+    "apartado": "ids",
+    "idea": "Las intrusiones en la red se señalan con un aumento injustificado del ancho de banda, sondeos reiterados de servicios, conexiones remotas desde lugares inusuales, intentos reiterados de login remoto y valores arbitrarios en los logs, que suelen anticipar ataques DoS.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 54
+    }
+  },
+  {
+    "id": "ids-indicadores-de-cuentas-y-software",
+    "apartado": "ids",
+    "idea": "Otras señales de ataque son errores al identificar usuarios válidos, accesos desde logins antiguos, logins a horas intempestivas, cuentas de usuario nuevas, procesos desconocidos, y alteraciones del software o la configuración y archivos ocultos, que indican la acción de un usuario con privilegios de administrador.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 55
+    }
+  },
+  {
+    "id": "ids-indicadores-de-logs-y-rendimiento",
+    "apartado": "ids",
+    "idea": "Los huecos o marcas de tiempo anormales en los logs o la auditoría, y las alteraciones o borrados de logs, indican intentos de ocultar una intrusión. Otras señales son caídas repentinas del rendimiento (CPU), fallos y reinicios sin explicación, respuestas anormales del sistema y mensajes o pop-ups extraños.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 56
+    }
+  },
+  {
+    "id": "ids-estrategias-de-respuesta",
+    "apartado": "ids",
+    "idea": "Un IDS puede aplicar las políticas de seguridad por sí mismo: bloquear las direcciones atacantes en el firewall, enviar alertas y generar informes. Nunca se puede garantizar que lo que detecta sea realmente un ataque.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 57
+    }
+  },
+  {
+    "id": "ids-respuesta-automatica-consideraciones",
+    "apartado": "ids",
+    "idea": "Si la respuesta automática bloquea la dirección del atacante, hay que considerar la probabilidad de que sea un falso positivo, si hay direcciones protegidas y si hay un límite de respuestas por unidad de tiempo. Cada respuesta debería generar un aviso que un administrador valide cuanto antes.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 58
+    }
+  },
+  {
+    "id": "ids-resumen-tipos",
+    "apartado": "ids",
+    "idea": "Un sistema detector de intrusiones monitoriza los eventos de un sistema informático en busca de intentos de comprometer su seguridad, y ningún sistema informático es completamente seguro. Los IDS se distinguen por su localización, su ámbito y su comportamiento.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 59
+    }
+  },
+  {
+    "id": "ids-intrusion-y-atacantes",
+    "apartado": "ids",
+    "idea": "Una intrusión es un conjunto de acciones que intentan comprometer la integridad, la confidencialidad o la disponibilidad de un recurso, y vienen de atacantes externos o de usuarios que intentan ganar privilegios.",
+    "fuente": {
+      "pdf": "tema5.pdf",
+      "pagina": 4
+    }
+  },
+  {
+    "id": "evasion-ids-señales-de-intrusion",
+    "apartado": "evasion",
+    "idea": "Un IDS reconoce señales de posibles intrusiones analizando paquetes de datos de la red, reconstruyendo sesiones de usuario, escaneando posibles intrusiones, comparando el tráfico con firmas de ataques y detectando anomalías en el tráfico.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 4
+    }
+  },
+  {
+    "id": "evasion-ids-host-o-red",
+    "apartado": "evasion",
+    "idea": "Un IDS analiza el tráfico de red y la actividad de un sistema, a nivel de equipo (host) o de toda la red, en busca de anomalías respecto al comportamiento normal o de actividades perniciosas o prohibidas.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 52
+    }
+  },
+  {
+    "id": "evasion-snort-ids-de-red",
+    "apartado": "evasion",
+    "idea": "Snort es un IDS de red de código abierto que analiza el tráfico y escanea paquetes en tiempo real, analiza protocolos y busca patrones en el contenido, y es eficaz frente a desbordamientos de buffer, escaneos invisibles de puertos, ataques CGI, sondeos SMB e intentos de fingerprinting.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 29
+    }
+  },
+  {
+    "id": "evasion-snort-reglas-y-usos",
+    "apartado": "evasion",
+    "idea": "Snort usa un sistema de reglas para identificar el tráfico que debe analizar o dejar pasar, con un motor de detección basado en módulos y plug-ins, y sirve para escanear paquetes directamente (como tcpdump), registrar paquetes (por ejemplo, para depurar) o actuar como sistema de prevención de intrusiones en red.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 30
+    }
+  },
+  {
+    "id": "evasion-snort-arquitectura",
+    "apartado": "evasion",
+    "idea": "En Snort, la tarjeta de red en modo promiscuo capta el tráfico de la red, y el motor de Snort lo procesa con un decodificador, un motor de detección que usa el conjunto de reglas (ficheros de texto plano con una sintaxis conocida) y plugins de salida que notifican al administrador.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 33
+    }
+  },
+  {
+    "id": "evasion-snort-decodificador",
+    "apartado": "evasion",
+    "idea": "El decodificador de Snort almacena los paquetes captados en el heap, identifica los protocolos a nivel de enlace y decodifica IP.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 34
+    }
+  },
+  {
+    "id": "evasion-snort-motor-de-deteccion",
+    "apartado": "evasion",
+    "idea": "El motor de detección de Snort detecta patrones entre los paquetes y la base de reglas.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 35
+    }
+  },
+  {
+    "id": "evasion-snort-plugins-de-salida",
+    "apartado": "evasion",
+    "idea": "Los plugins de salida de Snort dan formato a las notificaciones para el usuario, que salen por consola, ficheros o registros.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 36
+    }
+  },
+  {
+    "id": "evasion-snort-regla-cabecera-y-opciones",
+    "apartado": "evasion",
+    "idea": "En Snort, cada regla se define en una única línea, y sus reglas permiten diferenciar la actividad normal de la maliciosa según el comportamiento de la red: la cabecera identifica las acciones y las opciones identifican los mensajes de alerta.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 38
+    }
+  },
+  {
+    "id": "evasion-snort-acciones-basicas",
+    "apartado": "evasion",
+    "idea": "Las tres acciones básicas de una regla de Snort son alert, que genera una alerta y registra el paquete, log, que solo registra el paquete, y pass, que ignora el paquete.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 40
+    }
+  },
+  {
+    "id": "evasion-snort-acciones-adicionales",
+    "apartado": "evasion",
+    "idea": "En Snort, activate genera una alerta y dispara otra regla dinámica, dynamic espera a que una regla activate la active y entonces registra la acción, drop bloquea y registra el paquete, reject lo bloquea, lo registra y envía un reset (TCP) o un mensaje de puerto inalcanzable (UDP), y sdrop lo bloquea sin registrarlo.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 41
+    }
+  },
+  {
+    "id": "evasion-snort-protocolos",
+    "apartado": "evasion",
+    "idea": "Snort soporta tres protocolos IP en sus reglas: TCP, UDP e ICMP.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 41
+    }
+  },
+  {
+    "id": "evasion-snort-sentido-y-direcciones",
+    "apartado": "evasion",
+    "idea": "En una regla de Snort, el operador de sentido define la dirección del tráfico, unidireccional (->) o bidireccional (<>), y el campo de dirección identifica direcciones IP y puertos con \"any\" para cualquiera, notación CIDR y rangos separados por comas, nunca por espacios en blanco.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 43
+    }
+  },
+  {
+    "id": "evasion-snort-puertos",
+    "apartado": "evasion",
+    "idea": "En una regla de Snort, un puerto puede ser \"any\", un rango con \":\" (1:1024 es de 1 a 1024, :5000 es hasta 5000, 400: es desde 400) o una negación con \"!\", como !6000:6010, que excluye ese rango.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 45
+    }
+  },
+  {
+    "id": "evasion-tippingpoint-ips-en-linea",
+    "apartado": "evasion",
+    "idea": "TippingPoint es un IPS transparente y de funcionamiento continuo, un dispositivo in-line (intermediario) que inspecciona los paquetes uno por uno para decidir si son legítimos o maliciosos, y protege a nivel de infraestructura, aplicación y rendimiento sin afectar en exceso a la velocidad del tráfico.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 48
+    }
+  },
+  {
+    "id": "evasion-ataque-por-insercion",
+    "apartado": "evasion",
+    "idea": "En un ataque por inserción, el atacante confunde a un IDS poco estricto para que acepte un paquete que el sistema destino rechazaría, así el IDS recibe más paquetes que el destino y el tráfico extra del atacante pasa por bueno.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 54
+    }
+  },
+  {
+    "id": "evasion-insercion-con-ttl-bajo",
+    "apartado": "evasion",
+    "idea": "El atacante puede hacer una inserción enviando paquetes con un TTL alterado, de modo que se quedan en el IDS y no alcanzan el destino, y los paquetes que ven el IDS y el destino son distintos.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 55
+    }
+  },
+  {
+    "id": "evasion-ataque-por-evasion",
+    "apartado": "evasion",
+    "idea": "En un ataque por evasión, el destino acepta un paquete que el IDS había rechazado: el atacante envía los paquetes en porciones pequeñas, incluso byte a byte, el IDS descarta algunas partes del flujo y no detecta el ataque, y el IDS recibe menos paquetes que el destino.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 57
+    }
+  },
+  {
+    "id": "evasion-ataque-dos-al-ids",
+    "apartado": "evasion",
+    "idea": "Si los atacantes conocen la IP del servidor centralizado donde un IDS registra las alertas, pueden lanzar un ataque DoS para consumir su CPU y su disco, saturar las alarmas y a los administradores o bloquear el dispositivo, de modo que los ataques posteriores podrían no quedar registrados.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 59
+    }
+  },
+  {
+    "id": "evasion-ofuscacion",
+    "apartado": "evasion",
+    "idea": "La ofuscación evita un IDS ocultando o cifrando la carga útil del ataque, de forma que el IDS no la detecta pero el destino sí, por ejemplo con códigos polimórficos que crean patrones únicos sin firma reconocible, manipulando la ruta de la firma o cifrando el ataque en un protocolo cifrado como HTTPS.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 61
+    }
+  },
+  {
+    "id": "evasion-generacion-de-falsos-positivos",
+    "apartado": "evasion",
+    "idea": "En la generación de falsos positivos, el atacante crea paquetes maliciosos diseñados para disparar alertas en un IDS concreto, y el IDS no distingue entre ese aluvión de falsos positivos y el ataque real, que pasa desapercibido.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 63
+    }
+  },
+  {
+    "id": "evasion-empalme-de-sesiones-fragmentos",
+    "apartado": "evasion",
+    "idea": "En el empalme de sesiones, el atacante divide el paquete malicioso en varias partes para que ninguna haga saltar el IDS, y el ataque es efectivo contra los IDS que no reconstruyen los paquetes antes de buscar firmas.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 65
+    }
+  },
+  {
+    "id": "evasion-empalme-de-sesiones-retardos",
+    "apartado": "evasion",
+    "idea": "Si el atacante conoce el tiempo de reensamblaje de un IDS, puede añadir retardos a la transmisión para saltárselo, porque ciertos IDS omiten el reensamblaje si no reciben paquetes nuevos pasado ese tiempo, y un IDS puede dejar de registrar ataques posteriores si el host objetivo mantiene la sesión abierta más que su tiempo de reensamblaje.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 65
+    }
+  },
+  {
+    "id": "evasion-unicode",
+    "apartado": "evasion",
+    "idea": "En la evasión Unicode, el atacante codifica las cadenas de ataque en Unicode, por ejemplo las URL, para que un IDS basado en HTTP no las identifique y no detecte el ataque.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 67
+    }
+  },
+  {
+    "id": "evasion-fragmentacion-tiempos-de-espera",
+    "apartado": "evasion",
+    "idea": "La fragmentación sirve como vector de ataque cuando el tiempo de espera de reensamblaje del IDS y el del host objetivo son distintos.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 69
+    }
+  },
+  {
+    "id": "evasion-fragmentacion-timeout-del-ids-menor",
+    "apartado": "evasion",
+    "idea": "Si el timeout de reensamblaje del IDS es menor que el del host, el atacante envía un fragmento nuevo cuando el IDS ya ha liberado el anterior pero el host aún lo conserva, y puede seguir enviando fragmentos hasta que el código malicioso se ensambla entero en el objetivo, sin que el IDS lo vea completo.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 72
+    }
+  },
+  {
+    "id": "evasion-fragmentacion-timeout-del-ids-mayor",
+    "apartado": "evasion",
+    "idea": "Si el timeout de reensamblaje del IDS es mayor que el del host, el atacante envía fragmentos falsos que reciben el IDS y la víctima, la víctima los libera por timeout, y al enviar los restantes el IDS reconstruye el paquete con los fragmentos falsos y lo bloquea por checksum, y cuando el atacante reenvía los fragmentos verdaderos la víctima reconstruye el paquete y sufre el ataque mientras el IDS bloquea esos fragmentos por timeout.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 79
+    }
+  },
+  {
+    "id": "evasion-solapamiento-de-fragmentos",
+    "apartado": "evasion",
+    "idea": "En el solapamiento de fragmentos, el atacante genera paquetes cuya secuencia TCP se configura para que se solapen, y como el host decide cómo tratar los bytes superpuestos y algunos sistemas operativos se quedan con los fragmentos originales y otros con los nuevos, el IDS y el host pueden reconstruir datos distintos.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 81
+    }
+  },
+  {
+    "id": "evasion-ataque-ttl-requisito",
+    "apartado": "evasion",
+    "idea": "Un ataque TTL exige conocer antes la topología de la red víctima, por ejemplo con traceroute, que informa del número de routers entre atacante y víctima.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 83
+    }
+  },
+  {
+    "id": "evasion-ataque-ttl-secuencia",
+    "apartado": "evasion",
+    "idea": "En un ataque TTL, el atacante descompone el tráfico malicioso en 3 fragmentos y envía el primero con TTL alto y un falso segundo con TTL bajo, de modo que el IDS recibe los dos y la víctima solo el primero, luego envía el tercero con TTL alto, el IDS reconstruye un paquete que ignora por inofensivo, y la víctima recibe el segundo real, sufre el ataque y este no queda registrado.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 89
+    }
+  },
+  {
+    "id": "evasion-paquetes-rst-invalidos",
+    "apartado": "evasion",
+    "idea": "En los paquetes RST inválidos, el atacante envía al IDS un RST con un checksum inválido: el IDS lo ignora pensando que la conexión TCP terminó, mientras que el objetivo comprueba el checksum y lo descarta, así el atacante sigue contactando con el objetivo mientras el IDS cree la conexión cerrada.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 91
+    }
+  },
+  {
+    "id": "sigla-rst",
+    "apartado": "evasion",
+    "idea": "RST (Reset) es el flag de la cabecera TCP que se usa para cerrar una conexión TCP.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 91
+    }
+  },
+  {
+    "id": "evasion-flag-de-urgencia",
+    "apartado": "evasion",
+    "idea": "El flag de urgencia (URG) de la cabecera TCP indica qué datos tratar con más prioridad en el destino, con un campo Puntero de Urgencia de 16 bits que apunta al último byte urgente, y como ciertos IDS no lo consideran y procesan todos los paquetes mientras el objetivo solo procesa el urgente, el IDS y el objetivo ven un número distinto de paquetes, lo que aprovecha el atacante.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 93
+    }
+  },
+  {
+    "id": "sigla-urg",
+    "apartado": "evasion",
+    "idea": "URG (Urgent) es el flag de la cabecera TCP que indica qué datos deben tratarse con más prioridad en el destino.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 93
+    }
+  },
+  {
+    "id": "evasion-shellcode-polimorfico",
+    "apartado": "evasion",
+    "idea": "Un shellcode polimórfico es un shellcode cifrado junto a un código que solo descifra un segundo shellcode, lo que lo hace variar en cada envío y oculta las cadenas que el IDS busca en sus firmas de shellcodes, por lo que inutiliza la detección de patrones.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 95
+    }
+  },
+  {
+    "id": "evasion-shellcode-ascii",
+    "apartado": "evasion",
+    "idea": "Un shellcode ASCII solo contiene caracteres del ASCII estándar, y evade al IDS si le resulta difícil asociar patrones a caracteres ASCII, pero su ámbito es limitado porque no todas las instrucciones de ensamblaje se convierten directamente a ASCII.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 97
+    }
+  },
+  {
+    "id": "evasion-ataques-en-la-capa-de-aplicacion",
+    "apartado": "evasion",
+    "idea": "En un ataque de capa de aplicación, el atacante explota vulnerabilidades en datos multimedia comprimidos, cuya firma un IDS puede no verificar, y si el ataque se combina con otros tipos, como el desbordamiento de valores enteros, resulta muy difícil de detectar.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 99
+    }
+  },
+  {
+    "id": "evasion-desincronizacion-syn-preconexion",
+    "apartado": "evasion",
+    "idea": "En la desincronización con SYN preconexión, el IDS resetea su número de secuencia para que coincida con el de un paquete SYN que llega después de abrirse el bloque de control TCP, y el atacante envía SYN falsos con números de secuencia inválidos para desincronizarlo, hasta el punto de que el IDS puede dejar de monitorizar el tráfico, legítimo o malicioso.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 101
+    }
+  },
+  {
+    "id": "evasion-desincronizacion-syn-postconexion",
+    "apartado": "evasion",
+    "idea": "En la desincronización con SYN postconexión, el atacante envía tras la conexión paquetes SYN con números de secuencia divergentes pero aceptables para la víctima, que los ignora por pertenecer a una conexión activa, mientras el IDS se resincroniza con ellos y descarta el tráfico legítimo por estar fuera de secuencia, y entonces el atacante puede enviar un RST con un nuevo número de secuencia.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 102
+    }
+  },
+  {
+    "id": "evasion-cifrado",
+    "apartado": "evasion",
+    "idea": "Si el atacante consigue establecer una conexión cifrada con la víctima, resulta muy fácil evadir el IDS.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 104
+    }
+  },
+  {
+    "id": "evasion-inundacion",
+    "apartado": "evasion",
+    "idea": "En la evasión por inundación, el atacante envía grandes cantidades de tráfico innecesario (ruido), y si el IDS no lo procesa bien, el ataque auténtico puede pasar desapercibido.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 104
+    }
+  },
+  {
+    "id": "evasion-contramedida-codigo-nop",
+    "apartado": "evasion",
+    "idea": "Para frenar los códigos polimórficos, el IDS debe detectar el código nop más allá del 0x90.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 106
+    }
+  },
+  {
+    "id": "evasion-contramedidas-trafico-ambiguo",
+    "apartado": "evasion",
+    "idea": "Contra la evasión de IDS conviene analizar en detalle el tráfico ambiguo como posible origen de una amenaza, y reiniciar las sesiones TCP maliciosas.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 106
+    }
+  },
+  {
+    "id": "evasion-contramedidas-mantenimiento",
+    "apartado": "evasion",
+    "idea": "Contra la evasión de IDS, se cierran los puertos asociados con posibles atacantes, se mantienen formados e informados a los usuarios, se parchean las vulnerabilidades lo antes posible, y se implanta el IDS más acorde a la topología de la red, al tipo de tráfico y al número de servidores que proteger.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 106
+    }
+  },
+  {
+    "id": "evasion-contramedida-normalizador",
+    "apartado": "evasion",
+    "idea": "Un normalizador de tráfico reduce el tráfico ambiguo que procesa el IDS, y conviene asegurarse de que el IDS normalice los fragmentos de un paquete y los reconstruya en el orden correcto.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 107
+    }
+  },
+  {
+    "id": "evasion-contramedida-ttl",
+    "apartado": "evasion",
+    "idea": "Contra los ataques TTL se bloquean lo antes posible los ICMP de paquetes con TTL expirado, o se cambia el TTL a un valor alto para que el servidor destino siempre reciba los paquetes.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 107
+    }
+  },
+  {
+    "id": "evasion-pentesting-definicion",
+    "apartado": "evasion",
+    "idea": "Un pentesting (prueba de penetración) trata de identificar vulnerabilidades de seguridad en el software o el hardware de un sistema y en su configuración, y en un IDS comprueba su capacidad para filtrar el tráfico entrante y saliente.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 109
+    }
+  },
+  {
+    "id": "evasion-pentesting-objetivos",
+    "apartado": "evasion",
+    "idea": "El pentesting de un IDS comprueba si refuerza las políticas de seguridad de la organización, su fortaleza ante ataques externos, la efectividad del perímetro de seguridad, cuánta información de la red es visible desde fuera, sus posibles brechas, y si las reglas del IDS se corresponden con las acciones que se llevan a cabo y la política se mantiene tras disparar ciertas secuencias de reglas.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 110
+    }
+  },
+  {
+    "id": "evasion-pentesting-pasos",
+    "apartado": "evasion",
+    "idea": "El pentesting sobre un IDS empieza seleccionando e inhabilitando un host confiable para engañar al objetivo, y sigue probando una a una las técnicas de evasión: inserción, evasión, DoS, ofuscación, falsos positivos, empalme de sesiones, Unicode y fragmentación con timeouts de ensamblaje distintos.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 111
+    }
+  },
+  {
+    "id": "evasion-pentesting-pasos-finales",
+    "apartado": "evasion",
+    "idea": "El pentesting sobre un IDS sigue con el solapamiento de fragmentos, el ataque TTL, los RST inválidos, el flag de urgencia, los shellcodes polimórfico y ASCII, el ataque de capa de aplicación, los ataques cifrados o por inundación y los SYN post y preconexión, y acaba documentando los resultados de cada paso.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 112
+    }
+  },
+  {
+    "id": "evasion-resumen-datos-anomalos",
+    "apartado": "evasion",
+    "idea": "La gran mayoría de ataques que buscan burlar un IDS se basan en usar datos o protocolos inválidos o anómalos, y un buen IDS debe adaptarse y reconocer esos comportamientos sospechosos.",
+    "fuente": {
+      "pdf": "tema6.pdf",
+      "pagina": 113
+    }
   }
 ]
