@@ -38,7 +38,7 @@
   {
     "id": "introduccion-ataques-simples-y-sofisticados",
     "apartado": "introduccion",
-    "idea": "En la evolución de los ataques digitales, la adivinación de contraseñas, el cracking de contraseñas, el código autorreplicado y las puertas traseras son técnicas de los primeros años, y los escaneos ocultos, el hijacking, el spoofing, los sniffers y las técnicas anti-IDS son más sofisticadas y más tardías.",
+    "idea": "En el gráfico de la evolución de los ataques digitales, la adivinación de contraseñas, el cracking de contraseñas, el código autorreplicado y las puertas traseras son las técnicas más tempranas; explotar vulnerabilidades y desactivar auditorías son intermedias; y el hijacking, los sniffers, el spoofing, los escaneos ocultos y las técnicas anti-IDS son las más sofisticadas y tardías.",
     "fuente": {
       "pdf": "tema1.pdf",
       "pagina": 33
@@ -56,43 +56,25 @@
   {
     "id": "introduccion-ataques-evitables",
     "apartado": "introduccion",
-    "idea": "Según Tecnocom (Indra), el 96% de los ataques se podrían haber evitado aplicando políticas de seguridad básicas.",
+    "idea": "El 96% de los ataques se podrían haber evitado aplicando políticas de seguridad básicas.",
     "fuente": {
       "pdf": "tema1.pdf",
       "pagina": 34
     }
   },
   {
-    "id": "introduccion-gusano-morris",
+    "id": "introduccion-phreak",
     "apartado": "introduccion",
-    "idea": "En noviembre de 1988 el gusano de Robert Tappan Morris afectó a unos 6000 sistemas.",
+    "idea": "Un phreak (Phone Hacker Freak) es un hacker del sistema telefónico.",
     "fuente": {
       "pdf": "tema1.pdf",
       "pagina": 36
-    }
-  },
-  {
-    "id": "sigla-phreak",
-    "apartado": "introduccion",
-    "idea": "Phreak (Phone Hacker Freak) es quien hackea el sistema telefónico, como Kevin Poulsen contra la emisora KIIS-FM en 1990.",
-    "fuente": {
-      "pdf": "tema1.pdf",
-      "pagina": 36
-    }
-  },
-  {
-    "id": "introduccion-mafiaboy-ddos",
-    "apartado": "introduccion",
-    "idea": "En febrero de 2000 Mafiaboy atacó con DDoS (proyecto Rivolta) a Yahoo, CNN, eBay, Dell y Amazon.",
-    "fuente": {
-      "pdf": "tema1.pdf",
-      "pagina": 37
     }
   },
   {
     "id": "introduccion-stuxnet",
     "apartado": "introduccion",
-    "idea": "Stuxnet atacó el programa nuclear iraní en septiembre de 2010 y se presenta como el posible comienzo de la ciberguerra.",
+    "idea": "Stuxnet es un malware que atacó el programa nuclear iraní y se plantea como el posible comienzo de la ciberguerra.",
     "fuente": {
       "pdf": "tema1.pdf",
       "pagina": 40
@@ -101,7 +83,7 @@
   {
     "id": "introduccion-ciberactivismo",
     "apartado": "introduccion",
-    "idea": "El ciberactivismo o ciberhacktivismo usa ataques informáticos como protesta, como la guerrilla informática global en defensa de WikiLeaks en 2010 y la oposición a la ley SOPA (Stop Online Piracy Act) en 2011 y 2012.",
+    "idea": "El ciberactivismo o ciberhacktivismo es el activismo mediante ataques informáticos, como la guerrilla informática global en defensa de WikiLeaks y la guerra informática en torno a la ley SOPA (Stop Online Piracy Act).",
     "fuente": {
       "pdf": "tema1.pdf",
       "pagina": 41
@@ -110,7 +92,7 @@
   {
     "id": "introduccion-flame",
     "apartado": "introduccion",
-    "idea": "Flame o sKyWIper, de mayo de 2012, es un malware diseñado para el ciberespionaje.",
+    "idea": "Flame o sKyWIper es un malware diseñado para el ciberespionaje.",
     "fuente": {
       "pdf": "tema1.pdf",
       "pagina": 42
@@ -119,19 +101,10 @@
   {
     "id": "introduccion-wannacry",
     "apartado": "introduccion",
-    "idea": "WannaCry, en 2017, es un ransomware que afectó a millones de equipos en todo el mundo.",
+    "idea": "WannaCry es un ransomware que afectó a millones de equipos en todo el mundo.",
     "fuente": {
       "pdf": "tema1.pdf",
       "pagina": 44
-    }
-  },
-  {
-    "id": "introduccion-solarwinds",
-    "apartado": "introduccion",
-    "idea": "El ataque a SolarWinds en 2020 comprometió Orion IT, de un proveedor de software, y afectó a agencias gubernamentales y a más de 18000 empresas en más de 17 países.",
-    "fuente": {
-      "pdf": "tema1.pdf",
-      "pagina": 46
     }
   },
   {
@@ -191,7 +164,7 @@
   {
     "id": "introduccion-relevancia-de-los-ataques",
     "apartado": "introduccion",
-    "idea": "Estos ataques son relevantes por su impacto global, la evolución de las amenazas y los riesgos para la seguridad nacional.",
+    "idea": "El ransomware, los ataques basados en criptomonedas y el phishing y las estafas online son relevantes por su impacto global, la evolución de las amenazas y los riesgos para la seguridad nacional.",
     "fuente": {
       "pdf": "tema1.pdf",
       "pagina": 51
@@ -213,6 +186,15 @@
     "fuente": {
       "pdf": "tema1.pdf",
       "pagina": 53
+    }
+  },
+  {
+    "id": "sigla-sopa",
+    "apartado": "introduccion",
+    "idea": "SOPA (Stop Online Piracy Act) es una ley cuya discusión desató una guerra informática de ciberactivismo.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 41
     }
   }
 ]
