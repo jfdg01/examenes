@@ -1,0 +1,720 @@
+Detección de intrusiones
+                                     Máster Univ. en Seguridad informática
+ Escuela Politécnica Superior de Jaén. Universidad de Jaén - Curso 2026-27
+                                          Tema 1
+                                     Introducción
+         Detección de intrusiones - Máster Univ. en Seguridad informática
+Escuela Politécnica Superior de Jaén - Universidad de Jaén- Curso 2026-27
+     Tema 1. Introducción
+
+        Introducción. Redes y sistemas
+        Detección de intrusiones: Intrusiones y ataques digitales
+        Ataques digitales: Cronología
+
+
+
+
+                                                                                 3
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+
+
+
+
+                                                                                 4
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+
+                                                      1958:
+                              La compañía BELL crea el primer módem que permitía
+                           transmitir datos binarios sobre una línea telefónica simple.
+
+
+
+
+                                                                                          5
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+
+
+
+
+                                                             1961:
+                                   Leonard Kleinrock del Massachusetts Institute of Technology
+                                      publica una primera teoría sobre la utilización de la
+                                        conmutación de paquetes para transferir datos.
+
+
+                                                                                          6
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+                                                                           1962:
+                                                 Inicio de investigaciones por parte de ARPA, una agencia
+                                                  del ministerio estadounidense de defensa, donde J.C.R.
+                                                 Licklider defiende exitosamente sus ideas relativas a una
+                                                                red global de computadoras
+
+
+
+
+                                                                                             7
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+
+
+
+
+                                                                    1964:
+                                              Leonard Kleinrock del MIT publica un libro sobre la
+                                               comunicación por conmutación de paquetes para
+                                                            implementar una red.
+
+                                                                                             8
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+
+                                                                        1967:
+                                                          Primera conferencia sobre ARPANET.
+
+
+
+
+                                                                                               9
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+
+
+
+
+                                                                            1969:
+                                                        Conexión de las primeras computadoras entre 4
+                                                     universidades estadounidenses a través de la Interface
+                                                            Message Processor de Leonard Kleinrock.
+
+                                                                                             10
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+                                                                           1971:
+                                                     23 computadoras son conectadas a ARPANET. Envío del
+                                                              primer correo por Ray Tomlinson.
+
+
+
+
+                                                                                           11
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+
+
+
+
+                                                          1972:
+                                      Nacimiento del InterNetworking Working Group,
+                                      organización encargada de administrar Internet.
+
+                                                                                        12
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+                                                       1973:
+                             Inglaterra y Noruega se adhieren a Internet, cada una con
+                                                 una computadora.
+
+
+
+
+                                                                                         13
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+
+
+
+
+                                                         1979:
+                                   Creación de los Newsgroups (foros de discusión) por
+                                                estudiantes americanos.
+
+                                                                                         14
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+                                                   1982:
+                         Definición del protocolo TCP/IP y de la palabra “Internet”.
+
+
+
+
+                                                                                       15
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+
+
+
+
+                                      1983:
+                      Primer servidor de nombres de sitios.
+
+                                                                                 16
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+                                           1984:
+                                1000 computadoras conectadas.
+
+
+
+
+                                                                                 17
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+
+
+
+
+                                      1987:
+                          10000 computadoras conectadas.
+
+                                                                                 18
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+                                                  1989:
+                                      100000 computadoras conectadas.
+
+
+
+
+                                                                                 19
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+
+
+
+
+                                                1990:
+                                       Desaparición de ARPANET.
+
+
+                                                                                 20
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+                                                     1991:
+                                  Se anuncia públicamente la World Wide Web.
+
+
+
+
+                                                                                 21
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+
+
+
+
+                                                      1992:
+                                       1 millón de computadoras conectadas.
+
+
+                                                                                 22
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+                                                           1993:
+                                    Aparición del navegador web NCSA Mosaic-1. Primer
+                                 buscador de la historia, Wandex, servía como un índice de
+                                                        páginas web.
+
+
+
+
+                                                                                        23
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+
+
+
+
+                                                          1996:
+                                         10 millones de computadoras conectadas.
+
+
+
+                                                                                   24
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+                                                               2000:
+                                                    Explosión de la Burbuja .com
+
+
+
+
+                                                                                   25
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+
+
+
+
+                                                           2009:
+                                     Primer sitio web que permite la interacción táctil.
+
+
+
+                                                                                           26
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Redes y sistemas
+
+
+
+
+                                                                                 27
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Riesgos potenciales
+
+
+
+
+                                                                                 28
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tema 1. Introducción
+
+        Introducción. Redes y sistemas
+        Detección de intrusiones: Intrusiones y ataques digitales
+        Ataques digitales: Cronología
+
+
+
+
+                                                                                 29
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Detección de intrusiones
+
+        Monitorización de eventos en un sistema o red en busca de problemas de
+         seguridad
+             Vigilancia
+             Alarma
+
+
+
+
+                                                                                  30
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Detección de intrusiones
+
+        Intrusión
+             Compromiso de la confidencialidad, integridad, disponibilidad o evasión de
+              mecanismos de seguridad de una computadora o red
+        Orígenes
+             Atacantes externos (Internet)
+             Usuarios del sistema que intentan ganar privilegios adicionales
+             Usuarios que hacen un mal uso de los privilegios asignados
+
+
+
+
+                                                                                           31
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Intrusiones y ataques digitales
+
+
+                                                                                 Realidad vs ficción
+
+
+
+
+                                                                                       32
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Intrusiones y ataques digitales
+                                                                                                                      Sofisticación de
+                                                                                                Técnicas anti-IDS    las herramientas
+                                                                                                                         de ataque
+                                                                  Escaneos ocultos
+           Evolución:
+                                                                     ‘Hijacking’
+                Tecnología
+                                                                            Desactivar
+                Experiencia                                                auditorías                                    Spoofing
+                                      Alto
+                                                  Puertas traseras                                                       Sniffers
+                                                                                                    Explotar
+                                                   Código auto-                                 vulnerabilidades
+                                                    replicado                                                       Conocimiento
+                                                                             ‘Cracking’ de                             técnico
+                                                                              contraseñas                             requerido
+                                      Bajo
+                                                             Adivinación de contraseñas
+
+
+                                                    1985             1990                1995           2000
+                                                                                                         33
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Intrusiones y ataques digitales
+
+        Nadie está a salvo hoy en día
+
+
+        No sólo redes y sistemas, también infraestructuras de servicios básicos
+
+
+        [Tecnocom (Indra)] 96% de ataques se podrían haber evitado con la aplicación
+         de políticas de seguridad básicas
+
+
+
+
+                                                                                    34
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tema 1. Introducción
+
+        Introducción. Redes y sistemas
+        Detección de intrusiones: Intrusiones y ataques digitales
+        Ataques digitales: Cronología
+
+
+
+
+                                                                                 35
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ataques digitales: Una cronología
+
+        Noviembre de 1988: Robert Tappan Morris contra el mundo
+             http://www.nndb.com/people/466/000027385/
+             Gusano afecta a 6000 sistemas
+
+
+        Junio de 1990: Kevin Poulsen Vs. KIIS-FM
+             http://www.nndb.com/people/453/000022387/
+             Perseguido por el FBI desde 1988
+             Phreak (Phone Hacker Freak)
+             Ganó 2 Porsches, 20.000$ y 2 vacaciones en Hawaii
+
+
+        Marzo de 1999: David L. Smith vs. Microsoft Word y Outlook
+             https://en.wikipedia.org/wiki/Melissa_(computer_virus)#David_L._Smith
+
+                                                                                      36
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ataques digitales: Una cronología
+
+        Agosto de 1999: Jonathan James vs. Departamento de Defensa de Estados Unidos
+             https://es.wikipedia.org/wiki/Jonathan_James
+             Primer adolescente (16 años) condenado por hacker
+
+
+        Febrero de 2000: Mafiaboy vs. Yahoo, CNN, eBay, Dell, & Amazon
+             https://en.wikipedia.org/wiki/MafiaBoy
+             Proyecto Rivolta (DDoS)
+
+
+        Febrero de 2002: Adrian Lamo vs. The New York Times
+             https://es.wikipedia.org/wiki/Adrian_Lamo
+             Wikileaks
+
+                                                                                        37
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ataques digitales: Una cronología
+
+        Mayo de 2007: Estonia culpa a Rusia de diversos ataques continuados que
+         afectaron a medios de comunicación, bancos y diversas entidades e
+         instituciones gubernamentales
+             https://elpais.com/diario/2009/05/30/internacional/1243634402_850215.html
+
+
+        Enero de 2008: Anonymous contra la Cienciología
+             https://es.wikipedia.org/wiki/Proyecto_Chanology
+
+
+        Octubre de 2008: Atacante desconocido vs. Microsoft (y el mundo)
+             Conficker
+             http://news.bbc.co.uk/2/hi/technology/7832652.stm
+
+                                                                                          38
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ataques digitales: Una cronología
+
+        Julio de 2009: Atacante desconocido vs. Estados Unidos y Corea del Sur
+             Mydoom (2004)
+             https://www.wired.com/2009/07/mydoom/
+             https://es.wikipedia.org/wiki/MyDoom
+
+
+        Agosto de 2009: Rusia vs. el bloguero georgiano “Cyxymu”
+             https://elpais.com/diario/2009/08/08/revistaverano/1249682405_850215.html
+             Facebook, Twitter, afectados
+
+
+        Enero de 2010: Ataque contra Google, ¿procedente de China?
+             Operación Aurora
+             https://www.welivesecurity.com/la-es/2010/01/21/que-es-operacion-aurora/
+
+                                                                                          39
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ataques digitales: Una cronología
+
+        Septiembre de 2010: ¿Comienzo de la ciberguerra?
+             Stuxnet ataca el programa nuclear iraní.
+             https://www.bbc.com/mundo/noticias/2015/10/151007_iwonder_finde_tecnologia_virus
+              _stuxnet
+
+
+        Enero de 2011: Ataques contra la bolsa (NASDAQ) de EEUU
+             https://elpais.com/economia/2011/02/05/actualidad/1296894773_850215.html
+
+
+        Febrero de 2011: Anonymous vs. HBGary
+             https://nakedsecurity.sophos.com/2011/02/07/hbgary-federal-hacked-and-exposed-by-
+              anonymous/
+             Consecuencia del caso Wikileaks
+                                                                                              40
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ataques digitales: Una cronología
+
+        Ciberactivismo (o Ciberhacktivismo)
+             2010 - La primera guerrilla informática global: en defensa de WikiLeaks
+             2011 y 2012: La Primera Guerra Informática Mundial: Ley SOPA (Stop Online Piracy
+              Act)
+
+
+
+
+                                                                                                 41
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ataques digitales: Una cronología
+
+        Marzo de 2011: RSA sufre un ataque informático muy sofisticado
+             http://www.govinfosecurity.com/articles.php?art_id=3913
+
+
+        Mayo de 2012, Flame o sKyWIper, diseñado para ciberespionaje
+             https://www.crysys.hu/publications/files/technical-reports/skywiper/skywiper.pdf
+
+
+        26 de octubre de 2013, Ataque a la red de electricidad hidroeléctrica de
+         Chicago desde el gobierno de Luxemburgo
+
+
+
+
+                                                                                             42
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ataques digitales: Una cronología
+
+        2015. Descubren chips chinos espía en servidores AWS
+             https://www.bloomberg.com/news/features/2018-10-04/the-big-hack-how-china-
+              used-a-tiny-chip-to-infiltrate-america-s-top-companies
+
+
+
+
+                                                                                           43
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ataques digitales: Una cronología
+
+        2017. WannaCry
+             Ransomware sobre millones de equipos en todo el mundo
+             https://www.kaspersky.es/resource-center/threats/ransomware-wannacry
+
+
+        Octubre 2018. Occidente denuncia una trama de ciberespionaje ruso a escala
+         global
+             https://elpais.com/internacional/2018/10/04/actualidad/1538646528_444195.html
+
+
+
+
+                                                                                         44
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ataques digitales: Una cronología
+
+        2019. Robot de cocina con micrófono oculto
+             https://www.xataka.com/accesorios/hackean-robot-cocina-lidl-para-ejecutar-
+              doom-su-pantalla-tactil-hay-microfono-oculto-no-activo
+             It Runs Doom
+                  Hilo en reddit: /r/itrunsdoom/
+
+             Android 6.0
+             Micrófono inactivo
+
+
+
+
+                                                                                           45
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ataques digitales: Una cronología
+
+        2020. Ataque a Solarwinds
+             https://www.xataka.com/seguridad/sofisticado-ciberataque-solarwinds-enciende-
+              alarmas-proveedor-pentagono-decenas-grandes-companias-ha-sido-comprometido
+             Orion IT: Agencias gubernamentales y empresas privadas entre los afectados.
+                  +18000 empresas en +17 países.
+
+
+
+
+                                                                                              46
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ataques digitales: Una cronología
+
+        2021
+             …
+        2022
+                         Entre 2021 y 2026, los ciberataques evolucionaron desde
+             …          el bloqueo tradicional de equipos hacia el robo masivo
+        2023            de credenciales en la nube, la extorsión sobre
+             …          infraestructuras críticas y los ataques en cascada a
+        2024            proveedores de software.
+             …
+        2025
+             …
+        2026
+             …
+                                                                                   47
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ataques digitales: Una cronología
+
+        Tendencias clave del periodo
+
+           Factor                            Evolución observada (2021–2026)
+                                             Desplazamiento desde el malware tradicional hacia el abuso de credenciales
+           Vector de entrada principal
+                                             válidas, tokens en la nube y fallos sin parchear.
+                                             En lugar de atacar empresa por empresa, los actores comprometen un
+           Efecto multiplicador              proveedor de software o integración SaaS para acceder en cascada a cientos de
+                                             clientes.
+                                             Consolidación de la doble y triple extorsión: cifrado de sistemas, amenaza de
+           Modelo de extorsión
+                                             publicación de datos robados y presión directa sobre clientes o reguladores.
+                                             Uso creciente de modelos generativos y agentes autónomos tanto para escalar
+           Impacto de la IA                  campañas de phishing hiperpersonalizado como para automatizar el
+                                             reconocimiento de redes.
+                                                                                                 48
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Intrusiones y ataques digitales
+
+
+
+
+                                       https://www.digitalattackmap.com/
+
+
+
+
+                                                                                 49
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tendencias actuales
+
+       Ransomware
+
+
+       Ataques basados en Criptomonedas
+
+
+       Phising y estafas online
+
+
+
+
+                                                                                 50
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tendencias actuales
+
+        ¿Por qué estos ataques son relevantes?
+          •   Impacto global
+
+
+          •   Evolución de las amenazas
+
+
+          •   Riesgos para la seguridad nacional
+
+
+
+
+                                                                                 51
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     En resumen
+
+        Todo sistema informático puede estar expuesto a posibles mal
+         funcionamientos o debilidades que lo hagan vulnerable frente a ataques o
+         intrusiones
+
+
+        Las intrusiones en sistemas informáticos suponen hoy en día un problema muy
+         real que puede acarrear graves consecuencias
+
+
+
+
+                                                                                    52
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     En resumen
+
+        ¿Qué podemos hacer para protegernos?
+
+
+             Mantener software actualizado
+              Fortalecer contraseñas
+          
+                                                                            La clave reside en la
+              Ser cautelosos con correos electrónicos y enlaces
+          
+                                                                                prevención
+             Realizar copias de seguridad
+             Concienciar a los usuarios
+
+
+
+
+                                                                                              53
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+                                          Tema 1
+                                     Introducción
+         Detección de intrusiones - Máster Univ. en Seguridad informática
+Escuela Politécnica Superior de Jaén - Universidad de Jaén- Curso 2026-27
+

@@ -1,0 +1,1059 @@
+Detección de intrusiones
+                                     Máster Univ. en Seguridad informática
+ Escuela Politécnica Superior de Jaén. Universidad de Jaén - Curso 2026-27
+                  Tema 5
+Sistemas de detección de
+              intrusiones
+         Detección de intrusiones - Máster Univ. en Seguridad informática
+Escuela Politécnica Superior de Jaén - Universidad de Jaén- Curso 2026-27
+     Tema 5. Sistemas de detección de
+     intrusiones
+        Introducción
+        Requisitos de un IDS
+        Clasificación de IDS
+             IDS basado en máquina
+             IDS basado en red
+             Detección de anomalías
+             Detección de usos indebidos
+        Implantación real de un IDS
+
+
+
+
+                                                                                 3
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Introducción
+      Seguridad en sistemas informáticos
+             Control de acceso
+
+      Intrusión:
+           Conjunto de acciones que intentan comprometer la integridad,
+              confidencialidad o disponibilidad de un recurso
+      Atacantes
+             Externos
+             Usuarios que intentan ganar privilegios
+
+      Ningún sistema informático debe considerarse completamente
+         seguro
+
+                                                                                 4
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Introducción
+
+
+      Sistemas de detección de intrusiones (Intrusion Detection
+         Systems, IDS)
+           Sistemas automáticos (software, hardware)
+
+
+
+      Objetivo principal:
+           Detección de accesos no autorizados a um sistema (equipo
+             informático o red)
+
+
+
+
+                                                                                 5
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Introducción
+
+
+      Basan su funcionamento en el análisis del tráfico de red,
+         en busca de firmas de ataques conocidos, o
+         comportamentos sospechosos
+
+
+      El IDS no sólo analiza qué tipo de tráfico es, sino que
+         también revisa el contenido y su comportamiento
+
+
+      No siempre protegen frente a ataques (p.e., firewall)
+
+                                                                                 6
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Introducción
+
+        Uno de los objetivos de un IDS es el de no ser reconocido por los
+         atacantes, así como no interferir en el rendimiento de la red
+
+
+           Se suelen conectar al medio utilizando dispositivos de escucha
+
+
+
+           La interfaz de red dedicada a la monitorización se configura de forma que
+             no tenga dirección IP
+
+
+           En ocasiones, se conectan a la red mediante un cable de sólo recepción o
+             un "network tap" (dispositivo de escucha de red)
+
+                                                                                       7
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Introducción
+
+
+      La arquitectura de un IDS, a grandes rasgos, está formada por:
+           La fuente de recogida de datos
+
+                Puede ser un log, dispositivo de red, o como en el caso de los IDS basados en
+                  host, el propio sistema
+           Reglas y filtros sobre los datos y patrones para detectar anomalías de
+             seguridad en el sistema
+           Dispositivo generador de informes y alarmas
+
+                Algunos sistemas permiten enviar alertas vía MAIL ó SMS
+
+
+
+
+                                                                                       8
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tema 5. Sistemas de detección de
+     intrusiones
+        Introducción
+        Requisitos de un IDS
+        Clasificación de IDS
+             IDS basado en máquina
+             IDS basado en red
+             Detección de anomalías
+             Detección de usos indebidos
+        Implantación real de un IDS
+
+
+
+
+                                                                                 9
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Requisitos de un IDS
+
+        Automático
+           Un IDS ha de poder ejecutarse continuamente sin necesidad de
+             interactuar o con el usuario
+        Aceptable
+           No debe sobrecargar en exceso el sistema
+
+           No debe generar demasiados “falsos positivos”…
+
+        Adaptable
+        Tolerante a fallos y capaz de actuar ante situaciones inesperadas
+
+
+
+                                                                                 10
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tema 5. Sistemas de detección de
+     intrusiones
+        Introducción
+        Requisitos de un IDS
+        Clasificación de IDS
+             IDS basado en máquina
+             IDS basado en red
+             Detección de anomalías
+             Detección de usos indebidos
+        Implantación real de un IDS
+
+
+
+
+                                                                                 11
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Clasificación de IDS
+
+
+      Dos grandes grupos de IDS
+
+
+           En función de qué sistemas vigilan
+
+
+
+           En función de cómo lo hacen
+
+
+
+
+                                                                                 12
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Clasificación de IDS
+
+        Dos grandes grupos de IDS
+           En función de qué sistemas vigilan
+
+
+
+        Atendiendo al tipo de sistemas
+           IDS basados en máquina
+
+           IDS basados en red
+
+                Monitorizan una red o subred, sin tener que estar presentes en todos los
+                  equipos que la componen
+
+
+
+
+                                                                                            13
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tema 5. Sistemas de detección de
+     intrusiones
+        Introducción
+        Requisitos de un IDS
+        Clasificación de IDS
+             IDS basado en máquina
+             IDS basado en red
+             Detección de anomalías
+             Detección de usos indebidos
+        Implantación real de un IDS
+
+
+
+
+                                                                                 14
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     IDS basado en máquina
+
+        Realizan su función protegiendo un único sistema
+           Similares a antivirus
+
+
+
+        Trabaja en background
+           Búsqueda de patrones de intentos de intrusión
+
+           Alerta o toman las medidas oportunas en caso de detectar uno de estos
+             intentos
+
+
+
+
+                                                                                    15
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     IDS basado en máquina
+
+        Permite detectar ataques o intrusiones contra la máquina sobre la que se
+         ejecuta
+
+        Análisis de logs del sistema, de red…
+             Herramientas automática: swatch, logcheck…
+
+
+        Detección de actividades sospechosas
+             Ejecuciones fallidas o exitosas de la orden su
+             Peticiones no habituales al servicio SMTP
+             Conexiones rechazadas a diferentes puertos
+             Intentos de acceso remotos como superusuario, etc.
+
+                                                                                 16
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     IDS basado en máquina
+
+        Comportamiento
+           Analizadores de logs en sistema, cortafuegos, etc.
+
+
+
+           Verificadores de integridad de archivos
+
+                En Unix, Tripwire
+
+
+
+           Sistemas de decepción, honeypots
+
+                Diseñados para recibir ciertos tipos de ataques
+
+                Simulan sistemas vulnerables
+
+
+
+                                                                                 17
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     IDS basado en máquina
+
+        Tres categorías principales
+
+
+           Verificadores de integridad del sistema (SIV)
+
+
+
+           Monitores de registros (LFM)
+
+
+
+           Sistemas de decepción
+
+
+
+
+                                                                                 18
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Verificadores de integridad del sistema
+
+        Monitorizan archivos de una máquina en busca de posibles
+         modificaciones no autorizadas (p.e., backdoors dejadas por un
+         intruso)
+           Tripwire
+
+
+
+        Algunos sistemas Unix integran “de serie” verificadores de integridad
+           ASET (Automated Security Enhancement Tools) en Solaris
+
+
+
+
+                                                                                 19
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Monitores de registros
+
+        Monitorizan los archivos de log de una máquina en busca de patrones
+         que puedan indicar ataques o intrusiones
+           swatch
+
+           admin shellscripts
+
+
+
+        Ejemplos de entradas sospechosas
+           Conexiones rechazadas en varios puertos provenientes de un determinado
+             host
+           Intentos de entrada remota como root
+
+           Etc.
+                                                                                 20
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Sistemas de decepción
+
+        Simulan servicios con problemas de seguridad
+             El atacante cree que accede realmente al sistema comprometido
+             Realmente se está aprovechando para registrar todas sus actividades
+
+
+        Permite “entretener” al atacante mientras se rastrea su conexión
+
+        Riesgos: Si el propio sistema de decepción tiene un bug que
+         desconocemos, el atacante puede aprovechar para acceder realmente
+         a nuestra máquina
+
+        Los honeypots son los más conocidos
+
+                                                                                    21
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Honeypots
+
+        Detectan actividad hostil y actúan en consecuencia
+           Alertar al responsable de seguridad
+
+           Bloquear la dirección del atacante
+
+           Permitir que el atacante crea que ha tenido éxito mientras se registra su
+             actividad o se rastrea
+
+
+
+
+                                                                                        22
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tema 5. Sistemas de detección de
+     intrusiones
+        Introducción
+        Requisitos de un IDS
+        Clasificación de IDS
+             IDS basado en máquina
+             IDS basado en red
+             Detección de anomalías
+             Detección de usos indebidos
+        Implantación real de un IDS
+
+
+
+
+                                                                                 23
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     IDS basado en red
+
+        Monitoriza paquetes que circulan por una red en busca de elementos
+         sospechosos que denoten un ataque contra alguno de los sistemas
+         ubicados en ella
+
+
+        El IDS puede situarse en cualquiera de los hosts o en un elemento que
+         analice todo el tráfico (un HUB o un enrutador)
+
+
+        Monitoriza diversas máquinas y no una sola
+
+
+
+                                                                                 24
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     IDS basado en red
+
+        Capaces de detectar ataques contra diferentes sistemas de una misma
+         red, aunque generalmente se ejecuten en uno solo de los hosts de esa
+         red (máquina sensor)
+
+
+        Modo promiscuo
+           La interfaz de red de la máquina sensor captura y analiza todos los
+             paquetes de red que pasan por ella en busca de patrones indicativos de un
+             ataque
+
+
+
+
+                                                                                    25
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Patrones indicativos de ataques
+
+        Campos de fragmentación de paquetes
+           Valores incorrectos pueden causar problemas como denegaciones de
+             servicios
+        Dirección origen y destino
+           Permiten detectar intentos de acceso a servidores restringidos
+
+        Puerto origen y destino
+        Flags TCP
+        Campo de datos
+
+
+                                                                                 26
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     IDS basado en red
+
+        Otros tipos de ataques
+           Peticiones que, aunque por sí mismas no sean sospechosas, por su
+             repetición puedan ser indicativas de un ataque
+                Escaneo de puertos
+
+           Denegaciones de servicios distribuidas (DDoS)
+
+
+
+        Si el IDS se basa en detección de anomalías, puede que actúe
+         demasiado tarde
+           Un IDS basado en red suele basarse en detecciones de usos indebidos
+
+
+
+                                                                                  27
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Honeynets
+
+        Similares a los honeypots, pero extendidos a redes completas
+           Más complejos de administrar
+
+
+
+        No se trata de una sola máquina, sino de sistemas reales
+
+
+        El objetivo no es tanto la decepción, como la monitorización de las
+         acciones del atacante
+
+
+        Permiten detectar y corregir vulnerabilidades y errores de
+         configuración en sistemas similares, y así prevenir futuros ataques
+
+                                                                                 28
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Honeynets. Aspectos críticos (I)
+
+        Control del flujo de los datos
+           Es vital garantizar que una vez efectuado el ataque, el sistema afectado
+             no se utilice como plataforma de salto para atacar otras máquinas
+
+
+           La honeynet ha de permanecer perfectamente controlada y aislada del
+             resto de segmentos de nuestra organización
+
+
+
+
+                                                                                       29
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Honeynets. Aspectos críticos (y II)
+
+        Captura de datos
+           Ha de recogerse toda la información posible de cada acción
+
+           De forma poco agresiva (sin tener que realizar grandes cambios en cada
+             uno de los sistemas)
+           Sin que el atacante se entere
+
+           Los datos recogidos han de guardarse en lugar seguro (nunca dentro de la
+             honeynet)
+
+
+
+
+                                                                                       30
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Clasificación de IDS
+
+        Dos grandes grupos de IDS
+           En función de cómo lo hacen
+
+
+
+        En función de cómo actúan
+           Basados en la detección de anomalías (anomaly detection)
+
+           Basados en la detección de usos indebidos del sistema (misuse detection)
+
+
+
+
+                                                                                       31
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tema 5. Sistemas de detección de
+     intrusiones
+        Introducción
+        Requisitos de un IDS
+        Clasificación de IDS
+             IDS basado en máquina
+             IDS basado en red
+             Detección de anomalías
+             Detección de usos indebidos
+        Implantación real de un IDS
+
+
+
+
+                                                                                 32
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Detección de anomalías
+
+        Suponen que una intrusión se puede ver como una anomalía de
+         nuestro sistema
+
+
+        Definiendo un perfil del comportamiento habitual de los sistemas se
+         pueden detectar las intrusiones por pura estadística
+           Probablemente una intrusión sería una desviación excesiva de la media de
+             nuestro perfil de comportamiento
+
+
+
+
+                                                                                   33
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Detección de anomalías
+
+        Idea básica:
+           Conocemos lo que es “normal” en nuestra red o nuestras máquinas a lo
+             largo del tiempo
+           Podemos desarrollar y mantener patrones y compararlos con nuevos
+             eventos
+           Si uno de esos eventos (por ejemplo, un paquete procedente de una
+             máquina desconocida) se sale del conjunto de normalidad,
+             automáticamente se cataloga como sospechoso
+
+
+
+
+                                                                                   34
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Detección de anomalías
+
+        Los IDS basados en detección de anomalías se basan en la premisa de
+         que cualquier ataque o intento de ataque implica un uso anormal de
+         los sistemas
+
+
+        Algunos sistemas pueden “aprender”
+           Comportamiento de los usuarios
+
+           Sus propios procesos
+
+           El tráfico de la red…
+
+        Otra opción es facilitar un conjunto de reglas que especifiquen
+         perfiles de comportamiento habitual
+                                                                                 35
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Detección de anomalías por aprendizaje
+
+        Mediante métodos estadísticos (medias, varianzas…) o algoritmos de
+         aprendizaje automático
+
+
+        Se generan perfiles de comportamiento que se van actualizando y
+         comparando con el perfil actual del usuario en busca de anomalías
+
+
+
+
+                                                                                 36
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Factores en la generación de perfiles
+
+        Intensidad de la actividad
+           Se buscan ráfagas de comportamientos repetidos
+
+        Medidas numéricas
+           P.e., número de ficheros leídos, número de intentos fallidos de acceso al
+             sistema, etc.
+        Medidas categóricas
+           Relaciones entre diferentes eventos a lo largo del tiempo
+
+        Distribución de registros de auditoría
+           Comparación de actividades recientes con históricos
+
+
+                                                                                        37
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Detección de anomalías por medio de
+     reglas
+        Detección de anomalías basada en especificaciones
+
+
+        Por medio de una gramática, se especifica el comportamiento
+         “normal” o “deseable” de un sistema
+
+
+        El sistema monitoriza las actividades asociadas a dichas reglas en
+         busca de comportamientos no habituales
+
+
+
+
+                                                                                 38
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Inconvenientes
+
+        Dificultad a la hora de “aprender” o especificar lo habitual
+
+
+        Sistemas más grandes son más aleatorios e impredecibles
+
+
+        Política de aprendizaje
+           Rápido: Un intruso puede generar eventos que deriven en un modelo
+             distorsionado
+           Lento: Falsos positivos
+
+
+
+
+                                                                                 39
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tema 5. Sistemas de detección de
+     intrusiones
+        Introducción
+        Requisitos de un IDS
+        Clasificación de IDS
+             IDS basado en máquina
+             IDS basado en red
+             Detección de anomalías
+             Detección de usos indebidos
+        Implantación real de un IDS
+
+
+
+
+                                                                                 40
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Detección de usos indebidos
+
+        Presupone que se pueden establecer patrones para los diferentes
+         ataques conocidos y algunas de sus variaciones
+
+
+        Mientras que la detección de anomalías conoce lo normal
+         (“conocimiento positivo”, positive knowledge) y detecta lo que no lo
+         es, este esquema se limita a conocer lo anormal para poderlo
+         detectar (“conocimiento negativo”, negative knowledge)
+
+
+
+
+                                                                                 41
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Detección de usos indebidos
+
+        Este esquema se basa en especificar de una forma más o menos
+         formal las potenciales intrusiones que amenazan a un sistema y
+         simplemente esperar a que alguna de ellas ocurra
+
+
+        Cuatro grandes modelos
+           Sistemas expertos
+
+           Análisis de transición entre estados
+
+           Reglas de comparación y emparejamiento de patrones (pattern matching)
+
+           Detección basada en modelos
+
+
+                                                                                 42
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Sistemas expertos
+
+        Primeros en aparecer
+
+
+        Las intrusiones se codifican como reglas para detectar eventos únicos
+         o secuencias de eventos que supongan una potencial intrusión
+
+
+        Se basan en el análisis de los registros de auditoría del sistema
+
+
+
+
+                                                                                 43
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Análisis de transición entre estados
+
+        Una intrusión se puede entender como una secuencia de eventos que
+         conducen al atacante desde un conjunto de estados inicial a un estado
+         determinado, el cual supone una violación de seguridad
+
+        Cada estado es una imagen de diferentes parámetros del sistema en un
+         momento determinado
+             El estado inicial refleja la situación inmediatamente posterior al inicio de la
+              intrusión
+             El estado final es el resultante de la completitud del ataque
+
+
+        Si conseguimos identificar los estados intermedios entre ambos, seremos
+         capaces de detener la intrusión antes de que se haga efectiva
+
+                                                                                                44
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Emparejamiento de patrones
+
+        Se supone que el sistema llega a un estado comprometido cuando
+         recibe como entrada el patrón de la intrusión, sin importar el estado
+         inicial
+
+
+        Muchos IDS actuales se basan en este esquema
+           P.e., Snort
+
+
+
+
+                                                                                 45
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Detección basada en modelos
+
+        Similar a enfoques anteriores, contempla los ataques como un conjunto
+         de estados y objetivos, pero ahora se representa a los mismos como
+         escenarios en lugar de hacerlo como transiciones entre estados
+
+        Cada escenario se corresponde con una secuencia de eventos asociada a
+         un ataque
+
+        Un proceso anticipador analiza los escenarios activos en busca de
+         potenciales amenazas
+
+        En todo momento sólo se considera un subconjunto de todos los posibles
+         escenarios
+
+                                                                                  46
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Inconvenientes
+
+        A priori, un sistema basado en detección de usos indebidos es más
+         robusto que uno basado en detección de anomalías, genera menos
+         falsos positivos
+
+
+        Pero
+           Sólo son capaces de detectar ataques conocidos
+
+
+
+           También vulnerables a patrones de ataque convenientemente camuflados
+
+
+
+
+                                                                                 47
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ejemplo de monitorización
+
+        Un modelo basado en la detección de anomalías seguramente
+         mantendría una lista de las dos o tres direcciones más utilizadas por
+         el usuario legítimo, alertando en caso de que el usuario conecte desde
+         otro lugar
+
+
+        Un modelo basado en la detección de usos indebidos mantendría una
+         lista (mucho más amplia que la anterior) formada por las direcciones
+         desde las sabemos con una alta probabilidad que ese usuario no va a
+         conectar
+           Si detectara un acceso desde una de esas máquinas, sería cuando tomaría
+             las acciones oportunas
+                                                                                  48
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Clasificación de IDS
+
+        Una tercera clasificación de los IDS distingue entre sistemas activos y
+         pasivos
+
+
+           IDS activos (Real-Time Intrusion Detection Systems)
+
+                Trabajan continuamente en busca de posibles ataques
+
+
+
+           IDS pasivos (Vulnerability Scanners)
+
+                Se ejecutan regularmente por el administrador (de forma manual o
+                  automática) para verificar que los sistemas no presenten problemas de
+                  seguridad
+
+
+                                                                                          49
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tema 5. Sistemas de detección de
+     intrusiones
+        Introducción
+        Requisitos de un IDS
+        Clasificación de IDS
+             IDS basado en máquina
+             IDS basado en red
+             Detección de anomalías
+             Detección de usos indebidos
+        Implantación real de un IDS
+
+
+
+
+                                                                                 50
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Implantación real de un IDS
+
+
+
+
+               Puntos clásicos de defensa entre un atacante y un objetivo
+
+
+                                                                                 51
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Implantación real de un IDS
+
+                                                                    1.    IDS en el router
+
+
+                                                                    2.    IDS en el firewall
+
+
+                                                                    3.    IDS en la red
+                                                                                P.e., Snort
+
+
+                                                                    4.    IDS en la máquina
+
+
+
+
+                                                                                               52
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Indicadores generales de intrusiones (I)
+
+        Intrusiones en el sistema
+           Aparición de archivos o programas previamente desconocidos
+
+           Cambios en los permisos ciertos archivos
+
+           Cambios poco razonables en el tamaño de ciertos archivos
+
+           Archivos con nombres extraños
+
+                Sobre todo en carpetas del sistema
+
+           Archivos desaparecidos
+
+
+
+
+                                                                                 53
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Indicadores generales de intrusiones (II)
+
+        Intrusiones en la red
+           Aumento no justificado del consumo de ancho de banda
+
+           Sondeos reiterados de servicios existentes en nuestras máquinas
+
+           Conexiones remotas desde lugares inusuales
+
+           Intentos reiterados de login en remoto
+
+           Valores arbitrarios en los archivos de log
+
+                Suele anticipar ataques DoS
+
+
+
+
+                                                                                 54
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Indicadores generales de intrusiones (III)
+
+        Otras señales de posibles ataques
+           Errores del sistema al identificar usuarios válidos
+
+           Acceso desde antiguos logins
+
+           Logins en horas intempestivas
+
+           Aparición de nuevas cuentas de usuario
+
+           Alteraciones en el software y la configuración y presencia de archivos
+             ocultos
+                Indican la acción de un usuario con privilegios de administrador
+
+           Presencia de procesos desconocidos en ejecución
+
+
+
+                                                                                     55
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Indicadores generales de intrusiones (y
+     IV)
+        Otras señales de posibles ataques
+           Lagunas o huecos, o marcas de tiempo anormales, en archivos de log o
+             auditoría
+                Intentos de ocultar una intrusión
+
+           Detección de alteraciones, borrados, etc. de logs.
+
+           Repentinas caídas del rendimiento del equipo (uso de CPU)
+
+           Fallos y reinicios del sistema sin explicación aparente
+
+           Respuestas anormales o arbitrarias del sistema
+
+           Aparición de mensajes extraños, pop-ups, etc.
+
+
+
+                                                                                   56
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Estrategias de respuesta
+
+        ¿Qué hacer con la información recopilada por nuestro detector?
+        Políticas de seguridad
+           Bloquear direcciones atacantes en el firewall
+
+           Enviar alertas
+
+           Generar informes
+
+           …
+
+        Resulta interesante que el propio sistema sea capaz de llevar a cabo
+         estas acciones
+           Aunque nunca se puede garantizar que lo que detecta el IDS sea
+             realmente un ataque
+                                                                                 57
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Esquema de respuesta automática
+
+        Asumiendo que se bloquea la dirección del atacante, hay que
+         plantearse también:
+           ¿Qué probabilidad hay de que el ataque detectado sea realmente un falso
+             positivo?
+           ¿Debemos contemplar direcciones “protegidas”?
+
+           ¿Hay un límite al número de respuestas por unidad de tiempo?
+
+
+
+        Es muy recomendable que ante cada respuesta se genere un aviso que
+         pueda ser validado por un administrador de sistemas lo antes posible
+
+
+                                                                                  58
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     En resumen
+
+        No hay sistemas informáticos completamente seguros
+
+
+        Un sistemas detector de intrusos o intrusiones trata de detectar o
+         monitorizar los eventos ocurridos en un determinado sistema
+         informático en busca de intentos de comprometer la seguridad de
+         dicho sistema
+
+
+        Existen diferentes tipos en función de su localización, ámbito y
+         comportamiento
+
+
+                                                                                 59
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+                  Tema 5
+Sistemas de detección de
+              intrusiones
+         Detección de intrusiones - Máster Univ. en Seguridad informática
+Escuela Politécnica Superior de Jaén - Universidad de Jaén- Curso 2026-27
+

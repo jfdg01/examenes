@@ -1,0 +1,1351 @@
+Detección de intrusiones
+                                     Máster Univ. en Seguridad informática
+ Escuela Politécnica Superior de Jaén. Universidad de Jaén - Curso 2026-27
+                                                 Tema 4
+                                               Firewalls
+         Detección de intrusiones - Máster Univ. en Seguridad informática
+Escuela Politécnica Superior de Jaén - Universidad de Jaén- Curso 2026-27
+     Tema 4. Firewalls
+
+        Introducción
+        Arquitectura
+        Políticas
+        Categorías
+        Identificación
+        Ejemplos
+        Limitaciones
+        Evasión
+
+
+
+                                                                                 3
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Introducción
+
+                       Cortafuegos (DRAE)
+                         1.   Vereda ancha que se hace en sembrados y montes
+                              para que no se propaguen posibles incendios
+                         2.   Muro de fábrica que corta al edificio en toda su
+                              altura y anchura para impedir que el fuego pase de
+                              un lado al otro
+                         3.   Sistema que protege redes y sistemas de accesos no
+                              autorizados, especialmente durante la navegación
+                              por Internet
+                         Se suele adoptar el término firewall
+
+
+
+
+                                                                                   4
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Introducción
+
+                       Un firewall es un elemento hardware o
+                        software diseñado para prevenir
+                        accesos no autorizados desde o hacia
+                        una red informática privada
+
+
+                       Se sitúa en el punto de entrada o
+                        pasarela (gateway) entre dos redes
+                            Habitualmente entre una red privada y
+                             una pública (Internet)
+
+
+
+
+                                                                                 5
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Introducción
+
+                       Examina todos los mensajes entrantes y
+                        salientes de una red, bloqueando
+                        aquellos que incumplan unos
+                        determinados criterios de seguridad
+
+
+                       Se preocupa por el tipo de tráfico de red
+                        y por los puertos y direcciones tanto de
+                        origen como de destino
+
+
+
+
+                                                                                 6
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Introducción
+
+        Un firewall es un sistema de reducción de riesgos, pero en ningún caso los
+         elimina
+
+
+        Siempre podrá darse el caso de que un ataque tenga éxito y, con ello, graves
+         consecuencias
+
+
+        Es por tanto necesario y conveniente usar este tipo de sistemas en
+         combinación con otros IDS
+
+
+
+
+                                                                                        7
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tema 4. Firewalls
+
+        Introducción
+        Arquitectura
+        Políticas
+        Categorías
+        Identificación
+        Ejemplos
+        Limitaciones
+        Evasión
+
+
+
+                                                                                 8
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Arquitectura de un firewall
+
+        En la arquitectura de un firewall típico encontramos los siguientes tipos:
+             Host bastión
+             Subred filtrada (Screened subnet)
+             Firewalls múltiples
+
+
+
+
+                                                                                      9
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Tipos de firewall
+     Host bastión
+
+                       Sistemas informáticos diseñados y configurados para proteger recursos en
+                        la red de posibles ataques
+
+
+                       El tráfico entrante y saliente de la red atraviesa el firewall, el cual cuenta
+                        con dos interfaces
+                            Interfaz pública, conectada directamente a Internet
+                            Interfaz privada, conectada a la intranet
+
+
+
+
+                                                                                           10
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Tipos de firewall
+     Subred filtrada (Screened subnet)
+
+                       Red perimétrica o zona desmilitarizada (DMZ)
+                       Contiene una serie de recursos para ofrecer servicios públicos
+                       Atiende peticiones públicas
+                            Recursos no accesibles desde la red privada
+                       Impide el acceso a la zona privada desde Internet
+
+
+
+
+                                                                                         11
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Tipos de firewall
+     Zona desmilitarizada (DMZ)
+
+        La DMZ es una subred que actúa como un buffer entre una red interna e
+         Internet
+        Puede implementarse a partir de un firewall con tres o más interfaces de red,
+         cada una con un rol distinto
+             Red interna de confianza
+             Red DMZ
+             Red externa insegura (Internet)
+
+
+
+
+                                                                                     12
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Tipos de firewall
+     Firewalls múltiples
+
+        En este caso, el firewall presenta tres o más interfaces para permitir una
+         subdivisión del sistema basada en objetivos de seguridad específicos de la
+         organización
+
+
+
+
+                                                                                      13
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tema 4. Firewalls
+
+        Introducción
+        Arquitectura
+        Políticas
+        Categorías
+        Identificación
+        Ejemplos
+        Limitaciones
+        Evasión
+
+
+
+                                                                                 14
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+Políticas de un firewall
+
+
+Restrictiva                              Permisiva
+   Se deniega todo el tráfico excepto      Se permite todo el tráfico excepto
+    el que está explícitamente               el que esté explícitamente
+    permitido                                denegado
+   Hay que habilitar expresamente el       Cada servicio potencialmente
+    tráfico de los servicios que se          peligroso necesitará ser aislado
+    necesiten                                básicamente caso por caso,
+                                             mientras que el resto del tráfico no
+   Empresas y organismos
+                                             será filtrado
+    gubernamentales
+                                            Universidades, centros de
+                                             investigación y servicios públicos
+                                             de acceso a Internet
+
+                                                                                  15
+     Tema 4. Firewalls
+
+        Introducción
+        Arquitectura
+        Políticas
+        Categorías
+        Identificación
+        Ejemplos
+        Limitaciones
+        Evasión
+
+
+
+                                                                                 16
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Categorías de firewalls
+
+        Cortafuegos de capa de red o de filtrado de paquetes
+
+
+        Circuito a nivel de pasarela
+
+
+        Cortafuegos de capa de aplicación
+
+
+        Cortafuegos multicapa de inspección de estado
+
+
+        Cortafuegos personal
+
+                                                                                 17
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+   Categorías de firewalls
+     Cortafuegos de capa de red o de filtrado
+     de paquetes
+        Trabajan en el nivel de red (capa IP de TCP/IP) y suele situarse en el router
+        Cada paquete recibido se compara y examina con respecto a una serie de
+         criterios antes de ser reenviado
+        Dependiendo del paquete y del criterio, el firewall puede bloquear el paquete
+         o dejarlo pasar, o enviar una notificación al remitente
+        Los criterios se basan en reglas que pueden referirse a direcciones IP (origen y
+         destino), puertos (origen y destino) y protocolos
+
+
+
+
+                                                                                         18
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+   Categorías de firewalls
+     Cortafuegos de capa de red o de filtrado
+     de paquetes
+        Trabajan en el nivel de red (capa IP de TCP/IP) y suele situarse en el router
+        Cada paquete recibido se compara y examina con respecto a una serie de
+         criterios antes de ser reenviado
+        Dependiendo del paquete y del criterio, el firewall puede bloquear el paquete
+         o dejarlo pasar, o enviar una notificación al remitente
+        Los criterios se basan en reglas que pueden referirse a direcciones IP (origen y
+         destino), puertos (origen y destino) y protocolos
+
+
+
+
+                                                                                         19
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Categorías de firewalls
+
+        Cortafuegos de capa de red o de filtrado de paquetes
+
+
+        Circuito a nivel de pasarela
+
+
+        Cortafuegos de capa de aplicación
+
+
+        Cortafuegos multicapa de inspección de estado
+
+
+        Cortafuegos personal
+
+                                                                                 20
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+   Categorías de firewalls
+     Circuito a nivel de pasarela
+
+        Trabaja en la capa de sesión (capa TCP de TCP/IP)
+        Monitoriza peticiones de creación de sesiones, determinando si se autorizan o
+         no
+        La información que llega a un servidor remoto desde un circuito a nivel de
+         pasarela parece haber sido generada en dicha pasarela
+        Trabajan a nivel de streams (autorizando o bloqueando), no se filtran los
+         paquetes de manera individual
+
+
+
+
+                                                                                      21
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+   Categorías de firewalls
+     Circuito a nivel de pasarela
+
+        Trabaja en la capa de sesión (capa TCP de TCP/IP)
+        Monitoriza peticiones de creación de sesiones, determinando si se autorizan o
+         no
+        La información que llega a un servidor remoto desde un circuito a nivel de
+         pasarela parece haber sido generada en dicha pasarela
+        Trabajan a nivel de streams (autorizando o bloqueando), no se filtran los
+         paquetes de manera individual
+
+
+
+
+                                                                                      22
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Categorías de firewalls
+
+        Cortafuegos de capa de red o de filtrado de paquetes
+
+
+        Circuito a nivel de pasarela
+
+
+        Cortafuegos de capa de aplicación
+
+
+        Cortafuegos multicapa de inspección de estado
+
+
+        Cortafuegos personal
+
+                                                                                 23
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+   Categorías de firewalls
+     Cortafuegos de capa de aplicación
+
+        Proxies
+        Permiten filtrar paquetes a nivel de aplicación
+        El tráfico entrante y saliente se restringe a servicios soportados por el proxy,
+         el resto de peticiones se deniegan
+        Configurados como proxies web impiden cualquier otro tipo de tráfico (FTP,
+         gopher, telnet, etc.)
+        Filtran comandos a nivel de aplicación (p.e., en HTTP, post y get)
+
+
+
+
+                                                                                            24
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+   Categorías de firewalls
+     Cortafuegos de capa de aplicación
+
+        Proxies
+        Permiten filtrar paquetes a nivel de aplicación
+        El tráfico entrante y saliente se restringe a servicios soportados por el proxy,
+         el resto de peticiones se deniegan
+        Configurados como proxies web impiden cualquier otro tipo de tráfico (FTP,
+         gopher, telnet, etc.)
+        Filtran comandos a nivel de aplicación (p.e., en HTTP, post y get)
+
+
+
+
+                                                                                            25
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Categorías de firewalls
+
+        Cortafuegos de capa de red o de filtrado de paquetes
+
+
+        Circuito a nivel de pasarela
+
+
+        Cortafuegos de capa de aplicación
+
+
+        Cortafuegos multicapa de inspección de estado
+
+
+        Cortafuegos personal
+
+                                                                                 26
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+   Categorías de firewalls
+     Cortafuegos multicapa de inspección de
+     estado
+        Combinan características de los tres tipos anteriores
+
+
+        Filtran paquetes en la capa de red, para determinar si la sesión es legítima, y
+         evalúan el contenido de los paquetes en el nivel de aplicación
+
+
+
+
+                                                                                       27
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+   Categorías de firewalls
+     Cortafuegos multicapa de inspección de
+     estado
+        Combinan características de los tres tipos anteriores
+
+
+        Filtran paquetes en la capa de red, para determinar si la sesión es legítima, y
+         evalúan el contenido de los paquetes en el nivel de aplicación
+
+
+
+
+                                                                                       28
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Categorías de firewalls
+
+        Cortafuegos de capa de red o de filtrado de paquetes
+
+
+        Circuito a nivel de pasarela
+
+
+        Cortafuegos de capa de aplicación
+
+
+        Cortafuegos multicapa de inspección de estado
+
+
+        Cortafuegos personal
+
+                                                                                 29
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+   Categorías de firewalls
+     Cortafuegos personal
+
+        Se instalan como una aplicación software en un terminal, filtrando las
+         comunicaciones entre dicho terminal y el resto de la red
+
+
+
+
+                                                                                  30
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tema 4. Firewalls
+
+        Introducción
+        Arquitectura
+        Políticas
+        Categorías
+        Identificación
+        Ejemplos
+        Limitaciones
+        Evasión
+
+
+
+                                                                                 31
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Identificación de firewalls
+
+        Escaneo de puertos
+
+
+        Firewalking
+
+
+        Banner grabbing
+
+
+
+
+                                                                                 32
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+   Identificación de firewalls
+     Escaneo de puertos
+
+        Método comúnmente utilizado por atacantes identificar puertos abiertos en
+         un sistema
+        Es posible averiguar qué servicios (y versión de los mismos) se están
+         ejecutando en dichos puertos, y reconocer posibles vulnerabilidades en los
+         mismos
+        Algunos firewalls se reconocen unívocamente como respuesta a un escaneo de
+         puertos
+             Check point: Puertos TCP 256, 257, 258 y 259
+             NetGuard GuardianPro: Puertos TCP 1500 y UDP 1501
+
+
+
+
+                                                                                      33
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Identificación de firewalls
+
+        Escaneo de puertos
+
+
+        Firewalking
+
+
+        Banner grabbing
+
+
+
+
+                                                                                 34
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+   Identificación de firewalls
+     Firewalking
+
+        Usa valores TTL para determinar los filtros ACL (Access Control List) de la
+         pasarela y mapea la red analizando las respuestas a paquetes IP
+        El atacante envía un paquete TCP o UDP al firewall objetivo con un valor de
+         TTL igual a un salto más del que tiene el firewall
+        Si el paquete atraviesa la pasarela, se reenvía al siguiente salto, generando
+         un ICMP de “TTL excedido en tránsito”
+        Este método permite localizar un firewall como fase inicial a ataques más
+         complejos
+             Fingerprinting, identificación de vulnerabilidades
+
+
+
+
+                                                                                         35
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Identificación de firewalls
+
+        Escaneo de puertos
+
+
+        Firewalking
+
+
+        Banner grabbing
+
+
+
+
+                                                                                 36
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+   Identificación de firewalls
+     Banner grabbing
+
+        Un banner es un mensaje emitido por un servicio de red en respuesta a una
+         petición de conexión
+             A menudo contiene información de versión, desarrollador, etc.
+        Banner grabbing es método de fingerprinting muy sencillo para recopilar
+         información sobre un firewall (desarrollador, versión de firmware, etc.) o sobre los
+         servicios presentes en la red
+        Los servicios más habituales que emiten este tipo de información son FTP, telnet y
+         servidores web
+
+
+        C:\> telnet www.corleone.com 80
+        HTTP/1.0 400 Bad Request
+        Server: Netscape – Commerce/1.12
+
+                                                                                            37
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tema 4. Firewalls
+
+        Introducción
+        Arquitectura
+        Políticas
+        Categorías
+        Identificación
+        Ejemplos
+        Limitaciones
+        Evasión
+
+
+
+                                                                                 38
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ejemplos de firewalls
+
+        ZoneAlarm Pro Firewall
+        Check Point Firewall Software Blade
+        eScan Enterprise
+        Jetico Personal Firewall
+        Outpost Security Suite
+        Novell BorderManager
+        Stormshield Firewall UTM
+        Sonicwall
+        Comodo Firewall
+        Online Armor
+        FortiGate-5101C (5000 Series)
+        …
+
+                                                                                 39
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ejemplos de firewalls
+
+        ZoneAlarm Pro Firewall
+        Check Point Firewall Software Blade
+        eScan Enterprise
+        Jetico Personal Firewall
+        Outpost Security Suite
+        Novell BorderManager
+        Stormshield Firewall UTM
+        Sonicwall
+        Comodo Firewall
+        Online Armor
+        FortiGate-5101C (5000 Series)
+        …
+
+                                                                                 40
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ejemplos de firewalls
+
+        ZoneAlarm Pro Firewall
+        Check Point Firewall Software Blade
+        eScan Enterprise
+        Jetico Personal Firewall
+        Outpost Security Suite
+        Novell BorderManager
+        Stormshield Firewall UTM
+        Sonicwall
+        Comodo Firewall
+        Online Armor
+        FortiGate-5101C (5000 Series)
+        …
+
+                                                                                 41
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ejemplos de firewalls
+
+        ZoneAlarm Pro Firewall
+        Check Point Firewall Software Blade
+        eScan Enterprise
+        Jetico Personal Firewall
+        Outpost Security Suite
+        Novell BorderManager
+        Stormshield Firewall UTM
+        Sonicwall
+        Comodo Firewall
+        Online Armor
+        FortiGate-5101C (5000 Series)
+        …
+
+                                                                                 42
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ejemplos de firewalls
+
+        ZoneAlarm Pro Firewall
+        Check Point Firewall Software Blade
+        eScan Enterprise
+        Jetico Personal Firewall
+        Outpost Security Suite
+        Novell BorderManager
+        Stormshield Firewall UTM
+        Sonicwall
+        Comodo Firewall
+        Online Armor
+        FortiGate-5101C (5000 Series)
+        …
+
+                                                                                 43
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ejemplos de firewalls
+
+        ZoneAlarm Pro Firewall
+        Check Point Firewall Software Blade
+        eScan Enterprise
+        Jetico Personal Firewall
+        Outpost Security Suite
+        Novell BorderManager
+        Stormshield Firewall UTM
+        Sonicwall
+        Comodo Firewall
+        Online Armor
+        FortiGate-5101C (5000 Series)
+        …
+
+                                                                                 44
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ejemplos de firewalls
+
+        ZoneAlarm Pro Firewall
+        Check Point Firewall Software Blade
+        eScan Enterprise
+        Jetico Personal Firewall
+        Outpost Security Suite
+        Novell BorderManager
+        Stormshield Firewall UTM
+        Sonicwall
+        Comodo Firewall
+        Online Armor
+        FortiGate-5101C (5000 Series)
+        …
+
+                                                                                 45
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ejemplos de firewalls
+
+        ZoneAlarm Pro Firewall
+        Check Point Firewall Software Blade
+        eScan Enterprise
+        Jetico Personal Firewall
+        Outpost Security Suite
+        Novell BorderManager
+        Stormshield Firewall UTM
+        Sonicwall
+        Comodo Firewall
+        Online Armor
+        FortiGate-5101C (5000 Series)
+        …
+
+                                                                                 46
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ejemplos de firewalls
+
+        ZoneAlarm Pro Firewall
+        Check Point Firewall Software Blade
+        eScan Enterprise
+        Jetico Personal Firewall
+        Outpost Security Suite
+        Novell BorderManager
+        Stormshield Firewall UTM
+        Sonicwall
+        Comodo Firewall
+        Online Armor
+        FortiGate-5101C (5000 Series)
+        …
+
+                                                                                 47
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ejemplos de firewalls
+
+        ZoneAlarm Pro Firewall
+        Check Point Firewall Software Blade
+        eScan Enterprise
+        Jetico Personal Firewall
+        Outpost Security Suite
+        Novell BorderManager
+        Stormshield Firewall UTM
+        Sonicwall
+        Comodo Firewall
+        Online Armor
+        FortiGate-5101C (5000 Series)
+        …
+
+                                                                                 48
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ejemplos de firewalls
+
+        ZoneAlarm Pro Firewall
+        Check Point Firewall Software Blade
+        eScan Enterprise
+        Jetico Personal Firewall
+        Outpost Security Suite
+        Novell BorderManager
+        Stormshield Firewall UTM
+        Sonicwall
+        Comodo Firewall
+        Online Armor
+        FortiGate-5101C (5000 Series)
+        …
+
+                                                                                 49
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Ejemplos de firewalls
+
+        ZoneAlarm Pro Firewall
+        Check Point Firewall Software Blade
+        eScan Enterprise
+        Jetico Personal Firewall
+        Outpost Security Suite
+        Novell BorderManager
+        Stormshield Firewall UTM
+        Sonicwall
+        Comodo Firewall
+        Online Armor
+        FortiGate-5101C (5000 Series) (5000 Series)
+        …
+
+                                                                                 50
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tema 4. Firewalls
+
+        Introducción
+        Arquitectura
+        Políticas
+        Categorías
+        Identificación
+        Ejemplos
+        Limitaciones
+        Evasión
+
+
+
+                                                                                 51
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Limitaciones de un firewall
+
+        Ataques cuyo tráfico no pase a través del firewall
+        Ataques internos o usuarios negligentes
+             Un espía corporativo puede copiar datos sensibles en un medios físicos de
+              almacenamiento (discos, memorias, etc.) y sustraerlos del edificio
+        Ataques de ingeniería social
+        Ataques por virus o malware
+        Fallos de seguridad o errores de configuración de servicios y protocolos cuyo
+         tráfico esté permitido
+
+
+
+
+                                                                                          52
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Tema 4. Firewalls
+
+        Introducción
+        Arquitectura
+        Políticas
+        Categorías
+        Identificación
+        Ejemplos
+        Limitaciones
+        Evasión
+
+
+
+                                                                                 53
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Evasión de firewalls
+
+        IP Spoofing
+        Enrutamiento en origen
+        Microfragmentos
+        Sustitución de URLs por direcciones IP
+        Anonimizadores de red
+        Servidores proxy
+        Tunneling ICMP
+        Tunneling ACK
+        Tunneling HTTP
+        Uso de sistemas externos
+        Man in the middle
+
+                                                                                 54
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Evasión de firewalls
+     IP spoofing
+
+        El atacante se hace pasar por un servidor de confianza
+             Para ocultar su identidad real
+             Suplantar un servidor web
+             Secuestrar el navegador
+             Obtener acceso no autorizado a un red
+        Se altera la información de direccionamiento en la cabecera y el campo de
+         dirección del paquete IP para confundir al firewall
+
+
+
+
+                                                                                     55
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Evasión de firewalls
+     IP spoofing
+
+                       El servidor B confía en el servidor C
+                       El servidor A se hace pasar por C, modificando la cabecera de los paquetes
+                        maliciosos que envía a B
+                       Cuando B recibe los paquetes, piensa que se los ha enviado C, cuando
+                        realmente lo ha hecho A
+
+
+
+
+                                                                                        56
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Evasión de firewalls
+
+        IP Spoofing
+        Enrutamiento en origen
+        Microfragmentos
+        Sustitución de URLs por direcciones IP
+        Anonimizadores de red
+        Servidores proxy
+        Tunneling ICMP
+        Tunneling ACK
+        Tunneling HTTP
+        Uso de sistemas externos
+        Man in the middle
+
+                                                                                 57
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Evasión de firewalls
+     Enrutamiento en origen
+
+                       Permite al emisor del paquete especificar, parcial o completamente, la
+                        ruta que el paquete ha de seguir a través de la red
+                       Conforme el paquete atraviesa la red, cada router examina la IP de
+                        destino y determina el siguiente salto que ha de dar el paquete
+                       Mediante enrutamiento en origen, es el emisor quien toma estas
+                        decisiones por el router
+
+
+
+
+                                                                                         58
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Evasión de firewalls
+
+        IP Spoofing
+        Enrutamiento en origen
+        Microfragmentos
+        Sustitución de URLs por direcciones IP
+        Anonimizadores de red
+        Servidores proxy
+        Tunneling ICMP
+        Tunneling ACK
+        Tunneling HTTP
+        Uso de sistemas externos
+        Man in the middle
+
+                                                                                 59
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Evasión de firewalls
+     Microfragmentación
+
+        El atacante descompone el paquete en fragmentos muy pequeños, forzando la
+         división de la información de cabecera entre varios fragmentos
+
+
+        Los patrones en las reglas de filtrado no se pueden aplicar debido a que la
+         cabecera se encuentra fragmentada
+
+
+        El atacante busca que sólo se analice el primer fragmento, permitiendo pasar
+         al resto
+
+
+        Este ataque se usa para evitar reglas de filtrado definidas por el usuario
+             El firewall sólo comprueba la información de cabecera TCP
+
+                                                                                       60
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Evasión de firewalls
+
+        IP Spoofing
+        Enrutamiento en origen
+        Microfragmentos
+        Sustitución de URLs por direcciones IP
+        Anonimizadores de red
+        Servidores proxy
+        Tunneling ICMP
+        Tunneling ACK
+        Tunneling HTTP
+        Uso de sistemas externos
+        Man in the middle
+
+                                                                                 61
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Evasión de firewalls
+     Sustitución de URLs por direcciones IP
+
+
+      En la barra de direcciones del navegador, se introduce la
+         dirección IP en lugar de la URL del sitio bloqueado
+      Servicios como Host2ip devuelven la dirección IP de un
+         host cualquiera
+      El método es inútil si el firewall tiene en cuenta la
+         dirección IP además de la URL
+
+
+
+
+                                                                                 62
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Evasión de firewalls
+
+        IP Spoofing
+        Enrutamiento en origen
+        Microfragmentos
+        Sustitución de URLs por direcciones IP
+        Anonimizadores de red
+        Servidores proxy
+        Tunneling ICMP
+        Tunneling ACK
+        Tunneling HTTP
+        Uso de sistemas externos
+        Man in the middle
+
+                                                                                 63
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Evasión de firewalls
+     Anonimizadores de red
+
+        Muchos sitios web permiten navegar por Internet de manera anónima
+        Otros permiten cifrar las URLs
+        Al ocultar la IP real, el sitio puede no ser bloqueado, y en consecuencia, se
+         puede acceder a él
+
+
+
+
+                                                                                         64
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Evasión de firewalls
+     Anonimizadores de red
+
+        http://anonymouse.org
+        http://www.anonymizer.com
+        http://www.webproxyserver.net
+        http://www.boomproxy.com
+        http://proxify.com
+        http://www.spysurfing.com
+        http://alienproxy.com
+        http://zendproxy.com
+
+
+
+                                                                                 65
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Evasión de firewalls
+
+        IP Spoofing
+        Enrutamiento en origen
+        Microfragmentos
+        Sustitución de URLs por direcciones IP
+        Anonimizadores de red
+        Servidores proxy
+        Tunneling ICMP
+        Tunneling ACK
+        Tunneling HTTP
+        Uso de sistemas externos
+        Man in the middle
+
+                                                                                 66
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Evasión de firewalls
+     Servidor proxy
+
+     1.    Encontrar un servidor proxy adecuado
+     2.    En el navegador, configurar la red para usar un servidor proxy
+     3.    Indicar la IP y puerto del servidor proxy
+
+
+         Indicar que no se desea usar el servidor proxy cuando se esté conectado a
+          otro equipo de la LAN
+
+
+
+
+                                                                                      67
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Evasión de firewalls
+
+        IP Spoofing
+        Enrutamiento en origen
+        Microfragmentos
+        Sustitución de URLs por direcciones IP
+        Anonimizadores de red
+        Servidores proxy
+        Tunneling ICMP
+        Tunneling ACK
+        Tunneling HTTP
+        Uso de sistemas externos
+        Man in the middle
+
+                                                                                 68
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Evasión de firewalls
+     Tunneling ICMP
+
+        Permite usar parte del campo de datos de un ICMP como puerta trasera para
+         tunneling
+
+
+        El estándar RFC 792 no define qué debe ir en dicho campo
+
+
+        Al no ser revisado por la mayoría de los firewalls, se puede incluir cualquier cosa
+         en ese campo
+
+
+        A veces se mantienen abiertos ICMPs en el firewall porque son útiles para
+         operaciones como ping o traceroute
+
+
+        Mediante Loki ICMP tunneling, es posible ejecutar comandos arbitrarios incluidos
+         en el campo de datos de un ICMP
+                                                                                               69
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Evasión de firewalls
+
+        IP Spoofing
+        Enrutamiento en origen
+        Microfragmentos
+        Sustitución de URLs por direcciones IP
+        Anonimizadores de red
+        Servidores proxy
+        Tunneling ICMP
+        Tunneling ACK
+        Tunneling HTTP
+        Uso de sistemas externos
+        Man in the middle
+
+                                                                                 70
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Evasión de firewalls
+     Tunneling ACK
+
+        En esta ocasión, se usa el bit ACK del paquete TCP como puerta trasera
+             El bit ACK se usa para notificar la aceptación de un paquete
+
+
+        Algunos firewall no examinan paquetes con el bit ACK activo
+             Se supone que corresponden a paquetes ya aceptados
+
+
+        AckCmd permite implementar tunneling ACK
+
+
+
+
+                                                                                  71
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Evasión de firewalls
+
+        IP Spoofing
+        Enrutamiento en origen
+        Microfragmentos
+        Sustitución de URLs por direcciones IP
+        Anonimizadores de red
+        Servidores proxy
+        Tunneling ICMP
+        Tunneling ACK
+        Tunneling HTTP
+        Uso de sistemas externos
+        Man in the middle
+
+                                                                                 72
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Evasión de firewalls
+     Tunneling HTTP
+
+        Se aprovecha de que el puerto 80 (para servicios web) no suele filtrarse en
+         muchos firewalls
+
+
+        Muchos firewalls no revisan el contenido de paquetes HTTP
+
+
+        Herramientas como HTTPTunnel hacen uso de esta técnica
+
+
+
+
+                                                                                       73
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Evasión de firewalls
+
+        IP Spoofing
+        Enrutamiento en origen
+        Microfragmentos
+        Sustitución de URLs por direcciones IP
+        Anonimizadores de red
+        Servidores proxy
+        Tunneling ICMP
+        Tunneling ACK
+        Tunneling HTTP
+        Uso de sistemas externos
+        Man in the middle
+
+                                                                                 74
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Evasión de firewalls
+     Uso de sistemas externos
+
+     1.    Un usuario legítimo puede usar sistemas externos para acceder a la red
+           corporativa
+
+
+     2.    Un atacante puede escuchar y captar el ID de sesión o cookies
+
+
+     3.    A continuación puede acceder a la red saltándose el firewall y tener acceso al
+           proceso del navegador web
+
+
+     4.    Mediante el comando openURL() conecta con su propio servidor web
+
+
+     5.    Ahora puede insertar código malicioso en su web, que se ejecutará en el equipo
+           del usuario
+
+                                                                                            75
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+     Evasión de firewalls
+
+        IP Spoofing
+        Enrutamiento en origen
+        Microfragmentos
+        Sustitución de URLs por direcciones IP
+        Anonimizadores de red
+        Servidores proxy
+        Tunneling ICMP
+        Tunneling ACK
+        Tunneling HTTP
+        Uso de sistemas externos
+        Man in the middle
+
+                                                                                 76
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+    Evasión de firewalls
+     Ataque Man in the Middle
+
+     1.    El atacante envenena el servidor DNS
+     2.    El usuario solicita acceder a una URL al servidor DNS corporativo
+     3.    El servidor le envía en su lugar la DNS del atacante
+     4.    El usuario acceder al servidor malicioso
+     5.    El atacante puede redirigir el tráfico HTTP hacia el servidor original,
+           mientras permite que código malicioso se descargue y ejecute en el equipo
+           del usuario
+
+
+
+
+                                                                                       77
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+Herramientas de evasión de firewalls
+
+   Traffic IQ Professional          Freenet
+   tcp-over-dns                     GTunnel
+   Snare Agent for Windows          Hotspot Shield
+   AckCmd                           Proxifier
+   Tomahawk                         Vpn One Click
+   Your Freedom                     …
+   Atelier Web Firewall Tester
+
+
+
+
+                                                       78
+Otras herramientas
+Fragmentadores de paquetes
+
+   Colasoft Packet Builder      fping 3
+   CommView                     NetScanTools Pro
+   hping3                       Pktgen
+   Multi-Generator (MGEN)       PacketMaker
+   Net-Inspect                  …
+   NConvert
+
+
+
+
+                                                     79
+     En resumen
+
+        Un firewall o cortafuegos es un IDS elemental para gestionar el tráfico
+         entrante y saliente dentro de una red
+        Permite bloquear el acceso a sitios potencialmente peligrosos
+        No obstante, no es una protección eficaz si no se combina con otro tipo de
+         detectores de intrusiones
+
+
+
+
+                                                                                      80
+
+Detección de intrusiones – Máster Univ. en Seguridad Informática - UJA 2026-27
+                                                 Tema 4
+                                               Firewalls
+         Detección de intrusiones - Máster Univ. en Seguridad informática
+Escuela Politécnica Superior de Jaén - Universidad de Jaén- Curso 2026-27
+

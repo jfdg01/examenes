@@ -1,0 +1,218 @@
+[
+  {
+    "id": "introduccion-deteccion-de-intrusiones",
+    "apartado": "introduccion",
+    "idea": "La detección de intrusiones es la monitorización de eventos en un sistema o red en busca de problemas de seguridad, con vigilancia y alarma.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 30
+    }
+  },
+  {
+    "id": "introduccion-intrusion-definicion",
+    "apartado": "introduccion",
+    "idea": "Una intrusión es un compromiso de la confidencialidad, la integridad o la disponibilidad, o la evasión de los mecanismos de seguridad, de una computadora o red.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 31
+    }
+  },
+  {
+    "id": "introduccion-origenes-de-intrusion",
+    "apartado": "introduccion",
+    "idea": "Una intrusión viene de atacantes externos desde Internet, de usuarios del sistema que intentan ganar privilegios adicionales, o de usuarios que hacen mal uso de los privilegios que tienen asignados.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 31
+    }
+  },
+  {
+    "id": "introduccion-evolucion-de-los-ataques",
+    "apartado": "introduccion",
+    "idea": "Entre 1985 y 2000 las herramientas de ataque ganaron sofisticación, mientras que el conocimiento técnico que exigen al atacante bajó.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 33
+    }
+  },
+  {
+    "id": "introduccion-ataques-simples-y-sofisticados",
+    "apartado": "introduccion",
+    "idea": "En la evolución de los ataques digitales, la adivinación de contraseñas, el cracking de contraseñas, el código autorreplicado y las puertas traseras son técnicas de los primeros años, y los escaneos ocultos, el hijacking, el spoofing, los sniffers y las técnicas anti-IDS son más sofisticadas y más tardías.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 33
+    }
+  },
+  {
+    "id": "introduccion-ataques-contra-infraestructuras",
+    "apartado": "introduccion",
+    "idea": "Los ataques no se limitan a redes y sistemas: alcanzan también a infraestructuras de servicios básicos, y nadie está a salvo.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 34
+    }
+  },
+  {
+    "id": "introduccion-ataques-evitables",
+    "apartado": "introduccion",
+    "idea": "Según Tecnocom (Indra), el 96% de los ataques se podrían haber evitado aplicando políticas de seguridad básicas.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 34
+    }
+  },
+  {
+    "id": "introduccion-gusano-morris",
+    "apartado": "introduccion",
+    "idea": "En noviembre de 1988 el gusano de Robert Tappan Morris afectó a unos 6000 sistemas.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 36
+    }
+  },
+  {
+    "id": "sigla-phreak",
+    "apartado": "introduccion",
+    "idea": "Phreak (Phone Hacker Freak) es quien hackea el sistema telefónico, como Kevin Poulsen contra la emisora KIIS-FM en 1990.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 36
+    }
+  },
+  {
+    "id": "introduccion-mafiaboy-ddos",
+    "apartado": "introduccion",
+    "idea": "En febrero de 2000 Mafiaboy atacó con DDoS (proyecto Rivolta) a Yahoo, CNN, eBay, Dell y Amazon.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 37
+    }
+  },
+  {
+    "id": "introduccion-stuxnet",
+    "apartado": "introduccion",
+    "idea": "Stuxnet atacó el programa nuclear iraní en septiembre de 2010 y se presenta como el posible comienzo de la ciberguerra.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 40
+    }
+  },
+  {
+    "id": "introduccion-ciberactivismo",
+    "apartado": "introduccion",
+    "idea": "El ciberactivismo o ciberhacktivismo usa ataques informáticos como protesta, como la guerrilla informática global en defensa de WikiLeaks en 2010 y la oposición a la ley SOPA (Stop Online Piracy Act) en 2011 y 2012.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 41
+    }
+  },
+  {
+    "id": "introduccion-flame",
+    "apartado": "introduccion",
+    "idea": "Flame o sKyWIper, de mayo de 2012, es un malware diseñado para el ciberespionaje.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 42
+    }
+  },
+  {
+    "id": "introduccion-wannacry",
+    "apartado": "introduccion",
+    "idea": "WannaCry, en 2017, es un ransomware que afectó a millones de equipos en todo el mundo.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 44
+    }
+  },
+  {
+    "id": "introduccion-solarwinds",
+    "apartado": "introduccion",
+    "idea": "El ataque a SolarWinds en 2020 comprometió Orion IT, de un proveedor de software, y afectó a agencias gubernamentales y a más de 18000 empresas en más de 17 países.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 46
+    }
+  },
+  {
+    "id": "introduccion-tendencia-2021-2026",
+    "apartado": "introduccion",
+    "idea": "Entre 2021 y 2026 los ciberataques evolucionaron desde el bloqueo tradicional de equipos hacia el robo masivo de credenciales en la nube, la extorsión sobre infraestructuras críticas y los ataques en cascada a proveedores de software.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 47
+    }
+  },
+  {
+    "id": "introduccion-vector-de-entrada-actual",
+    "apartado": "introduccion",
+    "idea": "El vector de entrada principal de los ataques entre 2021 y 2026 se desplazó del malware tradicional al abuso de credenciales válidas, tokens en la nube y fallos sin parchear.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 48
+    }
+  },
+  {
+    "id": "introduccion-efecto-multiplicador",
+    "apartado": "introduccion",
+    "idea": "El efecto multiplicador consiste en comprometer un proveedor de software o una integración SaaS para acceder en cascada a cientos de clientes, en lugar de atacar empresa por empresa.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 48
+    }
+  },
+  {
+    "id": "introduccion-doble-y-triple-extorsion",
+    "apartado": "introduccion",
+    "idea": "La doble y triple extorsión combina el cifrado de sistemas, la amenaza de publicar los datos robados y la presión directa sobre clientes o reguladores.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 48
+    }
+  },
+  {
+    "id": "introduccion-impacto-de-la-ia",
+    "apartado": "introduccion",
+    "idea": "Los modelos generativos y los agentes autónomos se usan para escalar campañas de phishing hiperpersonalizado y para automatizar el reconocimiento de redes.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 48
+    }
+  },
+  {
+    "id": "introduccion-tendencias-actuales",
+    "apartado": "introduccion",
+    "idea": "Las tendencias actuales de ataque son el ransomware, los ataques basados en criptomonedas y el phishing y las estafas online.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 50
+    }
+  },
+  {
+    "id": "introduccion-relevancia-de-los-ataques",
+    "apartado": "introduccion",
+    "idea": "Estos ataques son relevantes por su impacto global, la evolución de las amenazas y los riesgos para la seguridad nacional.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 51
+    }
+  },
+  {
+    "id": "introduccion-exposicion-de-todo-sistema",
+    "apartado": "introduccion",
+    "idea": "Todo sistema informático puede estar expuesto a malfuncionamientos o debilidades que lo hagan vulnerable a ataques o intrusiones, un problema muy real con graves consecuencias.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 52
+    }
+  },
+  {
+    "id": "introduccion-medidas-de-proteccion",
+    "apartado": "introduccion",
+    "idea": "Para protegerse hay que mantener el software actualizado, fortalecer las contraseñas, ser cautelosos con correos y enlaces, hacer copias de seguridad y concienciar a los usuarios: la clave reside en la prevención.",
+    "fuente": {
+      "pdf": "tema1.pdf",
+      "pagina": 53
+    }
+  }
+]

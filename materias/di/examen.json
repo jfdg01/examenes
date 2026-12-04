@@ -1,0 +1,89 @@
+{
+  "titulo": "DI",
+  "preguntas": 20,
+  "opciones": 3,
+  "minutos": 60,
+  "penalizacion": 0.3333333333333333,
+  "retencion": 0.9,
+  "pdfs": {
+    "tema1.pdf": {
+      "nombre": "1. Introducción",
+      "apartados": [
+        "introduccion"
+      ]
+    },
+    "tema2.pdf": {
+      "nombre": "2. Intrusiones en sistemas informáticos",
+      "apartados": [
+        "intrusiones"
+      ]
+    },
+    "tema4.pdf": {
+      "nombre": "4. Firewalls",
+      "apartados": [
+        "firewalls"
+      ]
+    },
+    "tema5.pdf": {
+      "nombre": "5. Sistemas de detección de intrusiones",
+      "apartados": [
+        "ids"
+      ]
+    },
+    "tema6.pdf": {
+      "nombre": "6. Evasión de IDS",
+      "apartados": [
+        "evasion"
+      ]
+    }
+  },
+  "apartados": {
+    "evasion": "Evasión de IDS",
+    "firewalls": "Firewalls",
+    "ids": "IDS",
+    "introduccion": "Introducción",
+    "intrusiones": "Intrusiones"
+  },
+  "sin_pregunta": {
+    "tema1.pdf": {
+      "1": "portada",
+      "10": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "11": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "12": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "13": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "14": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "15": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "16": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "17": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "18": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "19": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "2": "portada del tema",
+      "20": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "21": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "22": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "23": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "24": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "25": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "26": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "27": "imágenes sin texto",
+      "28": "imágenes sin texto",
+      "29": "índice",
+      "3": "índice",
+      "32": "imágenes de ficción sin texto",
+      "35": "índice",
+      "38": "lista de casos con fecha y nombre, sin idea explicada",
+      "39": "lista de casos con fecha y nombre, sin idea explicada",
+      "4": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "43": "lista de casos con fecha y nombre, sin idea explicada",
+      "45": "lista de casos con fecha y nombre, sin idea explicada",
+      "49": "enlace a un mapa de ataques",
+      "5": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "54": "cierre",
+      "6": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "7": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "8": "línea de tiempo de la historia de las redes, solo fechas y nombres",
+      "9": "línea de tiempo de la historia de las redes, solo fechas y nombres"
+    }
+  },
+  "congelado": false
+}
