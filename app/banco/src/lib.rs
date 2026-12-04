@@ -270,6 +270,10 @@ pub fn pistas(preguntas: &[Pregunta]) -> Vec<String> {
     if !normales.is_empty() && larga * 3 > normales.len() {
         avisos.push(format!("la correcta es la opción más larga en {larga} de {} preguntas, más de 1 de cada 3", normales.len()));
     }
+    let corta = normales.iter().filter(|p| largo(&p.correcta) < p.distractores.iter().map(largo).min().unwrap_or(0)).count();
+    if !normales.is_empty() && corta * 3 > normales.len() {
+        avisos.push(format!("la correcta es la opción más corta en {corta} de {} preguntas, más de 1 de cada 3", normales.len()));
+    }
     avisos
 }
 
@@ -1368,6 +1372,16 @@ DPD es el Delegado de Protección de Datos.
         let sigla = Pregunta { concepto: "sigla-rgpd".into(), ..larga.clone() };
         assert!(pistas(&[larga.clone(), pregunta("a"), pregunta("b"), sigla]).is_empty());
         assert_eq!(pistas(&[larga.clone(), larga, pregunta("a")]).len(), 1);
+    }
+
+    #[test]
+    fn la_correcta_mas_corta_en_mas_de_1_de_cada_3_es_una_pista() {
+        let corta = Pregunta { correcta: "72 h".into(), ..pregunta("rgpd-001") };
+        let sigla = Pregunta { concepto: "sigla-rgpd".into(), ..corta.clone() };
+        assert!(pistas(&[corta.clone(), pregunta("a"), pregunta("b"), sigla]).is_empty());
+        let avisos = pistas(&[corta.clone(), corta, pregunta("a")]);
+        assert_eq!(avisos.len(), 1);
+        assert!(avisos[0].contains("más corta"), "{avisos:?}");
     }
 
     #[test]
