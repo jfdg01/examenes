@@ -249,11 +249,11 @@
   </div>
   {#if !borrador}{@render children()}{/if}
 </div>
-<div class="border-t-2 border-linea px-3.5 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] pc:border-t-0 pc:p-0 pc:[grid-area:pie]">
-  <div class={["hidden pc:block", fija && "invisible"]}>{@render botonEnBlanco()}</div>
-  <div class="grid grid-cols-[1fr_auto_1fr] gap-2 pc:hidden">
+<div class="border-t-2 border-linea px-3.5 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] pc:sticky pc:bottom-0 pc:border-t-0 pc:bg-fondo pc:px-0 pc:pt-3 pc:pb-4 pc:[grid-area:pie]">
+  {#if !fija}<div class="hidden pc:block">{@render botonEnBlanco()}</div>{/if}
+  <div class="grid grid-cols-[auto_auto_1fr] gap-2 pc:hidden">
     <button
-      class={["ver-pagina flex cursor-pointer justify-self-start items-center gap-1.5 rounded-[10px] border-2 border-linea bg-tarjeta px-3 text-[13px] whitespace-nowrap", !(contestada && corregida && q.pagina) && "invisible"]}
+      class={["ver-pagina flex cursor-pointer items-center gap-1.5 rounded-[10px] border-2 border-linea bg-tarjeta px-3 text-[13px] whitespace-nowrap", !(contestada && corregida && q.pagina) && "invisible"]}
       onclick={onverpagina}
     >
       {@render icono(16, "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8")} pág. {q.pagina?.numero}
