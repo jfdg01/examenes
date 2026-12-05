@@ -12,6 +12,10 @@ Una app para practicar exámenes, con un banco de preguntas de test y de desarro
 
 **Pregunta de test**: Un enunciado con una opción correcta y sus distractores.
 
+**Distractor**: Una opción incorrecta de una pregunta de test, la confusión más probable de quien estudia.
+
+**Matiz**: Lo que hace falso un distractor.
+
 **Pregunta de desarrollo**: Un enunciado que pide escribir de memoria una definición o las características de algo, como "Describe el handshake de SSH". Junta de 4 a 8 conceptos de un apartado, sus puntos. _Evita_: tema, concepto
 
 **Respuesta modelo**: La respuesta en prosa de una pregunta de desarrollo, la que memorizas.
