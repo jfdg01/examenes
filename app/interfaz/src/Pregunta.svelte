@@ -98,60 +98,62 @@
 
 <svelte:window onclick={(ev) => mas && !menu.contains(ev.target as Node) && (mas = false)} />
 
-<p
-  class="m-0 flex items-center gap-2 px-3.5 pt-2 pb-1.5 text-[12px] whitespace-nowrap text-tenue pc:gap-1.5 pc:px-0 pc:pt-0 pc:pb-2.5 pc:text-[13px] pc:[grid-area:meta]"
->
-  <span class="donde min-w-0 flex-1 leading-tight whitespace-normal pc:truncate">
-    {#if revision}Revisión · {q.apartado}
-    {:else if simulacro}{Math.floor(restante / 60)}:{String(restante % 60).padStart(2, "0")} · {q.apartado}
-    {:else}{q.apartado} · {q.probabilidad}{/if}
-  </span>
-  {#if !simulacro}<Pomodoro />{/if}
-  <span class="relative flex pc:contents" bind:this={menu}>
-  <button
-    class={[accion, "pc:hidden", borrador ? "border-acento text-acento" : copiada ? "border-acierto text-acierto" : "border-linea text-tenue"]}
-    title="Más"
-    onclick={() => (mas = !mas)}
+<div class="pc:sticky pc:top-0 pc:z-5 pc:-mt-4 pc:bg-fondo pc:pt-4 pc:pb-3 pc:[grid-area:cabeza]">
+  <p
+    class="m-0 flex items-center gap-2 px-3.5 pt-2 pb-1.5 text-[12px] whitespace-nowrap text-tenue pc:gap-1.5 pc:px-0 pc:pt-0 pc:pb-2.5 pc:text-[13px]"
   >
-    {@render icono(14, "M5 12h.01M12 12h.01M19 12h.01", 3)}
-  </button>
-  <span
-    class={["absolute top-full right-0 z-30 mt-1 gap-1.5 rounded-lg border border-linea bg-tarjeta p-1.5 shadow-lg pc:contents", mas ? "flex" : "hidden"]}
-    onclick={() => (mas = false)}
-    role="none"
-  >
-  <button
-    class={[accion, borrador ? "border-acento text-acento" : "border-linea text-tenue"]}
-    title="Editar la pregunta"
-    onclick={editar}
-  >
-    {@render icono(14, "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z")}
-  </button>
-  <button
-    class={["ver-nota", accion, notasVisibles ? "border-acento text-acento" : "border-linea text-tenue"]}
-    title="Mostrar u ocultar la nota"
-    onclick={onnotasvisibles}
-  >
-    {@render icono(14, "M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5zM15 3v4a2 2 0 0 0 2 2h4M7 13h7M7 17h4")}
-  </button>
-  <button
-    class={["copiar", accion, copiada ? "border-acierto text-acierto" : "border-linea text-tenue"]}
-    title="Copiar la pregunta y las opciones"
-    onclick={copiar}
-  >
-    {@render icono(14, "M5 15V5a2 2 0 0 1 2-2h10M11 9h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z")}
-  </button>
-  </span>
-  </span>
-  <button
-    class={[accion, "border-linea text-tenue hover:border-fallo hover:text-fallo"]}
-    title={revision ? "Volver al resultado" : "Abandonar"}
-    onclick={onabandonar}
-  >
-    {@render icono(14, "M6 6l12 12M18 6L6 18", 2.5)}
-  </button>
-</p>
-<div class="h-[3px] bg-linea pc:mb-3 pc:[grid-area:barra]"><i class="block h-full bg-aviso" style:width="{(100 * (i + 1)) / total}%"></i></div>
+    <span class="donde min-w-0 flex-1 leading-tight whitespace-normal pc:truncate">
+      {#if revision}Revisión · {q.apartado}
+      {:else if simulacro}{Math.floor(restante / 60)}:{String(restante % 60).padStart(2, "0")} · {q.apartado}
+      {:else}{q.apartado} · {q.probabilidad}{/if}
+    </span>
+    {#if !simulacro}<Pomodoro />{/if}
+    <span class="relative flex pc:contents" bind:this={menu}>
+    <button
+      class={[accion, "pc:hidden", borrador ? "border-acento text-acento" : copiada ? "border-acierto text-acierto" : "border-linea text-tenue"]}
+      title="Más"
+      onclick={() => (mas = !mas)}
+    >
+      {@render icono(14, "M5 12h.01M12 12h.01M19 12h.01", 3)}
+    </button>
+    <span
+      class={["absolute top-full right-0 z-30 mt-1 gap-1.5 rounded-lg border border-linea bg-tarjeta p-1.5 shadow-lg pc:contents", mas ? "flex" : "hidden"]}
+      onclick={() => (mas = false)}
+      role="none"
+    >
+    <button
+      class={[accion, borrador ? "border-acento text-acento" : "border-linea text-tenue"]}
+      title="Editar la pregunta"
+      onclick={editar}
+    >
+      {@render icono(14, "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z")}
+    </button>
+    <button
+      class={["ver-nota", accion, notasVisibles ? "border-acento text-acento" : "border-linea text-tenue"]}
+      title="Mostrar u ocultar la nota"
+      onclick={onnotasvisibles}
+    >
+      {@render icono(14, "M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5zM15 3v4a2 2 0 0 0 2 2h4M7 13h7M7 17h4")}
+    </button>
+    <button
+      class={["copiar", accion, copiada ? "border-acierto text-acierto" : "border-linea text-tenue"]}
+      title="Copiar la pregunta y las opciones"
+      onclick={copiar}
+    >
+      {@render icono(14, "M5 15V5a2 2 0 0 1 2-2h10M11 9h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z")}
+    </button>
+    </span>
+    </span>
+    <button
+      class={[accion, "border-linea text-tenue hover:border-fallo hover:text-fallo"]}
+      title={revision ? "Volver al resultado" : "Abandonar"}
+      onclick={onabandonar}
+    >
+      {@render icono(14, "M6 6l12 12M18 6L6 18", 2.5)}
+    </button>
+  </p>
+  <div class="h-[3px] bg-linea"><i class="block h-full bg-aviso" style:width="{(100 * (i + 1)) / total}%"></i></div>
+</div>
 <div class="min-h-0 flex-1 overflow-auto px-3.5 py-3 pc:contents">
   <div class="pc:[grid-area:izq]">
     {#if borrador}
