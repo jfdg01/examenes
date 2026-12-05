@@ -8,12 +8,20 @@ Las preguntas de test de un examen son una lista en JSON, en `<examen>/preguntas
   "concepto": "transporte-ssh-clave-de-sesion",
   "apartado": "transporte",
   "pregunta": "En SSH, ¿cómo acuerdan el cliente y el servidor la clave de sesión?",
-  "correcta": "Con un intercambio Diffie-Hellman, firmado por la clave del servidor",
+  "correcta": {
+    "texto": "Con un intercambio Diffie-Hellman, firmado por la clave del servidor",
+    "explicacion": "Con Diffie-Hellman, los dos calculan la misma clave sin enviarla. La firma del servidor impide que un intermediario se haga pasar por él."
+  },
   "distractores": [
-    "El cliente la cifra con la clave pública del servidor",
-    "El servidor la envía firmada con su clave privada"
-  ],
-  "explicacion": "✓ Con Diffie-Hellman, los dos calculan la misma clave sin enviarla. La firma del servidor impide que un intermediario se haga pasar por él.\n✗ «La cifra con la clave pública del servidor»: es el intercambio RSA de TLS 1.2, y no el de SSH.\n✗ «La envía firmada»: una firma da autenticidad, y no confidencialidad. La clave viajaría a la vista."
+    {
+      "texto": "El cliente la cifra con la clave pública del servidor",
+      "explicacion": "Es el intercambio RSA de TLS 1.2, y no el de SSH."
+    },
+    {
+      "texto": "El servidor la envía firmada con su clave privada",
+      "explicacion": "Una firma da autenticidad, y no confidencialidad. La clave viajaría a la vista."
+    }
+  ]
 }
 ```
 
@@ -29,31 +37,29 @@ Las reglas siguen la revisión de Haladyna, Downing y Rodriguez (2002) y la guí
 1. **3 preguntas por concepto**, cada una desde un ángulo distinto, lo más ortogonales entre sí que sea razonable. Así, los 3 ángulos cubren la idea entera, y la app repasa cada uno por separado.
 2. **Una sola respuesta defendible.** La correcta es cierta según su página, y cada distractor es falso.
 3. **El enunciado se contesta sin las opciones.** Con las opciones tapadas, quien sabe la idea da una respuesta corta. El enunciado pide una sola cosa, con el término del temario y con otras palabras que la diapositiva. El enunciado da su contexto: el protocolo, el mecanismo o el proceso del que habla. Quien sabe la idea y no ha visto la diapositiva entiende qué se pregunta. Una palabra con un sentido propio en la diapositiva lleva ese sentido: "el orden" no basta, y "el orden de cifrado y MAC para proteger la integridad" sí. Un ejemplo de la diapositiva sale descrito en el enunciado, con los datos que la respuesta necesita. "El protocolo de ejemplo" no basta. Un ejemplo que no cabe en el enunciado no tiene pregunta: la pregunta va a la idea general. El enunciado no remite al documento: "según el PDF" o "en la diapositiva" no van. Un nombre propio sale entero: "el Gran Cortafuegos chino", y no "el chino".
-4. **Cada distractor es un error plausible**, la confusión más probable de quien estudia. Sale del temario, o es una idea plausible fuera de él. Cada distractor falla por un _matiz_ que la explicación nombra.
+4. **Cada distractor es un error plausible**, la confusión más probable de quien estudia. Sale del temario, o es una idea plausible fuera de él. Cada distractor falla por un _matiz_ que su explicación nombra.
 5. **Ninguna pista fuera de la idea.** Las opciones tienen una longitud y una forma gramatical parecidas. La correcta es la más larga en 1 de cada 3 preguntas de media, y la más corta también: acortar la correcta para callar un aviso cambia una pista por otra. Un término clave, una sigla o una traducción del enunciado sale en todas las opciones o en ninguna. Una palabra común, como "atacante" o "servidor", queda fuera de esta regla. Un "siempre", un "nunca" o un "solo" que hace falso un distractor por exclusión lo delata, y sale también en la correcta. "Un solo" y "una sola" dan un número, y no son un absoluto. Cada opción se lee sola, porque la interfaz las randomiza.
 6. **El enunciado es afirmativo**, y pregunta qué es, qué hace o por qué.
-7. **La explicación nombra cada matiz, con una línea por opción.** La primera línea empieza por `✓` y dice por qué la correcta responde a la pregunta: el mecanismo o la razón que la hace cierta. No repite el enunciado ni la correcta en forma afirmativa, porque quien falló ya la lee en las opciones y no aprende nada nuevo. Cada distractor tiene después su línea, en el orden de `distractores`. La línea empieza por `✗` y por las palabras clave del distractor entre comillas, y sigue con su matiz. Una letra no sirve, porque la interfaz randomiza las opciones.
+7. **Cada opción lleva su explicación.** La de la correcta dice el mecanismo o la razón que la hace cierta, sin repetir el enunciado ni la correcta. La de un distractor nombra su matiz.
 8. **Un concepto de sigla tiene una sola pregunta:** el enunciado da la sigla y pide su significado, con 2 desarrollos plausibles como distractores.
 
 Una pregunta que pasa a preguntar otra idea lleva un `id` nuevo. Una pregunta que cambia de forma o de distractores conserva su `id`, como en una edición a mano del JSON.
 
 ## El borrador
 
-El creador escribe las preguntas en un borrador en Markdown, y no en el JSON. El borrador tiene un bloque por pregunta, y las 3 preguntas de un concepto repiten su encabezado:
+El creador escribe las preguntas en un borrador en Markdown, y no en el JSON: el borrador cuesta menos tokens que el JSON, y un fallo cae en una sola línea. El borrador tiene un bloque por pregunta, y las 3 preguntas de un concepto repiten su encabezado:
 
 ```
 ## ciclo-de-vida-defensa-en-profundidad
 ¿Qué significa aplicar defensa en profundidad?
-+ Aplicar medidas de seguridad en todo el ciclo
-✓ Cada control puede fallar. Con controles en cada fase, el atacante que pasa uno se encuentra con el siguiente.
-- «Un solo control robusto» en el perímetro | una sola barrera es un único punto de fallo
-- «Auditar la seguridad una vez» | la seguridad cubre todo el ciclo
++ Aplicar medidas de seguridad en todo el ciclo | Cada control puede fallar. Con controles en cada fase, el atacante que pasa uno se encuentra con el siguiente.
+- Un solo control robusto en el perímetro | Una sola barrera es un único punto de fallo.
+- Auditar la seguridad una vez | La seguridad cubre todo el ciclo.
 ```
 
 - El encabezado da el `concepto`, que ya está en `conceptos.json`.
-- La línea sin marca es el enunciado, y la línea `+` es la correcta.
-- La línea `✓` es obligatoria, y es la primera línea de la `explicacion`.
-- Una línea `-` es un distractor, con su clave entre `«»` y su matiz después de un solo `|`. La clave es la parte que separa el distractor de los demás, y no el arranque que comparten. `importar` quita las comillas del distractor y escribe la línea `✗ «clave»: matiz`. Un distractor sin `«»`, o con un `|` que falta o que sobra, da un error.
+- La línea sin marca es el enunciado, la línea `+` es la correcta y cada línea `-` es un distractor. Un bloque tiene una sola línea de enunciado, una sola línea `+` y al menos una línea `-`.
+- Una opción da su texto y su explicación, separados por un solo `|`. `\|` escribe un `|` literal, y `\\` escribe una `\`.
 
 `banco importar` añade las preguntas del borrador al final de `preguntas.json`. Cada pregunta recibe el siguiente `id` libre del apartado: `ciclo-de-vida-127`, y `ciclo-de-vida-s15` para un concepto de sigla.
 
@@ -61,16 +67,16 @@ El creador escribe las preguntas en un borrador en Markdown, y no en el JSON. El
 app/target/debug/banco importar materias/ps/trabajo/ciclo-de-vida test ciclo-de-vida tanda.md
 ```
 
-`importar` solo añade preguntas. Un concepto del borrador que ya tiene preguntas en el banco da un error, y el banco queda igual. Una edición de una pregunta del banco se hace a mano en el JSON.
+`importar` solo añade preguntas. Un concepto del borrador que ya tiene preguntas en el banco da un error. `importar` lista todos los errores del borrador de una pasada, cada uno con su línea, y con un error el banco queda igual. Una edición de una pregunta del banco se hace a mano en el JSON.
 
 ## El comprobador
 
-`banco comprobar <carpeta>` falla con cada pregunta que rompe el formato: un `id` repetido, un `concepto` que no está en `conceptos.json` o de otro apartado, un apartado sin nombre, un número de distractores distinto de `opciones` − 1, un distractor igual a la correcta, y un `concepto` con menos de 3 preguntas o con más de 3. Un `concepto` que empieza por `sigla-` tiene una sola pregunta. Un apartado sin preguntas de test acepta conceptos sin preguntas. Falla también con una línea `✗` cuya clave `«…»` no está en su distractor, en el orden de `distractores`, sin distinguir mayúsculas, y con dos líneas `✗` de una pregunta con la misma clave. También avisa, sin fallar, de estas cosas:
+`banco comprobar <carpeta>` falla con cada pregunta que rompe el formato: un `id` repetido, un `concepto` que no está en `conceptos.json` o de otro apartado, un apartado sin nombre, un número de distractores distinto de `opciones` − 1, un distractor igual a la correcta, y un `concepto` con menos de 3 preguntas o con más de 3. Un `concepto` que empieza por `sigla-` tiene una sola pregunta. Un apartado sin preguntas de test acepta conceptos sin preguntas. Falla también con una opción sin explicación. También avisa, sin fallar, de estas cosas:
 
 - un "siempre", un "nunca" o un "solo" de un distractor que la correcta no dice;
 - una correcta que es la opción más larga, o la más corta, en más de 1 de cada 3 preguntas, sin contar las siglas;
-- una línea `✓` de menos de 8 palabras;
-- dos líneas `✗` del mismo apartado con el mismo matiz, el texto después de los dos puntos;
+- una explicación de la correcta de menos de 8 palabras;
+- dos explicaciones de distractores del mismo apartado con el mismo texto;
 - una respuesta del historial con un `id` fuera del banco;
 - un `concepto` con menos de 3 preguntas o con más de 3, en un examen con `"congelado": true` en `examen.json`. Un banco congelado no sigue esa regla, y no se reescribe.
 
@@ -103,13 +109,13 @@ El revisor deja el banco como está, y escribe un informe en JSON con una lista 
   "regla": 2,
   "gravedad": "grave",
   "fallo": "El distractor 2 también es cierto según la página 41.",
-  "arreglo": { "distractores": ["…", "…"] }
+  "arreglo": { "distractores": [{ "texto": "…", "explicacion": "…" }, { "texto": "…", "explicacion": "…" }] }
 }
 ```
 
 - `id` es la pregunta del fallo, o `null` para un fallo sin pregunta, como un concepto sin preguntas.
 - `regla` es el número de la regla rota.
 - `gravedad` es `grave` para un fallo de la regla 2, y `leve` para el resto.
-- `arreglo` da los campos nuevos de la pregunta, o `null` para un fallo sin arreglo claro. Un arreglo cambia solo `pregunta`, `correcta`, `distractores` y `explicacion`. Su `explicacion` sigue la regla 7.
+- `arreglo` da los campos nuevos de la pregunta, o `null` para un fallo sin arreglo claro. Un arreglo cambia solo `pregunta`, `correcta` y `distractores`. Cada opción da su `texto` y su `explicacion`, que sigue la regla 7.
 
 `banco revision <examen> test <informe>...` aplica los arreglos y lista los fallos sin aplicar con `A mano:`.
