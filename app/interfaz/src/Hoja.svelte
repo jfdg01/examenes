@@ -4,13 +4,13 @@
   let { q, vuelve, onsiguiente, etiqueta }: { q: PreguntaDeSesion; vuelve: string | undefined; onsiguiente: () => void; etiqueta: string } = $props();
 </script>
 
-<div class="hoja pc:-mx-5 pc:sticky pc:top-4 pc:max-h-[calc(100vh-32px)] pc:overflow-auto pc:[grid-area:hoja]">
+<div class="hoja pc:-mx-5 pc:px-5 pc:sticky pc:top-4 pc:max-h-[calc(100vh-32px)] pc:overflow-auto pc:[grid-area:hoja]">
   {#if vuelve === undefined}
     <p class="vacia hidden pc:my-[1em] pc:block pc:text-tenue">Elige una opción. La página sale aquí.</p>
   {:else}
-    <p class="mt-3 mb-2 text-[13px] text-tenue">{q.concepto} · {vuelve}</p>
+    <p class="mt-3 mb-2 text-[13px] text-tenue pc:text-center">{q.concepto} · {vuelve}</p>
     {#if q.pagina}
-      <img class="mb-3 hidden w-full rounded-lg bg-white pc:block" src={q.pagina.imagen} alt="La página {q.pagina.numero} de la fuente" />
+      <img class="mb-3 hidden bg-white pc:-mx-5 pc:block pc:w-[calc(100%+40px)] pc:max-w-none" src={q.pagina.imagen} alt="La página {q.pagina.numero} de la fuente" />
     {/if}
     <div class="hidden gap-2 pc:flex">
       {#if q.pagina}
