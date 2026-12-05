@@ -4,7 +4,7 @@
   let { q, vuelve, onsiguiente, etiqueta }: { q: PreguntaDeSesion; vuelve: string | undefined; onsiguiente: () => void; etiqueta: string } = $props();
 </script>
 
-<div class="hoja pc:sticky pc:top-4 pc:max-h-[calc(100vh-32px)] pc:overflow-auto pc:[grid-area:hoja]">
+<div class="hoja pc:-mx-5 pc:sticky pc:top-4 pc:max-h-[calc(100vh-32px)] pc:overflow-auto pc:[grid-area:hoja]">
   {#if vuelve === undefined}
     <p class="vacia hidden pc:my-[1em] pc:block pc:text-tenue">Elige una opción. La página sale aquí.</p>
   {:else}
@@ -19,10 +19,10 @@
           href={q.pagina.pdf}
           target="_blank"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-            ><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8" /></svg
+          Abrir PDF
+          <svg width="14" height="14" viewBox="1.7 1.7 20.6 20.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
+            ><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6M21 3l-9 9M15 3h6v6" /></svg
           >
-          pág. {q.pagina.numero}
         </a>
       {/if}
       <button class="flex-1 cursor-pointer rounded-xl bg-acento p-4 text-[16px] font-semibold text-sobre-acento" onclick={onsiguiente}>{etiqueta}</button>
