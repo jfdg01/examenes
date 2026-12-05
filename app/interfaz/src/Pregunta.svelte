@@ -222,10 +222,8 @@
       </div>
     {/each}
     {#if !fija}
-      <div class="pc:hidden">
-        {@render botonEnBlanco()}
-        <p class="m-0 mb-2.5 text-center text-[11.5px] text-tenue">{@render ayuda()}</p>
-      </div>
+      {@render botonEnBlanco()}
+      <p class="m-0 mb-2.5 text-center text-[11.5px] text-tenue pc:mb-4 pc:text-[13px]">{@render ayuda()}</p>
     {/if}
     {#if contestada && !corregida}
       <p class="mb-2.5 text-[13px] text-tenue">La respuesta queda guardada, y cambia hasta terminar. La corrección sale al final.</p>
@@ -252,7 +250,6 @@
   {#if !borrador}{@render children()}{/if}
 </div>
 <div class="border-t-2 border-linea px-3.5 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] pc:sticky pc:bottom-0 pc:border-t-0 pc:bg-fondo pc:px-0 pc:pt-3 pc:pb-4 pc:[grid-area:pie]">
-  {#if !fija}<div class="hidden pc:block">{@render botonEnBlanco()}</div>{/if}
   <div class="grid grid-cols-[auto_auto_1fr] gap-2 pc:hidden">
     <button
       class={["ver-pagina flex cursor-pointer items-center gap-1.5 rounded-[10px] border-2 border-linea bg-tarjeta px-3 text-[13px] whitespace-nowrap", !(contestada && corregida && q.pagina) && "invisible"]}
@@ -271,7 +268,6 @@
     {@render rejilla()}
     <button class={flecha} disabled={i === total - 1} onclick={() => onir(i + 1)}>Siguiente ›</button>
   </div>
-  {#if !fija}<p class="m-0 mt-4 hidden text-center text-[13px] text-tenue pc:block">{@render ayuda()}</p>{/if}
   {#if error}<p class="m-0 mt-1 text-center text-[12px] text-aviso pc:text-left">{error}</p>{/if}
 </div>
 
@@ -303,7 +299,7 @@
 
 {#snippet botonEnBlanco()}
   <!-- ADR-0011 -->
-  <button class="mb-2 w-full cursor-pointer rounded-xl border-2 border-dashed border-linea p-3 text-tenue pc:mb-5" onclick={() => oncontestar(null, false)}
+  <button class="mb-2 w-full cursor-pointer rounded-xl border-2 border-dashed border-linea p-3 text-tenue pc:mb-3" onclick={() => oncontestar(null, false)}
     >{enBlancoTexto}</button
   >
 {/snippet}
