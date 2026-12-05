@@ -4,77 +4,143 @@
     "concepto": "rgpd-brecha-plazo",
     "apartado": "rgpd",
     "pregunta": "¿En qué plazo notifica el responsable una violación de seguridad a la autoridad de control, si es posible?",
-    "correcta": "Dentro de las 72 horas desde que tiene constancia de ella",
+    "correcta": {
+      "texto": "Dentro de las 72 horas desde que tiene constancia de ella",
+      "explicacion": "Art. 33 del RGPD: «sin dilación indebida» y, de ser posible, dentro de las 72 horas desde la constancia, no desde el hecho."
+    },
     "distractores": [
-      "Dentro de las 24 horas desde que ocurre",
-      "Dentro de un mes desde que tiene constancia",
-      "Solo cuando lo pide la autoridad de control"
-    ],
-    "explicacion": "Art. 33 del RGPD: «sin dilación indebida» y, de ser posible, dentro de las 72 horas desde la constancia, no desde el hecho."
+      {
+        "texto": "Dentro de las 24 horas desde que ocurre",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "Dentro de un mes desde que tiene constancia",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "Solo cuando lo pide la autoridad de control",
+        "explicacion": "No es lo que dice la página."
+      }
+    ]
   },
   {
     "id": "rgpd-002",
     "concepto": "lopdgdd-edad-consentimiento",
     "apartado": "rgpd",
     "pregunta": "Según la LOPDGDD, ¿desde qué edad da un menor su consentimiento de manera autónoma?",
-    "correcta": "14 años",
+    "correcta": {
+      "texto": "14 años",
+      "explicacion": "La LOPDGDD fija 14 años. El RGPD fija 16 y permite a cada Estado bajar hasta 13."
+    },
     "distractores": [
-      "13 años",
-      "16 años",
-      "18 años"
-    ],
-    "explicacion": "La LOPDGDD fija 14 años. El RGPD fija 16 y permite a cada Estado bajar hasta 13."
+      {
+        "texto": "13 años",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "16 años",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "18 años",
+        "explicacion": "No es lo que dice la página."
+      }
+    ]
   },
   {
     "id": "rgpd-003",
     "concepto": "rgpd-sanciones-maximo",
     "apartado": "rgpd",
     "pregunta": "¿Hasta qué porcentaje del volumen de negocio anual llega la sanción de una empresa por una infracción de las más graves?",
-    "correcta": "El 4 % del volumen de negocio total anual global",
+    "correcta": {
+      "texto": "El 4 % del volumen de negocio total anual global",
+      "explicacion": "El 2 % es para las infracciones leves y el 4 % para las más graves, sobre el volumen de negocio global del ejercicio anterior."
+    },
     "distractores": [
-      "El 2 % del volumen de negocio total anual global",
-      "El 10 % del volumen de negocio en España",
-      "El 4 % del beneficio neto del último ejercicio"
-    ],
-    "explicacion": "El 2 % es para las infracciones leves y el 4 % para las más graves, sobre el volumen de negocio global del ejercicio anterior."
+      {
+        "texto": "El 2 % del volumen de negocio total anual global",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "El 10 % del volumen de negocio en España",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "El 4 % del beneficio neto del último ejercicio",
+        "explicacion": "No es lo que dice la página."
+      }
+    ]
   },
   {
     "id": "rgpd-004",
     "concepto": "rgpd-encargado-definicion",
     "apartado": "rgpd",
     "pregunta": "¿Quién trata los datos personales únicamente por cuenta del responsable del tratamiento?",
-    "correcta": "El encargado del tratamiento",
+    "correcta": {
+      "texto": "El encargado del tratamiento",
+      "explicacion": "El responsable determina la finalidad del tratamiento. El encargado trata los datos por cuenta del responsable, y suele ser un tercero externo."
+    },
     "distractores": [
-      "El delegado de protección de datos",
-      "El interesado",
-      "La autoridad de control"
-    ],
-    "explicacion": "El responsable determina la finalidad del tratamiento. El encargado trata los datos por cuenta del responsable, y suele ser un tercero externo."
+      {
+        "texto": "El delegado de protección de datos",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "El interesado",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "La autoridad de control",
+        "explicacion": "No es lo que dice la página."
+      }
+    ]
   },
   {
     "id": "rgpd-005",
     "concepto": "lopdgdd-morosos",
     "apartado": "rgpd",
     "pregunta": "¿Cuál es el tiempo máximo de inclusión de una deuda en un fichero de morosos según la LOPDGDD?",
-    "correcta": "5 años",
+    "correcta": {
+      "texto": "5 años",
+      "explicacion": "La LOPDGDD reduce el plazo de 6 a 5 años, con un importe mínimo de 50 € para incluir la deuda."
+    },
     "distractores": [
-      "6 años",
-      "3 años",
-      "10 años"
-    ],
-    "explicacion": "La LOPDGDD reduce el plazo de 6 a 5 años, con un importe mínimo de 50 € para incluir la deuda."
+      {
+        "texto": "6 años",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "3 años",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "10 años",
+        "explicacion": "No es lo que dice la página."
+      }
+    ]
   },
   {
     "id": "ens-001",
     "concepto": "sgsi-definicion",
     "apartado": "ens",
     "pregunta": "¿Sobre qué base establece un SGSI, lo implementa y lo mejora de manera continua?",
-    "correcta": "Sobre los riesgos a los que se enfrenta la organización",
+    "correcta": {
+      "texto": "Sobre los riesgos a los que se enfrenta la organización",
+      "explicacion": "La definición del SGSI toma como base los riesgos de la organización."
+    },
     "distractores": [
-      "Sobre los controles del Anexo A",
-      "Sobre el presupuesto de seguridad de la organización",
-      "Sobre los requisitos de la autoridad de control"
-    ],
-    "explicacion": "La definición del SGSI toma como base los riesgos de la organización."
+      {
+        "texto": "Sobre los controles del Anexo A",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "Sobre el presupuesto de seguridad de la organización",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "Sobre los requisitos de la autoridad de control",
+        "explicacion": "No es lo que dice la página."
+      }
+    ]
   }
 ]

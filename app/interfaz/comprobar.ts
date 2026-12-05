@@ -72,10 +72,15 @@ async function navegar(page: Page, nombre: string) {
   assert.equal(await page.locator(".nota").count(), 0, "la edición oculta la nota");
   await page.screenshot({ path: `capturas/${nombre}-editar.png` });
   await page.locator("textarea").first().fill("¿Un enunciado editado?");
+  await page.getByPlaceholder("Su explicación").first().fill("Una explicación editada");
   await page.getByText("Guardar").click();
   await page.getByText("¿Un enunciado editado?").waitFor();
   const banco = await page.evaluate(() => fetch("api/inicio").then((r) => r.json()));
-  assert.equal(banco.banco.filter((q: { pregunta: string }) => q.pregunta === "¿Un enunciado editado?").length, 1, "la edición llega al banco");
+  type Opcion = { texto: string; explicacion: string };
+  const editadas = banco.banco.filter((q: { pregunta: string }) => q.pregunta === "¿Un enunciado editado?");
+  assert.equal(editadas.length, 1, "la edición llega al banco");
+  const { correcta, distractores } = editadas[0] as { correcta: Opcion; distractores: Opcion[] };
+  assert([correcta, ...distractores].some((o) => o.explicacion === "Una explicación editada"), "la explicación editada llega al banco");
   await editar(page);
   await page.locator("textarea").first().fill("Otro");
   await page.getByText("Cancelar").click();
@@ -448,10 +453,10 @@ try {
   await movil.screenshot({ path: "capturas/movil-pregunta.png" });
   assert(!(await visible(movil, ".tirador")), "el móvil no tiene tiradores");
   assert(!(await visible(movil, ".nota")), "el móvil oculta la nota sin la clave");
-  const altoMovil = (await movil.locator(".opcion").first().boundingBox())!.height;
+  const anchoMovil = (await movil.locator(".opcion button").first().boundingBox())!.width;
   await contestar(movil);
-  assert.equal((await movil.locator(".opcion").first().boundingBox())!.height, altoMovil, "contestar no cambia las líneas de la opción");
-  assert(await visible(movil, ".hoja p"), "el móvil muestra la explicación");
+  assert.equal((await movil.locator(".opcion button").first().boundingBox())!.width, anchoMovil, "contestar no cambia las líneas de la opción");
+  assert(await visible(movil, ".opcion .explicacion"), "el móvil muestra la explicación de la opción");
   assert(!(await visible(movil, ".hoja img")), "el móvil no muestra la página en la hoja");
   assert(await visible(movil, ".chip"), "el móvil pliega las otras opciones");
   const marcadas = await movil.locator(".opcion:has(.icono)").count();
@@ -472,10 +477,10 @@ try {
   assert.equal(await pc.locator(".tirador:visible").count(), 3);
   assert.equal(await pc.locator("[title*=tamaño]").count(), 0, "el PC no tiene el botón del engranaje");
   await pc.screenshot({ path: "capturas/pc-pregunta.png" });
-  const altoPc = (await pc.locator(".opcion").first().boundingBox())!.height;
+  const anchoPc = (await pc.locator(".opcion button").first().boundingBox())!.width;
   await contestar(pc);
   await pc.locator(".hoja img").waitFor();
-  assert.equal((await pc.locator(".opcion").first().boundingBox())!.height, altoPc, "contestar no cambia las líneas de la opción");
+  assert.equal((await pc.locator(".opcion button").first().boundingBox())!.width, anchoPc, "contestar no cambia las líneas de la opción");
   assert(!(await visible(pc, ".ver-pagina")), "el PC no tiene el botón de la página");
   assert(!(await visible(pc, ".chip")), "el PC no pliega las opciones");
 

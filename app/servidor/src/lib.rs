@@ -150,9 +150,8 @@ async fn editar(
     let _cerrojo = carpetas.cerrojo.lock().await;
     let mut banco: Vec<Pregunta> = leer_lista(&carpetas, &examen, "preguntas.json").await?;
     let q = banco.iter_mut().find(|q| q.id == nueva.id).ok_or_else(|| StatusCode::NOT_FOUND.into_response())?;
-    let en_blanco = [&nueva.pregunta, &nueva.correcta, &nueva.explicacion]
-        .into_iter()
-        .chain(&nueva.distractores)
+    let en_blanco = std::iter::once(&nueva.pregunta)
+        .chain(std::iter::once(&nueva.correcta).chain(&nueva.distractores).flat_map(|o| [&o.texto, &o.explicacion]))
         .any(|t| t.trim().is_empty());
     let solo_textos =
         (&q.concepto, &q.apartado, q.distractores.len()) == (&nueva.concepto, &nueva.apartado, nueva.distractores.len());

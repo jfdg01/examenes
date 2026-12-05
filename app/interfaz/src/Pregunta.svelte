@@ -70,10 +70,10 @@
   let cuadricula = $state(false);
   let borrador = $state<Edicion | null>(null);
   let errorDeLaEdicion = $state("");
-  const enBlanco = $derived(!!borrador && [borrador.pregunta, borrador.explicacion, ...borrador.opciones].some((t) => !t.trim()));
+  const enBlanco = $derived(!!borrador && [borrador.pregunta, ...borrador.opciones.flatMap((o) => [o.texto, o.explicacion])].some((t) => !t.trim()));
   function editar() {
     errorDeLaEdicion = "";
-    borrador = borrador ? null : { pregunta: q.pregunta, opciones: [...q.opciones], explicacion: q.explicacion };
+    borrador = borrador ? null : { pregunta: q.pregunta, opciones: q.opciones.map((o) => ({ ...o })) };
   }
   function ir(k: number) {
     cuadricula = false;
@@ -160,10 +160,9 @@
       <textarea class={[campo, "border-acento font-semibold"]} rows="3" bind:value={borrador.pregunta}></textarea>
       {#each borrador.opciones as _, k (k)}
         <p class="m-0 mb-1 text-[12px] {k === q.correcta ? 'text-acierto' : 'text-tenue'}">{k === q.correcta ? "La correcta" : "Un distractor"}</p>
-        <textarea class={[campo, k === q.correcta ? "border-acierto" : "border-linea"]} rows="2" bind:value={borrador.opciones[k]}></textarea>
+        <textarea class={[campo, k === q.correcta ? "border-acierto" : "border-linea"]} rows="2" bind:value={borrador.opciones[k].texto}></textarea>
+        <textarea class={[campo, "-mt-1 border-linea text-[13px] text-tenue pc:text-[14px]"]} rows="2" placeholder="Su explicación" bind:value={borrador.opciones[k].explicacion}></textarea>
       {/each}
-      <p class="m-0 mb-1 text-[12px] text-tenue">La explicación</p>
-      <textarea class={[campo, "border-linea"]} rows="5" bind:value={borrador.explicacion}></textarea>
       <div class="mt-1 mb-3 grid grid-cols-2 gap-2">
         <button class="cursor-pointer rounded-[10px] border-2 border-linea bg-tarjeta p-3 text-[14px]" onclick={() => (borrador = null)}>Cancelar</button>
         <button
@@ -199,7 +198,10 @@
         <button
           class="flex-1 cursor-pointer px-3 py-[11px] text-left text-[13.5px] disabled:cursor-default pc:p-3.5 pc:text-[15px]"
           disabled={fija}
-          onclick={() => oncontestar(k, true)}>{opcion}</button
+          onclick={() => oncontestar(k, true)}
+          >{opcion.texto}{#if fija}<span class="explicacion mt-2 block border-t border-linea pt-2 text-[12.5px] text-tenue pc:text-[13.5px]"
+              >{opcion.explicacion}</span
+            >{/if}</button
         >
         {#if !fija}
           <button

@@ -1,4 +1,3 @@
-
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
@@ -77,8 +76,14 @@ pub struct Pregunta {
     pub concepto: String,
     pub apartado: String,
     pub pregunta: String,
-    pub correcta: String,
-    pub distractores: Vec<String>,
+    pub correcta: Opcion,
+    pub distractores: Vec<Opcion>,
+}
+
+#[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct Opcion {
+    pub texto: String,
     pub explicacion: String,
 }
 
@@ -284,17 +289,8 @@ fn estados<'a>(banco: &'a [Pregunta], historial: &[Respuesta]) -> Estados<'a> {
 #[derive(Serialize, Tsify, PartialEq, Debug)]
 #[serde(tag = "estado")]
 pub enum Inicio {
-    BancoVacio {
-        titulo: String,
-    },
-    Listo {
-        titulo: String,
-        sesion: u32,
-        simulacro: u32,
-        tarjeta: Tarjeta,
-        temas: Vec<TemaDelInicio>,
-        parte: Option<String>,
-    },
+    BancoVacio { titulo: String },
+    Listo { titulo: String, sesion: u32, simulacro: u32, tarjeta: Tarjeta, temas: Vec<TemaDelInicio>, parte: Option<String> },
 }
 
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
@@ -381,8 +377,10 @@ pub fn inicio(
         })
         .collect();
     let con = temas.iter().filter(|t| t.apartados.iter().any(|a| a.marcado)).count();
-    let parte =
-        temas.iter().any(|t| t.apartados.iter().any(|a| !a.marcado)).then(|| format!("Solo se muestran {con} de {} temas", temas.len()));
+    let parte = temas
+        .iter()
+        .any(|t| t.apartados.iter().any(|a| !a.marcado))
+        .then(|| format!("Solo se muestran {con} de {} temas", temas.len()));
     let banco = de_la_seleccion(examen, banco, conceptos, seleccion);
     let tarjeta = tarjeta(examen, &banco, historial, objetivo, ahora);
     let sesion = distintos(&banco).min(TAMANO_SESION as u32);
@@ -420,9 +418,8 @@ pub struct PreguntaDeSesion {
     pub apartado: String,
     pub concepto: String,
     pub pregunta: String,
-    pub opciones: Vec<String>,
+    pub opciones: Vec<Opcion>,
     pub correcta: u32,
-    pub explicacion: String,
     pub probabilidad: String,
     pub vuelve: String,
     pub vuelve_tras_seguro: String,
@@ -491,7 +488,7 @@ fn de_la_ronda(
 ) -> PreguntaDeSesion {
     let antes = estado.get(q.id.as_str()).copied();
     let vuelve_tras = |resultado, seguro| Estado::tras(antes, resultado, seguro, ahora).vuelve(ahora, examen.retencion);
-    let mut opciones: Vec<String> = std::iter::once(&q.correcta).chain(&q.distractores).cloned().collect();
+    let mut opciones: Vec<Opcion> = std::iter::once(&q.correcta).chain(&q.distractores).cloned().collect();
     azar.barajar(&mut opciones);
     PreguntaDeSesion {
         id: q.id.clone(),
@@ -501,7 +498,6 @@ fn de_la_ronda(
         correcta: opciones.iter().position(|o| *o == q.correcta).unwrap() as u32,
         copiar: para_copiar(&q.pregunta, &opciones),
         opciones,
-        explicacion: q.explicacion.clone(),
         probabilidad: en_porcentaje(antes.as_ref(), ahora),
         vuelve: antes.map_or(OTRA_SESION.into(), |e| e.vuelve(ahora, examen.retencion)),
         vuelve_tras_seguro: vuelve_tras(Resultado::Acierto, true),
@@ -511,9 +507,9 @@ fn de_la_ronda(
     }
 }
 
-fn para_copiar(pregunta: &str, opciones: &[String]) -> String {
+fn para_copiar(pregunta: &str, opciones: &[Opcion]) -> String {
     std::iter::once(format!("{pregunta}\n"))
-        .chain(opciones.iter().zip('A'..).map(|(o, letra)| format!("{letra}) {o}")))
+        .chain(opciones.iter().zip('A'..).map(|(o, letra)| format!("{letra}) {}", o.texto)))
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -522,8 +518,7 @@ fn para_copiar(pregunta: &str, opciones: &[String]) -> String {
 #[serde(deny_unknown_fields)]
 pub struct Edicion {
     pub pregunta: String,
-    pub opciones: Vec<String>,
-    pub explicacion: String,
+    pub opciones: Vec<Opcion>,
 }
 
 #[derive(Serialize, Tsify)]
@@ -537,18 +532,16 @@ pub fn editar(banco: &[Pregunta], q: &PreguntaDeSesion, e: &Edicion) -> Option<E
     if e.opciones.len() != q.opciones.len() {
         return None;
     }
-    let nueva = |viejo: &String| Some(e.opciones[q.opciones.iter().position(|o| o == viejo)?].clone());
+    let nueva = |vieja: &Opcion| Some(e.opciones[q.opciones.iter().position(|o| o.texto == vieja.texto)?].clone());
     let editada = Pregunta {
         pregunta: e.pregunta.clone(),
         correcta: nueva(&original.correcta)?,
         distractores: original.distractores.iter().map(nueva).collect::<Option<_>>()?,
-        explicacion: e.explicacion.clone(),
         ..original.clone()
     };
     let ronda = PreguntaDeSesion {
         pregunta: e.pregunta.clone(),
         opciones: e.opciones.clone(),
-        explicacion: e.explicacion.clone(),
         copiar: para_copiar(&e.pregunta, &e.opciones),
         ..q.clone()
     };
@@ -1085,17 +1078,32 @@ mod tests {
             concepto: concepto.into(),
             apartado: "rgpd".into(),
             pregunta: format!("¿{id}?"),
-            correcta: "sí".into(),
-            distractores: vec!["no".into(), "a veces".into(), "nunca".into()],
-            explicacion: "porque sí".into(),
+            correcta: opcion("sí"),
+            distractores: vec![opcion("no"), opcion("a veces"), opcion("nunca")],
         }
+    }
+
+    pub(crate) fn opcion(texto: &str) -> Opcion {
+        Opcion { texto: texto.into(), explicacion: format!("por {texto}") }
+    }
+
+    fn textos(opciones: &[Opcion]) -> Vec<&str> {
+        opciones.iter().map(|o| o.texto.as_str()).collect()
     }
 
     #[test]
     fn el_texto_para_copiar_lleva_la_pregunta_y_sus_opciones_en_orden_sin_la_solucion() {
         let q = sesion(&LN, &[pregunta("a1", "a")], &[], &[], 0, &mut Azar::new(1)).remove(0);
-        assert_eq!(q.opciones, ["a veces", "sí", "nunca", "no"]);
+        assert_eq!(textos(&q.opciones), ["a veces", "sí", "nunca", "no"]);
         assert_eq!(q.copiar, "¿a1?\n\nA) a veces\nB) sí\nC) nunca\nD) no");
+    }
+
+    #[test]
+    fn cada_opcion_de_la_ronda_lleva_su_explicacion_al_barajarse() {
+        let q = sesion(&LN, &[pregunta("a1", "a")], &[], &[], 0, &mut Azar::new(1)).remove(0);
+        assert_eq!(q.opciones[1], opcion("sí"));
+        assert_eq!(q.opciones[3], opcion("no"));
+        assert_eq!(q.correcta, 1);
     }
 
     #[test]
@@ -1114,16 +1122,20 @@ mod tests {
     fn una_pregunta_editada_lleva_cada_opcion_a_su_sitio_del_banco_y_la_ronda_conserva_su_orden() {
         let banco = [pregunta("a1", "a")];
         let q = sesion(&LN, &banco, &[], &[], 0, &mut Azar::new(1)).remove(0);
-        assert_eq!(q.opciones, ["a veces", "sí", "nunca", "no"]);
+        assert_eq!(textos(&q.opciones), ["a veces", "sí", "nunca", "no"]);
         let e = Edicion {
             pregunta: "¿a1 bien?".into(),
-            opciones: vec!["a ratos".into(), "claro".into(), "jamás".into(), "no".into()],
-            explicacion: "porque claro".into(),
+            opciones: vec![
+                opcion("a ratos"),
+                opcion("claro"),
+                opcion("jamás"),
+                Opcion { texto: "no".into(), explicacion: "porque no".into() },
+            ],
         };
         let r = editar(&banco, &q, &e).unwrap();
-        assert_eq!((r.banco.pregunta.as_str(), r.banco.correcta.as_str()), ("¿a1 bien?", "claro"));
-        assert_eq!(r.banco.distractores, ["no", "a ratos", "jamás"]);
-        assert_eq!(r.banco.explicacion, "porque claro");
+        assert_eq!((r.banco.pregunta.as_str(), &r.banco.correcta), ("¿a1 bien?", &opcion("claro")));
+        assert_eq!(textos(&r.banco.distractores), ["no", "a ratos", "jamás"]);
+        assert_eq!(r.banco.distractores[0].explicacion, "porque no");
         assert_eq!((r.banco.id.as_str(), r.banco.concepto.as_str()), ("a1", "a"));
         assert_eq!((r.ronda.opciones, r.ronda.correcta), (e.opciones.clone(), 1));
         assert_eq!(r.ronda.copiar, "¿a1 bien?\n\nA) a ratos\nB) claro\nC) jamás\nD) no");
@@ -1135,11 +1147,7 @@ mod tests {
     fn una_pregunta_con_otras_opciones_que_las_de_la_ronda_no_se_edita() {
         let banco = [pregunta("a1", "a")];
         let q = sesion(&LN, &banco, &[], &[], 0, &mut Azar::new(1)).remove(0);
-        let e = Edicion {
-            pregunta: "¿a1 bien?".into(),
-            opciones: vec!["a ratos".into(), "claro".into(), "no".into()],
-            explicacion: "porque claro".into(),
-        };
+        let e = Edicion { pregunta: "¿a1 bien?".into(), opciones: vec![opcion("a ratos"), opcion("claro"), opcion("no")] };
         assert!(editar(&banco, &q, &e).is_none());
     }
 
@@ -1453,8 +1461,8 @@ mod tests {
         let banco = [pregunta("a1", "a")];
         let historial = [respuesta("a1", &minuto(0, 0), true, true)];
         let q = &sesion(&LN, &banco, &[], &historial, 0, &mut Azar::new(3))[0];
-        assert_eq!(q.opciones[q.correcta as usize], "sí");
-        let mut opciones = q.opciones.clone();
+        assert_eq!(q.opciones[q.correcta as usize], opcion("sí"));
+        let mut opciones = textos(&q.opciones);
         opciones.sort();
         assert_eq!(opciones, ["a veces", "no", "nunca", "sí"]);
     }

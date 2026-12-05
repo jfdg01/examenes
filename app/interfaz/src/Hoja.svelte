@@ -7,9 +7,8 @@
 
 <div class="hoja pc:sticky pc:top-4 pc:max-h-[calc(100vh-32px)] pc:overflow-auto pc:[grid-area:hoja]">
   {#if vuelve === undefined}
-    <p class="vacia hidden pc:my-[1em] pc:block pc:text-tenue">Elige una opción. La explicación sale aquí.</p>
+    <p class="vacia hidden pc:my-[1em] pc:block pc:text-tenue">Elige una opción. La página sale aquí.</p>
   {:else}
-    <p class="mb-2.5 whitespace-pre-line">{q.explicacion}</p>
     <button
       class="my-3 hidden w-full cursor-pointer rounded-xl bg-acento p-4 text-[16px] font-semibold text-sobre-acento pc:block"
       onclick={onsiguiente}>{etiqueta}</button

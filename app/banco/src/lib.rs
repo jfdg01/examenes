@@ -4,7 +4,7 @@ use std::path::Path;
 use std::process::Command;
 
 use nucleo::desarrollo::{self, LineaDeDesarrollo, NotaDeDesarrollo};
-use nucleo::{Concepto, Examen, Forma, Fuente, Pregunta, PreguntaDeDesarrollo};
+use nucleo::{Concepto, Examen, Forma, Fuente, Opcion, Pregunta, PreguntaDeDesarrollo};
 use serde::Deserialize;
 
 fn leer<T: serde::de::DeserializeOwned>(archivo: &Path) -> Result<T, String> {
@@ -105,21 +105,14 @@ pub fn comprobar(preguntas: &[Pregunta], conceptos: Option<&[Concepto]>, examen:
         if p.distractores.len() != distractores {
             errores.push(format!("{id}: {} distractores, y no {distractores}", p.distractores.len()));
         }
-        if p.distractores.contains(&p.correcta) {
-            errores.push(format!("{id}: un distractor es la respuesta correcta: {}", p.correcta));
+        if p.distractores.iter().any(|d| d.texto == p.correcta.texto) {
+            errores.push(format!("{id}: un distractor es la respuesta correcta: {}", p.correcta.texto));
         }
-        let lineas: Vec<&str> = p.explicacion.lines().filter(|l| l.starts_with('✗')).collect();
-        if lineas.len() > p.distractores.len() {
-            errores.push(format!("{id}: {} líneas ✗, y {} distractores", lineas.len(), p.distractores.len()));
+        if p.correcta.explicacion.trim().is_empty() {
+            errores.push(format!("{id}: la correcta no tiene explicación"));
         }
-        let mut claves = HashSet::new();
-        for (i, (linea, d)) in lineas.into_iter().zip(&p.distractores).enumerate() {
-            let c = clave(linea).map(|(c, _)| c.to_lowercase());
-            if !c.as_ref().is_some_and(|c| d.to_lowercase().contains(c)) {
-                errores.push(format!("{id}: la línea ✗ {} no lleva una clave «…» de su distractor: {d}", i + 1));
-            } else if !claves.insert(c) {
-                errores.push(format!("{id}: la línea ✗ {} repite la clave de otra línea ✗", i + 1));
-            }
+        for d in p.distractores.iter().filter(|d| d.explicacion.trim().is_empty()) {
+            errores.push(format!("{id}: el distractor {} no tiene explicación", d.texto));
         }
         match (conceptos, concepto_de.get(p.concepto.as_str())) {
             (Some(_), None) => errores.push(format!("{id}: el concepto {} no está en conceptos.json", p.concepto)),
@@ -256,15 +249,15 @@ fn absolutos(texto: &str) -> BTreeSet<String> {
 pub fn pistas(preguntas: &[Pregunta]) -> Vec<String> {
     let mut avisos = Vec::new();
     for p in preguntas {
-        let correcta = absolutos(&p.correcta);
+        let correcta = absolutos(&p.correcta.texto);
         let sobran: BTreeSet<String> =
-            p.distractores.iter().flat_map(|d| absolutos(d)).filter(|w| !correcta.contains(w)).collect();
+            p.distractores.iter().flat_map(|d| absolutos(&d.texto)).filter(|w| !correcta.contains(w)).collect();
         if !sobran.is_empty() {
             let lista = sobran.into_iter().collect::<Vec<_>>().join(", ");
             avisos.push(format!("{}: un distractor dice {lista}, y la correcta no", p.id));
         }
     }
-    let largo = |s: &String| s.chars().count();
+    let largo = |o: &Opcion| o.texto.chars().count();
     let normales: Vec<&Pregunta> = preguntas.iter().filter(|p| !sigla(&p.concepto) && !p.distractores.is_empty()).collect();
     let larga = normales.iter().filter(|p| largo(&p.correcta) > p.distractores.iter().map(largo).max().unwrap_or(0)).count();
     if !normales.is_empty() && larga * 3 > normales.len() {
@@ -277,25 +270,18 @@ pub fn pistas(preguntas: &[Pregunta]) -> Vec<String> {
     avisos
 }
 
-fn clave(linea: &str) -> Option<(&str, &str)> {
-    let (_, resto) = linea.strip_prefix('✗')?.split_once('«')?;
-    let (clave, matiz) = resto.split_once('»').filter(|(c, _)| !c.trim().is_empty())?;
-    Some((clave, matiz.trim_start_matches(':').trim()))
-}
-
 pub fn explicaciones(preguntas: &[Pregunta]) -> Vec<String> {
     let mut avisos = Vec::new();
     let mut matices: HashMap<(&str, &str), &str> = HashMap::new();
     for p in preguntas {
-        if let Some(l) = p.explicacion.lines().find(|l| l.starts_with('✓')) {
-            let n = l.trim_start_matches('✓').split_whitespace().count();
-            if n < 8 {
-                avisos.push(format!("{}: la línea ✓ tiene {n} palabras, menos de 8", p.id));
-            }
+        let n = p.correcta.explicacion.split_whitespace().count();
+        if n < 8 {
+            avisos.push(format!("{}: la explicación de la correcta tiene {n} palabras, menos de 8", p.id));
         }
-        for (_, matiz) in p.explicacion.lines().filter_map(clave).filter(|(_, m)| !m.is_empty()) {
+        for d in p.distractores.iter().filter(|d| !d.explicacion.trim().is_empty()) {
+            let matiz = d.explicacion.trim();
             if let Some(otra) = matices.insert((&p.apartado, matiz), &p.id) {
-                avisos.push(format!("{}: la línea ✗ repite el matiz de {otra}: {matiz}", p.id));
+                avisos.push(format!("{}: la explicación de {} repite el matiz de {otra}: {matiz}", p.id, d.texto));
             }
         }
     }
@@ -432,7 +418,7 @@ pub trait DeUnApartado: serde::Serialize + serde::de::DeserializeOwned {
 }
 
 impl DeUnApartado for Pregunta {
-    const CAMPOS: &[&str] = &["pregunta", "correcta", "distractores", "explicacion"];
+    const CAMPOS: &[&str] = &["pregunta", "correcta", "distractores"];
     fn id(&self) -> &str {
         &self.id
     }
@@ -625,52 +611,96 @@ fn montar_archivo<T: DeUnApartado>(carpeta: &Path, archivo: &str, apartados: &[S
     Ok(banco.len() - antes)
 }
 
-fn bloque(concepto: &str, lineas: &[String]) -> Result<Pregunta, String> {
-    let error = |e: &str| format!("{concepto}: {e}");
-    let (mut pregunta, mut correcta, mut verdad) = (Vec::new(), Vec::new(), Vec::new());
-    let (mut distractores, mut explicacion) = (Vec::new(), Vec::new());
-    for l in lineas {
-        if let Some(c) = l.strip_prefix("+ ") {
-            correcta.push(c.trim());
-        } else if l.starts_with('✓') {
-            verdad.push(l.trim().to_string());
-        } else if let Some(d) = l.strip_prefix("- ") {
-            let [texto, matiz] = d.split('|').collect::<Vec<_>>()[..] else {
-                return Err(error(&format!("el distractor no tiene un solo «|»: {d}")));
-            };
-            let marcas = texto.split_once('«').and_then(|(a, r)| Some((a, r.split_once('»')?)));
-            let Some((antes, (clave, despues))) = marcas.filter(|(_, (c, _))| !c.trim().is_empty()) else {
-                return Err(error(&format!("el distractor no marca su clave con «»: {d}")));
-            };
-            distractores.push(format!("{antes}{clave}{despues}").trim().to_string());
-            explicacion.push(format!("✗ «{}»: {}", clave.trim(), matiz.trim()));
-        } else {
-            pregunta.push(l.trim());
+fn opcion(linea: &str) -> Result<Opcion, String> {
+    let mut partes = vec![String::new()];
+    let mut letras = linea.chars();
+    while let Some(c) = letras.next() {
+        match c {
+            '\\' => match letras.next() {
+                Some(e @ ('|' | '\\')) => partes.last_mut().unwrap().push(e),
+                _ => return Err("una «\\» sin «|» ni «\\» detrás".into()),
+            },
+            '|' => partes.push(String::new()),
+            c => partes.last_mut().unwrap().push(c),
         }
     }
-    let ([pregunta], [correcta], [verdad]) = (&pregunta[..], &correcta[..], &verdad[..]) else {
-        return Err(error("el bloque no tiene una línea ✓, una línea + y una línea de enunciado"));
+    let [texto, explicacion] = &partes[..] else {
+        return Err("la opción no tiene un solo «|» sin escapar".into());
     };
-    explicacion.insert(0, verdad.clone());
-    Ok(Pregunta {
-        id: String::new(),
-        concepto: concepto.into(),
-        apartado: String::new(),
-        pregunta: pregunta.to_string(),
-        correcta: correcta.to_string(),
-        distractores,
-        explicacion: explicacion.join("\n"),
-    })
+    let (texto, explicacion) = (texto.trim(), explicacion.trim());
+    if texto.is_empty() || explicacion.is_empty() {
+        return Err("la opción tiene un texto o una explicación vacía".into());
+    }
+    Ok(Opcion { texto: texto.into(), explicacion: explicacion.into() })
 }
 
-fn bloques(borrador: &Path) -> Result<Vec<(String, Vec<String>)>, String> {
+fn bloque(encabezado: &Linea, lineas: &[Linea]) -> Result<Pregunta, Vec<String>> {
+    let mut errores = Vec::new();
+    let (mut pregunta, mut correcta, mut distractores) = (Vec::new(), None, Vec::new());
+    let (mut lineas_mas, mut lineas_menos) = (0, 0);
+    for l in lineas {
+        let (es_correcta, resto) = match (l.texto.strip_prefix("+ "), l.texto.strip_prefix("- ")) {
+            (Some(c), _) => (true, c),
+            (_, Some(d)) => (false, d),
+            _ => {
+                pregunta.push(l.texto.trim());
+                continue;
+            }
+        };
+        if es_correcta {
+            lineas_mas += 1;
+        } else {
+            lineas_menos += 1;
+        }
+        match opcion(resto) {
+            Err(e) => errores.push(l.error(&e)),
+            Ok(o) if correcta.iter().chain(&distractores).any(|otra: &Opcion| otra.texto == o.texto) => {
+                errores.push(l.error("la opción repite el texto de otra opción"))
+            }
+            Ok(o) if es_correcta => correcta = Some(o),
+            Ok(o) => distractores.push(o),
+        }
+    }
+    if pregunta.len() != 1 || lineas_mas != 1 || lineas_menos == 0 {
+        errores.push(encabezado.error("el bloque no tiene una línea de enunciado, una línea + y al menos una línea -"));
+    }
+    match (correcta, &pregunta[..]) {
+        (Some(correcta), [pregunta]) if errores.is_empty() => Ok(Pregunta {
+            id: String::new(),
+            concepto: encabezado.titulo().into(),
+            apartado: String::new(),
+            pregunta: pregunta.to_string(),
+            correcta,
+            distractores,
+        }),
+        _ => Err(errores),
+    }
+}
+
+struct Linea {
+    numero: usize,
+    texto: String,
+}
+
+impl Linea {
+    fn titulo(&self) -> &str {
+        self.texto.strip_prefix("## ").unwrap_or(&self.texto).trim()
+    }
+
+    fn error(&self, e: &str) -> String {
+        format!("línea {}: {e}: {}", self.numero, self.texto)
+    }
+}
+
+fn bloques(borrador: &Path) -> Result<Vec<(Linea, Vec<Linea>)>, String> {
     let texto = fs::read_to_string(borrador).map_err(|e| format!("{}: {e}", borrador.display()))?;
-    let mut bloques: Vec<(String, Vec<String>)> = Vec::new();
-    for l in texto.lines().filter(|l| !l.trim().is_empty()) {
-        match (l.strip_prefix("## "), bloques.last_mut()) {
-            (Some(encabezado), _) => bloques.push((encabezado.trim().into(), Vec::new())),
-            (None, Some((_, lineas))) => lineas.push(l.into()),
-            (None, None) => return Err(format!("una línea antes del primer «## »: {l}")),
+    let mut bloques: Vec<(Linea, Vec<Linea>)> = Vec::new();
+    for (i, l) in texto.lines().enumerate().filter(|(_, l)| !l.trim().is_empty()) {
+        let linea = Linea { numero: i + 1, texto: l.into() };
+        match (l.starts_with("## "), bloques.last_mut()) {
+            (true, _) => bloques.push((linea, Vec::new())),
+            (false, Some((_, lineas))) => lineas.push(linea),
+            (false, None) => return Err(linea.error("una línea antes del primer «## »")),
         }
     }
     if bloques.is_empty() {
@@ -679,12 +709,12 @@ fn bloques(borrador: &Path) -> Result<Vec<(String, Vec<String>)>, String> {
     Ok(bloques)
 }
 
-fn bloque_de_concepto(id: &str, apartado: &str, pdf: &str, lineas: &[String]) -> Result<Concepto, String> {
+fn bloque_de_concepto(id: &str, apartado: &str, pdf: &str, lineas: &[Linea]) -> Result<Concepto, String> {
     let error = |e: &str| format!("{id}: {e}");
     if !id.starts_with(&format!("{apartado}-")) && !sigla(id) {
         return Err(error(&format!("el id no empieza por {apartado}- ni por sigla-")));
     }
-    let (paginas, ideas): (Vec<&String>, Vec<&String>) = lineas.iter().partition(|l| l.starts_with('@'));
+    let (paginas, ideas): (Vec<&String>, Vec<&String>) = lineas.iter().map(|l| &l.texto).partition(|l| l.starts_with('@'));
     let pagina = paginas.iter().map(|l| l[1..].trim().parse::<u32>());
     let ([idea], [Ok(pagina)]) = (&ideas[..], &pagina.collect::<Vec<_>>()[..]) else {
         return Err(error("el bloque no tiene una línea de idea y una línea @ <página>"));
@@ -693,10 +723,10 @@ fn bloque_de_concepto(id: &str, apartado: &str, pdf: &str, lineas: &[String]) ->
     Ok(Concepto { id: id.into(), apartado: apartado.into(), idea: idea.trim().into(), fuente })
 }
 
-fn bloque_de_desarrollo(forma: &str, lineas: &[String]) -> Result<PreguntaDeDesarrollo, String> {
+fn bloque_de_desarrollo(forma: &str, lineas: &[Linea]) -> Result<PreguntaDeDesarrollo, String> {
     let forma: Forma = serde_json::from_value(forma.into()).map_err(|_| format!("la forma {forma} no es una de las 9"))?;
     let (mut enunciado, mut modelo, mut puntos) = (Vec::new(), Vec::new(), Vec::new());
-    for l in lineas {
+    for l in lineas.iter().map(|l| &l.texto) {
         if let Some(m) = l.strip_prefix("> ") {
             modelo.push(m.trim());
         } else if let Some(p) = l.strip_prefix("- ") {
@@ -727,7 +757,8 @@ pub fn importar(carpeta: &Path, tipo: Tipo, apartado: &str, borrador: &Path) -> 
             let prefijo = format!("{apartado}-d");
             let mut n = banco.iter().filter_map(|d| d.id.strip_prefix(&prefijo)?.parse::<u32>().ok()).max().unwrap_or(0);
             let mut ids = Vec::new();
-            for (i, (forma, lineas)) in bloques.iter().enumerate() {
+            for (i, (encabezado, lineas)) in bloques.iter().enumerate() {
+                let forma = encabezado.titulo();
                 let mut d = bloque_de_desarrollo(forma, lineas).map_err(|e| format!("el bloque {} ({forma}): {e}", i + 1))?;
                 n += 1;
                 d.id = format!("{prefijo}{n:03}");
@@ -745,8 +776,8 @@ pub fn importar(carpeta: &Path, tipo: Tipo, apartado: &str, borrador: &Path) -> 
             let archivo = carpeta.join("conceptos.json");
             let mut conceptos: Vec<Concepto> = leer_si_existe(&archivo)?.unwrap_or_default();
             let mut ids = Vec::new();
-            for (id, lineas) in &bloques {
-                let c = bloque_de_concepto(id, apartado, pdf, lineas)?;
+            for (encabezado, lineas) in &bloques {
+                let c = bloque_de_concepto(encabezado.titulo(), apartado, pdf, lineas)?;
                 if conceptos.iter().any(|b| b.id == c.id) {
                     return Err(format!("el concepto {} ya está en el banco", c.id));
                 }
@@ -763,12 +794,19 @@ pub fn importar(carpeta: &Path, tipo: Tipo, apartado: &str, borrador: &Path) -> 
                 banco.iter().filter_map(|p| p.id.strip_prefix(&prefijo)?.parse::<u32>().ok()).max().unwrap_or(0)
             };
             let (mut normal, mut de_sigla) = (siguiente(format!("{apartado}-")), siguiente(format!("{apartado}-s")));
-            let mut nuevas = Vec::new();
+            let (mut nuevas, mut errores) = (Vec::new(), Vec::new());
             for (encabezado, lineas) in &bloques {
-                let mut p = bloque(encabezado, lineas)?;
-                if banco.iter().any(|b| b.concepto == p.concepto) {
-                    return Err(format!("el concepto {} ya está en el banco", p.concepto));
+                if banco.iter().any(|b| b.concepto == encabezado.titulo()) {
+                    let concepto = encabezado.titulo();
+                    errores.push(encabezado.error(&format!("el concepto {concepto} ya está en el banco")));
                 }
+                let mut p = match bloque(encabezado, lineas) {
+                    Ok(p) => p,
+                    Err(e) => {
+                        errores.extend(e);
+                        continue;
+                    }
+                };
                 p.id = if sigla(&p.concepto) {
                     de_sigla += 1;
                     format!("{apartado}-s{de_sigla:02}")
@@ -778,6 +816,9 @@ pub fn importar(carpeta: &Path, tipo: Tipo, apartado: &str, borrador: &Path) -> 
                 };
                 p.apartado = apartado.into();
                 nuevas.push(p);
+            }
+            if !errores.is_empty() {
+                return Err(errores.join("\n"));
             }
             let ids = nuevas.iter().map(|p| p.id.clone()).collect();
             banco.extend(nuevas);
@@ -896,10 +937,13 @@ mod tests {
             concepto: "rgpd-brecha-plazo".into(),
             apartado: "rgpd".into(),
             pregunta: "¿En qué plazo notifica el responsable una brecha?".into(),
-            correcta: "72 horas".into(),
-            distractores: vec!["24 horas".into(), "Un mes".into(), "48 horas".into()],
-            explicacion: "Art. 33 del RGPD.".into(),
+            correcta: opcion("72 horas"),
+            distractores: vec![opcion("24 horas"), opcion("Un mes"), opcion("48 horas")],
         }
+    }
+
+    fn opcion(texto: &str) -> Opcion {
+        Opcion { texto: texto.into(), explicacion: format!("El plazo del artículo 33 del RGPD no es {texto}.") }
     }
 
     fn con_pareja(p: Pregunta) -> Vec<Pregunta> {
@@ -939,14 +983,14 @@ mod tests {
     #[test]
     fn un_numero_de_distractores_distinto_de_opciones_menos_1_falla() {
         for n in [2, 4] {
-            let distractores = (0..n).map(|i| format!("{i} días")).collect();
+            let distractores = (0..n).map(|i| opcion(&format!("{i} días"))).collect();
             un_error(&con_pareja(Pregunta { distractores, ..pregunta("rgpd-001") }), &format!("{n} distractores"));
         }
     }
 
     #[test]
     fn un_distractor_igual_a_la_correcta_falla() {
-        let distractores = vec!["24 horas".into(), "72 horas".into(), "Un mes".into()];
+        let distractores = vec![opcion("24 horas"), opcion("72 horas"), opcion("Un mes")];
         un_error(&con_pareja(Pregunta { distractores, ..pregunta("rgpd-001") }), "correcta: 72 horas");
     }
 
@@ -1162,27 +1206,41 @@ mod tests {
     }
 
     #[test]
-    fn una_clave_que_no_esta_en_su_distractor_falla() {
-        let (dir, examen) = carpeta();
-        let con = |explicacion: &str| con_pareja(Pregunta { explicacion: explicacion.into(), ..pregunta("rgpd-001") });
-        assert!(comprobar(&con("✓ x\n✗ «24 HORAS»: a\n✗ «un mes»: b"), Some(&base()), &examen, dir.path()).is_empty());
-        un_error(&con("✓ x\n✗ «24 horas»: a\n✗ «48 horas»: b"), "rgpd-001: la línea ✗ 2");
-        un_error(&con("✓ x\n✗ 24 horas: a"), "rgpd-001: la línea ✗ 1");
-        un_error(&con("✓ x\n✗ «horas»: a\n✗ «un mes»: b\n✗ «Horas»: c"), "rgpd-001: la línea ✗ 3 repite");
-        un_error(&con("✓ x\n✗ «»: a"), "rgpd-001: la línea ✗ 1");
-        un_error(&con("✓ x\n✗ «24»: a\n✗ «Un»: b\n✗ «48»: c\n✗ «9»: d"), "rgpd-001: 4 líneas ✗, y 3 distractores");
+    fn una_opcion_sin_explicacion_falla() {
+        let sin = |o: Opcion| Opcion { explicacion: " ".into(), ..o };
+        let p = pregunta("rgpd-001");
+        un_error(
+            &con_pareja(Pregunta { correcta: sin(p.correcta.clone()), ..p.clone() }),
+            "rgpd-001: la correcta no tiene explicación",
+        );
+        let mut distractores = p.distractores.clone();
+        distractores[1] = sin(distractores[1].clone());
+        un_error(&con_pareja(Pregunta { distractores, ..p }), "rgpd-001: el distractor Un mes no tiene explicación");
     }
 
     #[test]
-    fn una_linea_corta_o_un_matiz_repetido_en_el_apartado_es_un_aviso() {
-        let con =
-            |id: &str, apartado: &str, e: &str| Pregunta { apartado: apartado.into(), explicacion: e.into(), ..pregunta(id) };
-        let buena = "✓ El responsable notifica la brecha en 72 horas desde que la conoce.\n✗ «24 horas»: el plazo es de 72";
-        assert!(explicaciones(&[con("a", "rgpd", buena), con("b", "lssi", buena)]).is_empty());
-        assert_eq!(explicaciones(&[con("a", "rgpd", "✓ Son 72 horas.")]), ["a: la línea ✓ tiene 3 palabras, menos de 8"]);
+    fn una_explicacion_corta_de_la_correcta_o_un_matiz_repetido_en_el_apartado_es_un_aviso() {
+        let con = |id: &str, apartado: &str, correcta: &str, matiz: &str| {
+            let p = pregunta(id);
+            let mut distractores = p.distractores.clone();
+            distractores[0].explicacion = matiz.into();
+            distractores[1].explicacion = format!("{matiz} en {id}, 1");
+            distractores[2].explicacion = format!("{matiz} en {id}, 2");
+            let correcta = Opcion { explicacion: correcta.into(), ..p.correcta.clone() };
+            Pregunta { apartado: apartado.into(), correcta, distractores, ..p }
+        };
+        let larga = "El responsable notifica la brecha en 72 horas desde que la conoce.";
+        assert!(
+            explicaciones(&[con("a", "rgpd", larga, "el plazo es de 72"), con("b", "lssi", larga, "el plazo es de 72")])
+                .is_empty()
+        );
         assert_eq!(
-            explicaciones(&[con("a", "rgpd", buena), con("b", "rgpd", buena)]),
-            ["b: la línea ✗ repite el matiz de a: el plazo es de 72"]
+            explicaciones(&[con("a", "rgpd", "Son 72 horas.", "x")]),
+            ["a: la explicación de la correcta tiene 3 palabras, menos de 8"]
+        );
+        assert_eq!(
+            explicaciones(&[con("a", "rgpd", larga, "el plazo es de 72"), con("b", "rgpd", larga, "el plazo es de 72")]),
+            ["b: la explicación de 24 horas repite el matiz de a: el plazo es de 72"]
         );
     }
 
@@ -1204,19 +1262,16 @@ mod tests {
     const BORRADOR: &str = "\
 ## rgpd-brecha-plazo
 ¿En qué plazo notifica el responsable una brecha?
-+ 72 horas
-✓ El RGPD da 72 horas desde que el responsable conoce la brecha.
-- «24 horas» desde la brecha | es el plazo de otra norma
-- «Un mes» | es el plazo de respuesta al interesado
-- «48 horas» | no es un plazo del RGPD
++ 72 horas | El RGPD da 72 horas desde que el responsable conoce la brecha.
+- 24 horas desde la brecha | Es el plazo de otra norma.
+- Un mes | Es el plazo de respuesta al interesado.
+- 48 horas \\| \\\\ | No es un plazo del RGPD \\| de nadie.
 
 ## sigla-dpd
 ¿Qué significa DPD?
-+ Delegado de Protección de Datos
-✓ El DPD es la persona que supervisa el cumplimiento del RGPD.
-- «Director» de Protección de Datos | x
-- «Defensor» del Público Digital | y
-- «Delegado de Política» Digital | z
++ Delegado de Protección de Datos | El DPD supervisa el cumplimiento del RGPD.
+- Director de Protección de Datos | x
+- Defensor del Público Digital | y
 ";
 
     fn para_importar(borrador: &str) -> tempfile::TempDir {
@@ -1243,9 +1298,15 @@ mod tests {
                 "concepto": "rgpd-brecha-nuevo",
                 "apartado": "rgpd",
                 "pregunta": "¿En qué plazo notifica el responsable una brecha?",
-                "correcta": "72 horas",
-                "distractores": ["24 horas desde la brecha", "Un mes", "48 horas"],
-                "explicacion": "✓ El RGPD da 72 horas desde que el responsable conoce la brecha.\n✗ «24 horas»: es el plazo de otra norma\n✗ «Un mes»: es el plazo de respuesta al interesado\n✗ «48 horas»: no es un plazo del RGPD"
+                "correcta": {
+                    "texto": "72 horas",
+                    "explicacion": "El RGPD da 72 horas desde que el responsable conoce la brecha."
+                },
+                "distractores": [
+                    { "texto": "24 horas desde la brecha", "explicacion": "Es el plazo de otra norma." },
+                    { "texto": "Un mes", "explicacion": "Es el plazo de respuesta al interesado." },
+                    { "texto": "48 horas | \\", "explicacion": "No es un plazo del RGPD | de nadie." }
+                ]
             })
         );
     }
@@ -1254,20 +1315,59 @@ mod tests {
     fn importar_falla_sin_tocar_el_banco() {
         let nuevo = BORRADOR.replace("rgpd-brecha-plazo", "rgpd-brecha-nuevo");
         let casos = [
-            (BORRADOR.to_string(), "rgpd", "el concepto rgpd-brecha-plazo ya está en el banco"),
-            (nuevo.replace("- «Un mes» |", "- Un mes |"), "rgpd", "rgpd-brecha-nuevo: el distractor no marca"),
-            (nuevo.replace("- «Un mes» |", "- «Un mes»"), "rgpd", "rgpd-brecha-nuevo: el distractor no tiene un"),
-            (nuevo.replace("| x", "| x | y"), "rgpd", "sigla-dpd: el distractor no tiene un"),
-            (nuevo.replace("«Director»", "«»Director"), "rgpd", "sigla-dpd: el distractor no marca"),
-            ("\n".into(), "rgpd", "el borrador no tiene bloques"),
-            (nuevo.replace("✓ El DPD", "El DPD"), "rgpd", "sigla-dpd: el bloque no tiene una línea ✓"),
-            (nuevo.clone(), "nada", "el apartado nada no está en examen.json"),
+            (
+                BORRADOR.to_string(),
+                "rgpd",
+                vec!["línea 1: el concepto rgpd-brecha-plazo ya está en el banco: ## rgpd-brecha-plazo"],
+            ),
+            (
+                nuevo.replace("- Un mes |", "- Un mes"),
+                "rgpd",
+                vec!["línea 5: la opción no tiene un solo «|» sin escapar: - Un mes Es el plazo de respuesta al interesado."],
+            ),
+            (
+                nuevo.replace("| x", "| x | y"),
+                "rgpd",
+                vec!["línea 11: la opción no tiene un solo «|» sin escapar: - Director de Protección de Datos | x | y"],
+            ),
+            (
+                nuevo.replace("de otra norma", "de otra \\norma"),
+                "rgpd",
+                vec!["línea 4: una «\\» sin «|» ni «\\» detrás: - 24 horas desde la brecha | Es el plazo de otra \\norma."],
+            ),
+            (
+                nuevo.replace("| x", "|  "),
+                "rgpd",
+                vec!["línea 11: la opción tiene un texto o una explicación vacía: - Director de Protección de Datos |  "],
+            ),
+            (
+                nuevo.replace("- Defensor del Público Digital", "- Director de Protección de Datos"),
+                "rgpd",
+                vec!["línea 12: la opción repite el texto de otra opción: - Director de Protección de Datos | y"],
+            ),
+            ("\n".into(), "rgpd", vec!["el borrador no tiene bloques"]),
+            (
+                nuevo.replace("+ Delegado", "- Delegado").replace("- Un mes |", "- Un mes"),
+                "rgpd",
+                vec![
+                    "línea 5: la opción no tiene un solo «|» sin escapar: - Un mes Es el plazo de respuesta al interesado.",
+                    "línea 8: el bloque no tiene una línea de enunciado, una línea + y al menos una línea -: ## sigla-dpd",
+                ],
+            ),
+            (
+                nuevo.replace("¿Qué significa DPD?", "¿Qué significa DPD?\nOtra línea"),
+                "rgpd",
+                vec!["línea 8: el bloque no tiene una línea de enunciado, una línea + y al menos una línea -: ## sigla-dpd"],
+            ),
+            (nuevo.clone(), "nada", vec!["el apartado nada no está en examen.json"]),
         ];
-        for (borrador, apartado, error) in casos {
+        for (borrador, apartado, errores) in casos {
             let dir = para_importar(&borrador);
             let antes = fs::read_to_string(dir.path().join("preguntas.json")).unwrap();
             let e = importar(dir.path(), Tipo::Test, apartado, &dir.path().join("borrador.md")).unwrap_err();
-            assert!(e.contains(error), "{e}");
+            let lineas: Vec<&str> = e.lines().collect();
+            assert_eq!(lineas.len(), errores.len(), "{e}");
+            assert!(lineas.iter().zip(&errores).all(|(l, e)| l.starts_with(e)), "{e}");
             assert_eq!(fs::read_to_string(dir.path().join("preguntas.json")).unwrap(), antes);
         }
     }
@@ -1354,8 +1454,8 @@ DPD es el Delegado de Protección de Datos.
     #[test]
     fn un_absoluto_solo_en_un_distractor_es_una_pista() {
         let con = |correcta: &str, d: &str| Pregunta {
-            correcta: correcta.into(),
-            distractores: vec![d.into(), "Un mes".into(), "48 horas".into()],
+            correcta: opcion(correcta),
+            distractores: vec![opcion(d), opcion("Un mes"), opcion("48 horas")],
             ..pregunta("rgpd-001")
         };
         let avisos = pistas(&[con("72 horas", "Siempre 24 h")]);
@@ -1368,7 +1468,7 @@ DPD es el Delegado de Protección de Datos.
 
     #[test]
     fn la_correcta_mas_larga_en_mas_de_1_de_cada_3_es_una_pista() {
-        let larga = Pregunta { correcta: "72 horas desde que lo sabe".into(), ..pregunta("rgpd-001") };
+        let larga = Pregunta { correcta: opcion("72 horas desde que lo sabe"), ..pregunta("rgpd-001") };
         let sigla = Pregunta { concepto: "sigla-rgpd".into(), ..larga.clone() };
         assert!(pistas(&[larga.clone(), pregunta("a"), pregunta("b"), sigla]).is_empty());
         assert_eq!(pistas(&[larga.clone(), larga, pregunta("a")]).len(), 1);
@@ -1376,7 +1476,7 @@ DPD es el Delegado de Protección de Datos.
 
     #[test]
     fn la_correcta_mas_corta_en_mas_de_1_de_cada_3_es_una_pista() {
-        let corta = Pregunta { correcta: "72 h".into(), ..pregunta("rgpd-001") };
+        let corta = Pregunta { correcta: opcion("72 h"), ..pregunta("rgpd-001") };
         let sigla = Pregunta { concepto: "sigla-rgpd".into(), ..corta.clone() };
         assert!(pistas(&[corta.clone(), pregunta("a"), pregunta("b"), sigla]).is_empty());
         let avisos = pistas(&[corta.clone(), corta, pregunta("a")]);
@@ -1424,7 +1524,7 @@ DPD es el Delegado de Protección de Datos.
         let mut banco = vec![pregunta("rgpd-001")];
         let fallos: Vec<Fallo> = serde_json::from_str(
             r#"[
-                {"id": "rgpd-001", "regla": 3, "gravedad": "grave", "fallo": "x", "arreglo": {"correcta": "3 días"}},
+                {"id": "rgpd-001", "regla": 3, "gravedad": "grave", "fallo": "x", "arreglo": {"correcta": {"texto": "3 días", "explicacion": "x"}}},
                 {"id": "rgpd-001", "regla": 5, "gravedad": "leve", "fallo": "y", "arreglo": null},
                 {"id": "rgpd-001", "regla": 0, "gravedad": "leve", "fallo": "z", "arreglo": {"id": "rgpd-009"}},
                 {"id": "viejo-1", "regla": 3, "gravedad": "grave", "fallo": "w", "arreglo": {"correcta": "1"}},
@@ -1435,7 +1535,7 @@ DPD es el Delegado de Protección de Datos.
         .unwrap();
         let pendientes: Vec<String> = aplicar(&mut banco, fallos).into_iter().map(|f| f.fallo).collect();
         assert_eq!(pendientes, ["y", "z", "w", "v", "u"]);
-        assert_eq!(banco[0].correcta, "3 días");
+        assert_eq!(banco[0].correcta.texto, "3 días");
         assert_eq!(banco[0].id, "rgpd-001");
     }
 

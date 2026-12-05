@@ -4,51 +4,95 @@
     "concepto": "sigla-tls",
     "apartado": "tls",
     "pregunta": "¿Qué significan las siglas TLS?",
-    "correcta": "Transport Layer Security",
+    "correcta": {
+      "texto": "Transport Layer Security",
+      "explicacion": "✓ TLS son las siglas de Transport Layer Security, el sucesor de SSL."
+    },
     "distractores": [
-      "Transfer Layer Session",
-      "Trusted Link Service",
-      "Transport Link Signature"
-    ],
-    "explicacion": "✓ TLS son las siglas de Transport Layer Security, el sucesor de SSL."
+      {
+        "texto": "Transfer Layer Session",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "Trusted Link Service",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "Transport Link Signature",
+        "explicacion": "No es lo que dice la página."
+      }
+    ]
   },
   {
     "id": "tls-002",
     "concepto": "tls-certificado",
     "apartado": "tls",
     "pregunta": "¿Con qué prueba un servidor TLS su identidad?",
-    "correcta": "Con un certificado X.509 firmado por una CA",
+    "correcta": {
+      "texto": "Con un certificado X.509 firmado por una CA",
+      "explicacion": "✓ El servidor envía un certificado X.509 que firma una autoridad de certificación."
+    },
     "distractores": [
-      "Con una contraseña que comparte de antemano con cada cliente",
-      "Con su dirección IP",
-      "Con un token de sesión"
-    ],
-    "explicacion": "✓ El servidor envía un certificado X.509 que firma una autoridad de certificación."
+      {
+        "texto": "Con una contraseña que comparte de antemano con cada cliente",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "Con su dirección IP",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "Con un token de sesión",
+        "explicacion": "No es lo que dice la página."
+      }
+    ]
   },
   {
     "id": "tls-003",
     "concepto": "tls-certificado",
     "apartado": "tls",
     "pregunta": "¿Quién firma el certificado de un servidor TLS?",
-    "correcta": "Una autoridad de certificación",
+    "correcta": {
+      "texto": "Una autoridad de certificación",
+      "explicacion": "✓ Una autoridad de certificación en la que confía el cliente firma el certificado."
+    },
     "distractores": [
-      "El propio cliente",
-      "El router de la red",
-      "El servidor DNS que resuelve el nombre de su dominio"
-    ],
-    "explicacion": "✓ Una autoridad de certificación en la que confía el cliente firma el certificado."
+      {
+        "texto": "El propio cliente",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "El router de la red",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "El servidor DNS que resuelve el nombre de su dominio",
+        "explicacion": "No es lo que dice la página."
+      }
+    ]
   },
   {
     "id": "tls-004",
     "concepto": "tls-certificado",
     "apartado": "tls",
     "pregunta": "¿Qué formato tiene el certificado de un servidor TLS?",
-    "correcta": "X.509",
+    "correcta": {
+      "texto": "X.509",
+      "explicacion": "✓ TLS usa certificados con el formato X.509 de la ITU."
+    },
     "distractores": [
-      "PGP",
-      "JSON Web Token",
-      "Kerberos"
-    ],
-    "explicacion": "✓ TLS usa certificados con el formato X.509 de la ITU."
+      {
+        "texto": "PGP",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "JSON Web Token",
+        "explicacion": "No es lo que dice la página."
+      },
+      {
+        "texto": "Kerberos",
+        "explicacion": "No es lo que dice la página."
+      }
+    ]
   }
 ]

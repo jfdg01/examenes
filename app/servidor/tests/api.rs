@@ -378,16 +378,16 @@ async fn una_pregunta_editada_entra_en_preguntas_json_con_su_id() {
     let url = arrancar(raiz.path()).await;
 
     let mut q = inicio(&url, "ln").await["banco"][2].clone();
-    let (pregunta, distractor) = (q["pregunta"].clone(), q["distractores"][1].clone());
+    let (pregunta, explicacion) = (q["pregunta"].clone(), q["correcta"]["explicacion"].clone());
     q["pregunta"] = json!("¿Un enunciado editado?");
-    q["distractores"][1] = json!("Un distractor editado");
+    q["correcta"]["explicacion"] = json!("Una explicación editada");
     assert_eq!(editar(&url, &q).await, 204);
     let banco = inicio(&url, "ln").await["banco"].clone();
     assert_eq!(banco[2], q);
     assert_eq!(banco.as_array().unwrap().len(), 6);
     let esperado = BANCO_LN.replacen(&pregunta.to_string(), "\"¿Un enunciado editado?\"", 1).replacen(
-        &distractor.to_string(),
-        "\"Un distractor editado\"",
+        &explicacion.to_string(),
+        "\"Una explicación editada\"",
         1,
     );
     assert_eq!(fs::read_to_string(raiz.path().join("ln/preguntas.json")).unwrap(), esperado);
@@ -405,11 +405,18 @@ async fn una_edicion_mal_formada_no_toca_preguntas_json() {
         m[campo] = valor;
         m
     };
+    let sin_explicacion = |campo: &str| {
+        let mut m = q.clone();
+        let opcion = if campo == "correcta" { &mut m["correcta"] } else { &mut m["distractores"][0] };
+        opcion["explicacion"] = json!(" ");
+        m
+    };
     for (mala, estado) in [
         (con("id", json!("no-esta")), 404),
         (con("pregunta", json!("  ")), 422),
-        (con("explicacion", json!("")), 422),
-        (con("distractores", json!(["uno"])), 422),
+        (sin_explicacion("correcta"), 422),
+        (sin_explicacion("distractores"), 422),
+        (con("distractores", json!([{ "texto": "uno", "explicacion": "una" }])), 422),
         (con("concepto", json!("otro")), 422),
         (con("extra", json!(1)), 422),
     ] {
