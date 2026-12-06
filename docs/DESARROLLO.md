@@ -1,6 +1,6 @@
 # Las preguntas de desarrollo: `desarrollo.json`
 
-Las preguntas de desarrollo de un examen son una lista en JSON, en `<examen>/desarrollo.json`. Cada una junta de 4 a 8 conceptos de [`CONCEPTOS.md`](CONCEPTOS.md), sus puntos, por [el ADR 0005](adr/0005-el-concepto-es-una-entidad.md). `<examen>` es la carpeta del examen, como `materias/ps`.
+Las preguntas de desarrollo de un examen son una lista en JSON, en `<examen>/desarrollo.json`. Cada una junta de 4 a 8 conceptos de [`CONCEPTOS.md`](CONCEPTOS.md), sus puntos, por [el ADR 0005](adr/0005-de-donde-salen-las-preguntas.md). `<examen>` es la carpeta del examen, como `materias/ps`.
 
 ```json
 {

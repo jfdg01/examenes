@@ -1,12 +1,14 @@
-# El desarrollo es un banco aparte, con su historial y su estado
+# ¿El desarrollo comparte banco con el test?
 
-Una pregunta de desarrollo entrena el recuerdo de una idea grande, y una pregunta de test el reconocimiento de una pequeña. Una nota sobre "el handshake de SSH" dice poco de cada pregunta de test de SSH.
+Una pregunta de desarrollo entrena el recuerdo de una idea grande, y una pregunta de test el reconocimiento de una pequeña. Una nota sobre "el handshake de SSH" dice poco de cada pregunta de test de SSH. ¿Una pregunta de desarrollo vive en el banco del test, con el historial y el estado del test, o aparte?
+
+La respuesta: el desarrollo es un banco aparte, con su historial y su estado.
 
 ## Las decisiones
 
 - **Cada pregunta de desarrollo tiene su estado de FSRS**, con la misma retención de `examen.json`. Una corrección no mueve el estado de ninguna pregunta de test, ni al revés.
 - **El banco va en `desarrollo.json`, y el historial en `desarrollo.jsonl`.** Un formato por archivo, y ningún lector del test filtra respuestas de desarrollo.
-- **La nota es la de FSRS: Again, Hard o Good.** Sin Easy, como en el [ADR 0004](0004-el-planificador-es-fsrs.md).
+- **La nota es la de FSRS: Again, Hard o Good.** Sin Easy, como en el [ADR 0004](0004-que-planificador-usa-la-app.md).
 - **La corrección la pone una persona o un agente, fuera del motor de la app.** La app no llama a un LLM: pide una clave, red y un coste por respuesta, y un error del modelo enseña algo falso. Un agente corrige con `banco pendientes` y `banco corregir`.
 - **`desarrollo.jsonl` solo añade líneas.** Una respuesta es `{"id", "ts", "texto"}`, y una corrección es `{"id", "ts", "nota", "corregida"}`, con el `ts` de su respuesta. FSRS cuenta una respuesta corregida a la hora en que respondiste, y la corrección más nueva gana. Una respuesta sin corregir no mueve el estado.
 

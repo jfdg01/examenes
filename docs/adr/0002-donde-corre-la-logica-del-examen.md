@@ -1,6 +1,8 @@
-# `nucleo` corre en WASM, en el navegador y en el servidor
+# ¿Dónde corre la lógica del examen?
 
-La app corrige, guarda y calcula sin red. Una ronda empieza con la página cargada, y la red se puede ir en mitad de la ronda.
+La app corrige, guarda y calcula sin red. Una ronda empieza con la página cargada, y la red se puede ir en mitad de la ronda. ¿Dónde corre cada regla del examen, en el navegador, en el servidor o en los dos, y qué guarda el historial de cada respuesta?
+
+La respuesta: todo `nucleo` corre en WASM, en el navegador y en el servidor.
 
 ## Las decisiones
 

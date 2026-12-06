@@ -1,6 +1,8 @@
-# La probabilidad de la nota usa tu porcentaje con «dudo» en lo visto, y el azar en lo no visto
+# ¿Cuánto aciertas lo que no sabes?
 
-La tarjeta de la nota da la probabilidad de sacar una nota o más ([`5bf5bb1`](https://github.com/jfdg01/examenes/commit/5bf5bb18ff287b5913ef75bc835236dbc3167471)). Una pregunta que no sabes puede salir bien: la probabilidad necesita un número para eso ([`4dabc9a`](https://github.com/jfdg01/examenes/commit/4dabc9a28c6e0f3bd3f0f2b3d0e128e89fe756e4)).
+La tarjeta de la nota da la probabilidad de sacar una nota o más ([`5bf5bb1`](https://github.com/jfdg01/examenes/commit/5bf5bb18ff287b5913ef75bc835236dbc3167471)). Una pregunta que no sabes puede salir bien: la probabilidad necesita un número para eso ([`4dabc9a`](https://github.com/jfdg01/examenes/commit/4dabc9a28c6e0f3bd3f0f2b3d0e128e89fe756e4)). ¿Con qué probabilidad acierta el estudiante una pregunta del examen que no sabe: una pregunta vista y vencida, o una pregunta sin ver?
+
+La respuesta: tu porcentaje con «dudo» en lo visto, y el azar en lo no visto.
 
 ## Las decisiones
 

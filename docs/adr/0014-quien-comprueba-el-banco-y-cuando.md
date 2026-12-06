@@ -1,6 +1,8 @@
-# El hook de Claude comprueba el banco tras cada edición, avisa sin deshacer, y el pre-commit es el control final
+# ¿Quién comprueba el banco, y cuándo?
 
-Un agente edita los bancos con `Edit` y `Write`. Un fallo de `banco comprobar` cuesta menos cuando el agente lo ve en el turno en que lo causa ([`4cf2f3e`](https://github.com/jfdg01/examenes/commit/4cf2f3ece2f3973843aa625d481757b951128697)).
+Un agente edita los bancos con `Edit` y `Write`. Un fallo de `banco comprobar` cuesta menos cuando el agente lo ve en el turno en que lo causa ([`4cf2f3e`](https://github.com/jfdg01/examenes/commit/4cf2f3ece2f3973843aa625d481757b951128697)). ¿Quién comprueba el banco, en qué momento, y qué hace con un fallo?
+
+La respuesta: el hook de Claude comprueba el banco tras cada edición y avisa sin deshacer, y el pre-commit es el control final.
 
 ## Las decisiones
 

@@ -1,6 +1,8 @@
-# El audio del Pomodoro nace en el clic de arrancar, y vive fuera de cada copia del botón
+# ¿Dónde nace el audio del Pomodoro?
 
-Al acabar una fase suenan 3 notas ([`321bcd7`](https://github.com/jfdg01/examenes/commit/321bcd7cede0ad02efffb01b53a145d2ad79e424)). El cronómetro vive arriba en cada pantalla, y cada pantalla monta su propio componente.
+Al acabar una fase suenan 3 notas ([`321bcd7`](https://github.com/jfdg01/examenes/commit/321bcd7cede0ad02efffb01b53a145d2ad79e424)). El cronómetro vive arriba en cada pantalla, y cada pantalla monta su propio componente. ¿Dónde nace el audio de las 3 notas, y dónde vive?
+
+La respuesta: nace en el clic de arrancar, y vive fuera de cada copia del botón.
 
 ## Las decisiones
 

@@ -1,6 +1,8 @@
-# El planificador es FSRS, y la probabilidad de acierto es la única medida
+# ¿Qué planificador usa la app, y qué mide?
 
-Un planificador de reglas fijas da el mismo calendario a una pregunta fácil y a una difícil del mismo concepto. FSRS, el planificador de Anki, aprende del historial la dificultad de cada pregunta y lo que el estudiante la recuerda.
+Un planificador de reglas fijas da el mismo calendario a una pregunta fácil y a una difícil del mismo concepto. FSRS, el planificador de Anki, aprende del historial la dificultad de cada pregunta y lo que el estudiante la recuerda. ¿Qué planificador decide cuándo vuelve cada pregunta, con qué medida, y qué nota de FSRS da cada respuesta?
+
+La respuesta: FSRS, y la probabilidad de acierto es la única medida.
 
 ## Las decisiones
 
