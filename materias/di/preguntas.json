@@ -4306,7 +4306,7 @@
     "pregunta": "¿Qué 3 elementos forman el triángulo de la intrusión?",
     "correcta": {
       "texto": "El motivo, la oportunidad y los medios",
-      "explicacion": "Falta uno y no hay intrusión: sin motivo nadie ataca, sin oportunidad no hay por dónde, y sin medios no se puede."
+      "explicacion": "Si falta uno no hay intrusión: sin motivo nadie ataca, sin oportunidad no hay por dónde, y sin medios no se puede."
     },
     "distractores": [
       {
