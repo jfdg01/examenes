@@ -3,6 +3,13 @@
   import Fundido from "./Fundido.svelte";
 
   let { q, vuelve, onsiguiente, etiqueta }: { q: PreguntaDeSesion; vuelve: string | undefined; onsiguiente: () => void; etiqueta: string } = $props();
+
+  $effect(() => {
+    if (!q.pagina) return;
+    const previa = new Image();
+    previa.src = q.pagina.imagen;
+    previa.decode().catch(() => {});
+  });
 </script>
 
 <div class="hoja pc:-mx-5 pc:px-5 pc:sticky pc:top-4 pc:max-h-[calc(100vh-32px)] pc:overflow-auto pc:[grid-area:hoja]">
@@ -11,7 +18,7 @@
   {:else}
     <p class="mt-3 mb-2 text-[13px] text-tenue pc:text-center">{q.concepto} · {vuelve}</p>
     {#if q.pagina}
-      <div class="mb-3 hidden bg-white pc:-mx-5 pc:block pc:w-[calc(100%+40px)] pc:max-w-none">
+      <div class="mb-3 hidden pc:-mx-5 pc:block pc:w-[calc(100%+40px)] pc:max-w-none">
         <Fundido src={q.pagina.imagen} alt="La página {q.pagina.numero} de la fuente" />
       </div>
     {/if}

@@ -13,7 +13,7 @@
     <Fuera href={pagina.pdf}>PDF</Fuera>
     <button class="cursor-pointer rounded-md border border-linea bg-tarjeta px-2.5 py-[3px]" title="Cerrar" onclick={oncerrar}>✕</button>
   </p>
-  <div class="min-h-0 flex-1 overflow-auto bg-white">
+  <div class="min-h-0 flex-1 overflow-auto">
     <button class={["block cursor-pointer", zoom ? "w-[200%]" : "w-full"]} onclick={() => (zoom = !zoom)}>
       <Fundido src={pagina.imagen} alt="La página {pagina.numero} de la fuente" />
     </button>

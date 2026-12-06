@@ -95,7 +95,7 @@
   const conPagina = $derived(fija && !!q.pagina);
   // ADR-0011
   const enBlancoTexto = $derived(simulacro ? "En blanco" : "No la sé");
-  let vistas = $derived<number[]>(q && []);
+  let vistas = $state<number[]>([]);
   const pc = new MediaQuery("(min-width: 900px)");
   const quieto = new MediaQuery("(prefers-reduced-motion: reduce)");
   const despliegue = $derived(quieto.current ? 0 : 220);
@@ -186,7 +186,6 @@
       {#if errorDeLaEdicion}<p class="m-0 mb-3 text-[12px] text-aviso">{errorDeLaEdicion}</p>{/if}
     {:else}
     <p class="mt-1 mb-3.5 text-[16px]/[1.4] font-semibold pc:mt-1.5 pc:mb-[18px] pc:text-[19px]/[1.5]">{q.pregunta}</p>
-    {#key q}
     {#each q.opciones as opcion, k (k)}
       {@const marca = !contestada ? "" : !corregida ? (k === eleccion?.opcion ? "elegida" : "") : k === q.correcta ? "acierto" : k === eleccion?.opcion ? "fallo" : ""}
       {@const resto = contestada && corregida && !marca}
@@ -241,7 +240,6 @@
       </div>
       {/if}
     {/each}
-    {/key}
     {#if !fija}
       {@render botonEnBlanco()}
       <p class="m-0 mb-2.5 text-center text-[11.5px] text-tenue pc:mb-4 pc:text-[13px]">{@render ayuda()}</p>
