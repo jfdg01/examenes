@@ -8,6 +8,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { fly, slide } from "svelte/transition";
+  import { MediaQuery } from "svelte/reactivity";
   import Cuadricula, { aviso, type Marca } from "./Cuadricula.svelte";
 
   let {
@@ -94,6 +95,9 @@
   // ADR-0011
   const enBlancoTexto = $derived(simulacro ? "En blanco" : "No la sé");
   let vistas = $derived<number[]>(q && []);
+  const pc = new MediaQuery("(min-width: 900px)");
+  const quieto = new MediaQuery("(prefers-reduced-motion: reduce)");
+  const despliegue = $derived(quieto.current ? 0 : 220);
   const otras = $derived(q.opciones.length - (eleccion?.opcion == null || eleccion.opcion === q.correcta ? 1 : 2));
 </script>
 
@@ -181,11 +185,14 @@
       {#if errorDeLaEdicion}<p class="m-0 mb-3 text-[12px] text-aviso">{errorDeLaEdicion}</p>{/if}
     {:else}
     <p class="mt-1 mb-3.5 text-[16px]/[1.4] font-semibold pc:mt-1.5 pc:mb-[18px] pc:text-[19px]/[1.5]">{q.pregunta}</p>
+    {#key q}
     {#each q.opciones as opcion, k (k)}
       {@const marca = !contestada ? "" : !corregida ? (k === eleccion?.opcion ? "elegida" : "") : k === q.correcta ? "acierto" : k === eleccion?.opcion ? "fallo" : ""}
       {@const resto = contestada && corregida && !marca}
       {@const explicada = fija && (!resto || abiertas || vistas.includes(k))}
+      {#if !resto || abiertas || pc.current}
       <div
+        transition:slide={{ duration: pc.current ? 0 : despliegue }}
         class={[
           "opcion mb-2 overflow-hidden rounded-[10px] border-2 pc:mb-2.5 pc:rounded-xl",
           marca === "acierto"
@@ -196,14 +203,14 @@
                 ? "border-acento bg-[color-mix(in_srgb,var(--color-acento)_18%,var(--color-fondo))]"
                 : "border-linea bg-tarjeta",
           resto && "opacity-50 pc:opacity-100",
-          resto && !abiertas ? "hidden pc:flex" : "flex",
+          "flex",
         ]}
       >
         <button
           class="flex-1 cursor-pointer px-3 py-[11px] text-left text-[13.5px] disabled:cursor-default pc:p-3.5 pc:text-[15px]"
           disabled={fija}
           onclick={() => oncontestar(k, true)}
-          >{opcion.texto}{#if explicada}<span class="explicacion block" transition:slide={{ duration: 220 }}
+          >{opcion.texto}{#if explicada}<span class="explicacion block" transition:slide={{ duration: pc.current ? despliegue : 0 }}
               ><span class="mt-2 block border-t border-linea pt-2 text-[12.5px] text-tenue pc:text-[13.5px]">{opcion.explicacion}</span></span
             >{/if}</button
         >
@@ -231,7 +238,9 @@
           </span>
         {/if}
       </div>
+      {/if}
     {/each}
+    {/key}
     {#if !fija}
       {@render botonEnBlanco()}
       <p class="m-0 mb-2.5 text-center text-[11.5px] text-tenue pc:mb-4 pc:text-[13px]">{@render ayuda()}</p>

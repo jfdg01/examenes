@@ -460,7 +460,13 @@ try {
   assert(!(await visible(movil, ".hoja img")), "el móvil no muestra la página en la hoja");
   assert(await visible(movil, ".chip"), "el móvil pliega las otras opciones");
   const marcadas = await movil.locator(".opcion:has(.icono)").count();
-  assert.equal(await movil.locator(".opcion:visible").count(), marcadas, "solo quedan la correcta y la elegida");
+  const quedan = (n: number) => movil.waitForFunction((n) => document.querySelectorAll(".opcion").length === n, n);
+  await quedan(marcadas);
+  await movil.locator(".chip").click();
+  await movil.waitForFunction((n) => document.querySelectorAll(".opcion").length > n, marcadas);
+  assert.equal(await movil.locator(".opcion:has(.explicacion)").count(), await movil.locator(".opcion").count(), "«ver las otras» las abre con su explicación");
+  await movil.locator(".chip").click();
+  await quedan(marcadas);
   await movil.screenshot({ path: "capturas/movil-solucion.png" });
   await movil.locator(".ver-pagina").click();
   assert(await visible(movil, ".pagina img"), "la página se abre a pantalla completa");
