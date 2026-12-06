@@ -92,6 +92,7 @@
   let menu: HTMLElement;
   const accion = "flex h-7 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border bg-tarjeta text-[12px]";
   const fija = $derived(contestada && corregida);
+  const conPagina = $derived(fija && !!q.pagina);
   // ADR-0011
   const enBlancoTexto = $derived(simulacro ? "En blanco" : "No la sé");
   let vistas = $derived<number[]>(q && []);
@@ -270,9 +271,9 @@
   {#if !borrador}{@render children()}{/if}
 </div>
 <div class="border-t-2 border-linea px-3.5 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] pc:sticky pc:bottom-0 pc:border-t-0 pc:bg-fondo pc:px-0 pc:pt-3 pc:pb-4 pc:[grid-area:pie]">
-  <div class="grid grid-cols-[auto_auto_1fr] gap-2 pc:hidden">
+  <div class={["grid gap-2 pc:hidden", conPagina ? "grid-cols-[auto_auto_1fr]" : "grid-cols-[1fr_auto_1fr]"]}>
     <button
-      class={["ver-pagina flex cursor-pointer items-center gap-1.5 rounded-[10px] border-2 border-linea bg-tarjeta px-3 text-[13px] whitespace-nowrap", !(contestada && corregida && q.pagina) && "invisible"]}
+      class={["ver-pagina flex cursor-pointer items-center gap-1.5 rounded-[10px] border-2 border-linea bg-tarjeta px-3 text-[13px] whitespace-nowrap", !conPagina && "invisible"]}
       onclick={onverpagina}
     >
       {@render icono(16, "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8")} pág. {q.pagina?.numero}
