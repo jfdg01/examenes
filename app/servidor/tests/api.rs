@@ -112,13 +112,13 @@ async fn una_respuesta_entra_en_el_historial_una_sola_vez() {
     let raiz = TempDir::new().unwrap();
     crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
-    let respuesta = json!({ "id": "rgpd-001", "ts": "2026-11-04T12:41:22Z", "resultado": "Blanco", "seguro": false });
+    let respuesta = json!({ "id": "rgpd-001", "ts": "2026-11-04T12:41:22Z", "resultado": "Blanco" });
 
     assert_eq!(responder(&url, "ln", &json!([respuesta])).await, 204);
     assert_eq!(responder(&url, "ln", &json!([respuesta])).await, 204);
 
     let historial = fs::read_to_string(raiz.path().join("ln/respuestas.jsonl")).unwrap();
-    assert_eq!(historial, "{\"id\":\"rgpd-001\",\"ts\":\"2026-11-04T12:41:22Z\",\"resultado\":\"Blanco\",\"seguro\":false}\n");
+    assert_eq!(historial, "{\"id\":\"rgpd-001\",\"ts\":\"2026-11-04T12:41:22Z\",\"resultado\":\"Blanco\"}\n");
     assert_eq!(inicio(&url, "ln").await["historial"], json!([respuesta]));
 }
 
@@ -129,10 +129,10 @@ async fn una_respuesta_mal_formada_no_entra_en_el_historial() {
     let url = arrancar(raiz.path()).await;
 
     for mala in [
-        json!([{ "id": "rgpd-001", "ts": "ayer", "resultado": "Acierto", "seguro": true }]),
-        json!([{ "id": "rgpd-001", "ts": "2026-11-04T12:41:22Z", "resultado": "Quizá", "seguro": true }]),
-        json!([{ "id": "rgpd-001", "ts": "2026-11-04T12:41:22Z", "acierto": true, "seguro": true }]),
-        json!([{ "id": "rgpd-001", "ts": "2026-11-04T12:41:22Z", "resultado": "Acierto", "seguro": true, "extra": 1 }]),
+        json!([{ "id": "rgpd-001", "ts": "ayer", "resultado": "Acierto" }]),
+        json!([{ "id": "rgpd-001", "ts": "2026-11-04T12:41:22Z", "resultado": "Quizá" }]),
+        json!([{ "id": "rgpd-001", "ts": "2026-11-04T12:41:22Z", "acierto": true }]),
+        json!([{ "id": "rgpd-001", "ts": "2026-11-04T12:41:22Z", "resultado": "Acierto", "extra": 1 }]),
         json!({ "id": "rgpd-001" }),
     ] {
         assert!(responder(&url, "ln", &mala).await.is_client_error(), "{mala}");
@@ -177,7 +177,7 @@ async fn la_ronda_guardada_vuelve_igual() {
     assert_eq!(ronda(&url).await, json!({ "guardada": "1970-01-01T00:00:00Z", "ronda": null }));
 
     let g = json!({ "guardada": "2026-11-21T10:51:16.012Z", "ronda": {
-        "ids": ["rgpd-001", "rgpd-002"], "resultados": ["Blanco"], "respuestas": [{ "id": "rgpd-001", "ts": "2026-11-21T10:50:00Z", "resultado": "Blanco", "seguro": false }], "simulacro": true, "limite": 1_795_185_376_012_u64 },
+        "ids": ["rgpd-001", "rgpd-002"], "resultados": ["Blanco"], "respuestas": [{ "id": "rgpd-001", "ts": "2026-11-21T10:50:00Z", "resultado": "Blanco" }], "simulacro": true, "limite": 1_795_185_376_012_u64 },
         "seleccion": [{ "pdf": "1_Legislacion.pdf", "apartado": "rgpd" }] });
     assert_eq!(guardar_ronda(&url, &g).await, 204);
     assert_eq!(ronda(&url).await, g);
@@ -528,7 +528,7 @@ async fn una_linea_de_desarrollo_mal_formada_no_entra_en_su_historial() {
         json!([{ "id": "ssh-d001", "ts": "2026-11-04T12:00:00Z", "nota": "Easy", "corregida": "2026-11-04T12:00:00Z" }]),
         json!([{ "id": "ssh-d001", "ts": "2026-11-04T12:00:00Z", "nota": "Good" }]),
         json!([{ "id": "ssh-d001", "ts": "2026-11-04T12:00:00Z", "texto": "x", "extra": 1 }]),
-        json!([{ "id": "ssh-d001", "ts": "2026-11-04T12:00:00Z", "resultado": "Acierto", "seguro": true }]),
+        json!([{ "id": "ssh-d001", "ts": "2026-11-04T12:00:00Z", "resultado": "Acierto" }]),
     ] {
         assert!(desarrollar(&url, &mala).await.is_client_error(), "{mala}");
     }

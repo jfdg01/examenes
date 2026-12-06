@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { NotaDeDesarrollo, NotaDelSimulacro, Parte, PreguntaDeDesarrolloDeSesion } from "./nucleo/nucleo.js";
+  import type { NotaDeFsrs, NotaDelSimulacro, Parte, PreguntaDeDesarrolloDeSesion } from "./nucleo/nucleo.js";
   import Cuadricula, { type Marca } from "./Cuadricula.svelte";
   import Pomodoro from "./Pomodoro.svelte";
 
@@ -9,13 +9,13 @@
     simulacro: boolean;
     nota: NotaDelSimulacro | null;
     preguntas: number;
-    desarrollo: { q: PreguntaDeDesarrolloDeSesion; texto: string; nota: NotaDeDesarrollo | undefined }[];
+    desarrollo: { q: PreguntaDeDesarrolloDeSesion; texto: string; nota: NotaDeFsrs | undefined }[];
     error: string;
     onvolver: () => void;
-    oncorregir: (k: number, nota: NotaDeDesarrollo) => void;
+    oncorregir: (k: number, nota: NotaDeFsrs) => void;
   } = $props();
   const tarjeta = "my-3 rounded-xl bg-tarjeta p-3.5";
-  const calificaciones: [NotaDeDesarrollo, string, string][] = [
+  const calificaciones: [NotaDeFsrs, string, string][] = [
     ["Again", "No la sabía", "border-fallo text-fallo"],
     ["Hard", "A medias", "border-aviso text-aviso"],
     ["Good", "La sabía", "border-acierto text-acierto"],

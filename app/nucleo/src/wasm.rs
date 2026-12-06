@@ -3,12 +3,10 @@ use serde::de::DeserializeOwned;
 use tsify::{Ts, Tsify};
 use wasm_bindgen::prelude::{JsError, wasm_bindgen};
 
-use crate::desarrollo::{
-    CifraDeDesarrollo, DesarrolloAMedias, LineaDeDesarrollo, NotaDeDesarrollo, PreguntaDeDesarrolloDeSesion,
-};
+use crate::desarrollo::{CifraDeDesarrollo, DesarrolloAMedias, LineaDeDesarrollo, PreguntaDeDesarrolloDeSesion};
 use crate::{
-    Cierre, Columnas, Correccion, Datos, Edicion, Editada, Examen, Guardado, Inicio, NotaDelSimulacro, Par, PreguntaDeSesion,
-    Respuesta, RondaAMedias, Simulacro, Tirador,
+    Cierre, Columnas, Correccion, Datos, Edicion, Editada, Examen, Guardado, Inicio, NotaDeFsrs, NotaDelSimulacro, Par,
+    PreguntaDeSesion, Respuesta, RondaAMedias, Simulacro, Tirador,
 };
 
 type Js<T> = Result<Ts<T>, JsError>;
@@ -76,8 +74,8 @@ pub fn simulacro(datos: Ts<Datos>, seleccion: Option<Vec<Ts<Par>>>, ahora: f64) 
 }
 
 #[wasm_bindgen]
-pub fn corregir(pregunta: Ts<PreguntaDeSesion>, opcion: Option<u32>, seguro: bool, ahora: f64) -> Js<Correccion> {
-    dar(crate::corregir(&leer(pregunta)?, opcion, seguro, jiff::Timestamp::from_second(en_segundos(ahora))?))
+pub fn corregir(pregunta: Ts<PreguntaDeSesion>, opcion: Option<u32>, ahora: f64) -> Js<Correccion> {
+    dar(crate::corregir(&leer(pregunta)?, opcion, jiff::Timestamp::from_second(en_segundos(ahora))?))
 }
 
 #[wasm_bindgen]
@@ -154,12 +152,7 @@ pub fn sesion_de_desarrollo(
 }
 
 #[wasm_bindgen]
-pub fn calificar(
-    id: String,
-    texto: String,
-    nota: Ts<NotaDeDesarrollo>,
-    ahora: f64,
-) -> Result<Vec<Ts<LineaDeDesarrollo>>, JsError> {
+pub fn calificar(id: String, texto: String, nota: Ts<NotaDeFsrs>, ahora: f64) -> Result<Vec<Ts<LineaDeDesarrollo>>, JsError> {
     let ahora = jiff::Timestamp::from_second(en_segundos(ahora))?;
     crate::desarrollo::calificar(&id, &texto, leer(nota)?, ahora).into_iter().map(dar).collect()
 }
@@ -171,7 +164,7 @@ pub fn responder(id: String, texto: String, ahora: f64) -> Result<Vec<Ts<LineaDe
 }
 
 #[wasm_bindgen]
-pub fn corregir_respuesta(id: String, ts: String, nota: Ts<NotaDeDesarrollo>, ahora: f64) -> Js<LineaDeDesarrollo> {
+pub fn corregir_respuesta(id: String, ts: String, nota: Ts<NotaDeFsrs>, ahora: f64) -> Js<LineaDeDesarrollo> {
     let ahora = jiff::Timestamp::from_second(en_segundos(ahora))?;
     dar(crate::desarrollo::corregir_respuesta(&id, ts.parse()?, leer(nota)?, ahora))
 }
