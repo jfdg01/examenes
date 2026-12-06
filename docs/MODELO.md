@@ -58,7 +58,7 @@ Con `desarrollo` en `examen.json`, el simulacro es **mixto**: lleva primero esas
 
 ## La sesión de desarrollo
 
-Una pregunta de desarrollo tiene su estado de FSRS, aparte del test, por [el ADR 0006](adr/0006-el-desarrollo-comparte-banco-con-el-test.md). Una nota de desarrollo no mueve ninguna pregunta de test.
+Una pregunta de desarrollo tiene su estado de FSRS, aparte del test, por [el ADR 0006](adr/0006-donde-vive-el-desarrollo.md). Una nota de desarrollo no mueve ninguna pregunta de test.
 
 - El botón "Desarrollo" va a la derecha de "Tipo test", y dice cuántas preguntas lleva su sesión, como "Desarrollo (4)". Sin `desarrollo.json`, no sale.
 - Una pregunta de desarrollo está en la selección cuando su apartado está marcado en un tema que lleva el PDF de alguno de sus conceptos.

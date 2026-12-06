@@ -1,6 +1,6 @@
-# ¿El desarrollo comparte banco con el test?
+# ¿Dónde vive el desarrollo?
 
-Una pregunta de desarrollo entrena el recuerdo de una idea grande, y una pregunta de test el reconocimiento de una pequeña. Una nota sobre "el handshake de SSH" dice poco de cada pregunta de test de SSH. ¿Una pregunta de desarrollo vive en el banco del test, con el historial y el estado del test, o aparte?
+Una pregunta de desarrollo entrena el recuerdo de una idea grande, y una pregunta de test el reconocimiento de una pequeña. Una nota sobre "el handshake de SSH" dice poco de cada pregunta de test de SSH. ¿Una pregunta de desarrollo vive en el banco del test, con el historial y el estado del test, o en un banco aparte?
 
 La respuesta: el desarrollo es un banco aparte, con su historial y su estado.
 
