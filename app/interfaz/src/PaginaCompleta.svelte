@@ -1,5 +1,6 @@
 <script lang="ts">
   import Fuera from "./Fuera.svelte";
+  import Fundido from "./Fundido.svelte";
   import type { Pagina } from "./nucleo/nucleo.js";
 
   let { pagina, oncerrar }: { pagina: Pagina; oncerrar: () => void } = $props();
@@ -14,7 +15,7 @@
   </p>
   <div class="min-h-0 flex-1 overflow-auto bg-white">
     <button class={["block cursor-pointer", zoom ? "w-[200%]" : "w-full"]} onclick={() => (zoom = !zoom)}>
-      <img class="block w-full" src={pagina.imagen} alt="La página {pagina.numero} de la fuente" />
+      <Fundido src={pagina.imagen} alt="La página {pagina.numero} de la fuente" />
     </button>
   </div>
   <p class="m-0 border-t-2 border-linea p-1.5 text-center text-[11px] text-tenue">Toca la página para ampliarla</p>

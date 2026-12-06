@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { PreguntaDeSesion } from "./nucleo/nucleo.js";
+  import Fundido from "./Fundido.svelte";
 
   let { q, vuelve, onsiguiente, etiqueta }: { q: PreguntaDeSesion; vuelve: string | undefined; onsiguiente: () => void; etiqueta: string } = $props();
 </script>
@@ -10,7 +11,9 @@
   {:else}
     <p class="mt-3 mb-2 text-[13px] text-tenue pc:text-center">{q.concepto} · {vuelve}</p>
     {#if q.pagina}
-      <img class="mb-3 hidden bg-white pc:-mx-5 pc:block pc:w-[calc(100%+40px)] pc:max-w-none" src={q.pagina.imagen} alt="La página {q.pagina.numero} de la fuente" />
+      <div class="mb-3 hidden bg-white pc:-mx-5 pc:block pc:w-[calc(100%+40px)] pc:max-w-none">
+        <Fundido src={q.pagina.imagen} alt="La página {q.pagina.numero} de la fuente" />
+      </div>
     {/if}
     <div class="hidden gap-2 pc:flex">
       {#if q.pagina}

@@ -485,7 +485,7 @@ try {
   await pc.screenshot({ path: "capturas/pc-pregunta.png" });
   const anchoPc = (await pc.locator(".opcion button").first().boundingBox())!.width;
   await contestar(pc);
-  await pc.locator(".hoja img").waitFor();
+  await pc.locator(".hoja img.opacity-100").waitFor({ timeout: 5000 });
   assert.equal((await pc.locator(".opcion button").first().boundingBox())!.width, anchoPc, "contestar no cambia las líneas de la opción");
   assert(!(await visible(pc, ".ver-pagina")), "el PC no tiene el botón de la página");
   assert(!(await visible(pc, ".chip")), "el PC no pliega las opciones");
