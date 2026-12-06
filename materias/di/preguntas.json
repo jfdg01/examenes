@@ -3443,19 +3443,19 @@
     "id": "intrusiones-106",
     "concepto": "intrusiones-hackers",
     "apartado": "intrusiones",
-    "pregunta": "¿Qué motiva a un hacker a introducirse en sistemas?",
+    "pregunta": "Entre los tipos de intruso que se distinguen por su motivo, ¿cuál entra en un sistema por el reto técnico, sin buscar dinero ni venganza?",
     "correcta": {
-      "texto": "El pasatiempo y el reto técnico de poner a prueba sus conocimientos",
-      "explicacion": "Busca demostrarse a sí mismo y a los demás lo que sabe, y no tanto un beneficio económico."
+      "texto": "Un hacker",
+      "explicacion": "El tema define al hacker por el pasatiempo y el reto de poner a prueba sus conocimientos."
     },
     "distractores": [
       {
-        "texto": "El lucro que obtiene vendiendo la información sustraída a un tercero",
-        "explicacion": "eso es propio de un intruso remunerado, y no de un hacker"
+        "texto": "Un intruso remunerado",
+        "explicacion": "este entra porque un tercero le paga por la información"
       },
       {
-        "texto": "La venganza contra una organización de la que fue despedido",
-        "explicacion": "eso es propio de un ex-empleado, y no del hacker"
+        "texto": "Un ex-empleado",
+        "explicacion": "este entra por venganza contra la organización que lo despidió"
       }
     ]
   },
@@ -3463,19 +3463,19 @@
     "id": "intrusiones-107",
     "concepto": "intrusiones-hackers",
     "apartado": "intrusiones",
-    "pregunta": "¿Qué perfil típico tiene un hacker?",
+    "pregunta": "Entre los tipos de intruso que se distinguen por su motivo, ¿qué perfil típico tiene el hacker?",
     "correcta": {
       "texto": "Una persona joven, experta en programación, protocolos y sistemas operativos",
-      "explicacion": "Reúne conocimientos amplios del funcionamiento de los sistemas y dedica mucho tiempo a su afición."
+      "explicacion": "Su afición al reto técnico le lleva a dedicar mucho tiempo a conocer los sistemas por dentro."
     },
     "distractores": [
       {
         "texto": "Una persona con conocimientos técnicos limitados que usa herramientas ajenas",
-        "explicacion": "ese es el perfil del lamer, y no del hacker"
+        "explicacion": "ese es el perfil del lamer, que no sabe cómo funcionan sus herramientas"
       },
       {
-        "texto": "Un empleado descontento con acceso a los sistemas de su empresa",
-        "explicacion": "ese es el perfil del insider desleal, y no del hacker"
+        "texto": "Un antiguo trabajador resentido que conoce los sistemas de su empresa",
+        "explicacion": "ese es el perfil del ex-empleado, que ataca por venganza"
       }
     ]
   },
@@ -3483,19 +3483,19 @@
     "id": "intrusiones-108",
     "concepto": "intrusiones-hackers",
     "apartado": "intrusiones",
-    "pregunta": "¿Qué pretenden en su mayoría los hackers respecto al daño y qué consideración legal tiene su actividad?",
+    "pregunta": "Entre los tipos de intruso que se distinguen por su motivo, ¿qué separa al hacker del cracker respecto al daño, y qué consideración legal tiene su actividad?",
     "correcta": {
-      "texto": "No suelen pretender dañar, pero su acceso es delito en muchos países",
-      "explicacion": "La falta de intención de dañar no legaliza la intrusión, porque el acceso no autorizado ya es delictivo."
+      "texto": "El hacker no suele pretender dañar, pero su acceso es delito en muchos países",
+      "explicacion": "Entra por el reto técnico, y no por un beneficio ilegal o un daño como el cracker; aun así, el acceso no autorizado ya es delito."
     },
     "distractores": [
       {
-        "texto": "Pretenden causar daños graves, y su actividad es delito",
-        "explicacion": "en su mayoría no pretenden dañar"
+        "texto": "El hacker busca beneficios ilegales o dañar, y su actividad es delito",
+        "explicacion": "buscar beneficios ilegales o dañar define al cracker, y no al hacker"
       },
       {
-        "texto": "No pretenden causar daños, y su actividad es legal",
-        "explicacion": "el acceso no autorizado se considera delito en muchos países aunque no cause daño"
+        "texto": "El hacker no pretende dañar, y por eso su actividad es legal",
+        "explicacion": "el acceso no autorizado es delito en muchos países aunque no cause daño"
       }
     ]
   },
