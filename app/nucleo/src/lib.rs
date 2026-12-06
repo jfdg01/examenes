@@ -162,7 +162,6 @@ pub struct Respuesta {
     #[tsify(type = "string")]
     pub ts: Timestamp,
     pub resultado: Resultado,
-    pub seguro: bool,
 }
 
 #[derive(Deserialize, Serialize, Tsify)]
@@ -188,6 +187,21 @@ static FSRS: std::sync::LazyLock<fsrs::FSRS> = std::sync::LazyLock::new(fsrs::FS
 const DIA: f32 = 86_400.0;
 const OTRA_SESION: &str = "vuelve en la próxima sesión";
 
+#[derive(Deserialize, Serialize, Tsify, Clone, Copy, PartialEq, Debug)]
+pub enum NotaDeFsrs {
+    Again,
+    Hard,
+    Good,
+}
+
+// ADR-0004
+fn nota_de(resultado: Resultado) -> NotaDeFsrs {
+    match resultado {
+        Resultado::Acierto => NotaDeFsrs::Good,
+        Resultado::Fallo | Resultado::Blanco => NotaDeFsrs::Again,
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 struct Estado {
     memoria: fsrs::MemoryState,
@@ -196,17 +210,17 @@ struct Estado {
 }
 
 impl Estado {
-    fn tras(antes: Option<Estado>, resultado: Resultado, seguro: bool, t: i64) -> Estado {
+    fn tras(antes: Option<Estado>, nota: NotaDeFsrs, t: i64) -> Estado {
         // ADR-0004
         let siguientes = FSRS
             .next_states_with_elapsed_days(antes.map(|e| e.memoria), 0.9, antes.map_or(0.0, |e| e.dias_hasta(t)))
             .expect("con los parámetros por defecto, FSRS da siempre una memoria finita");
-        let siguiente = match (resultado, seguro) {
-            (Resultado::Acierto, true) => siguientes.good,
-            (Resultado::Acierto, false) => siguientes.hard,
-            _ => siguientes.again,
+        let siguiente = match nota {
+            NotaDeFsrs::Good => siguientes.good,
+            NotaDeFsrs::Hard => siguientes.hard,
+            NotaDeFsrs::Again => siguientes.again,
         };
-        Estado { memoria: siguiente.memory, ultima: t, fallada: resultado != Resultado::Acierto }
+        Estado { memoria: siguiente.memory, ultima: t, fallada: nota == NotaDeFsrs::Again }
     }
 
     fn dias_hasta(&self, t: i64) -> f32 {
@@ -247,21 +261,19 @@ pub struct Correccion {
     pub vuelve: String,
 }
 
-pub fn corregir(q: &PreguntaDeSesion, opcion: Option<u32>, seguro: bool, ahora: Timestamp) -> Correccion {
+pub fn corregir(q: &PreguntaDeSesion, opcion: Option<u32>, ahora: Timestamp) -> Correccion {
     let resultado = match opcion {
         None => Resultado::Blanco,
         Some(o) if o == q.correcta => Resultado::Acierto,
         Some(_) => Resultado::Fallo,
     };
-    let seguro = seguro && opcion.is_some();
     Correccion {
-        vuelve: match (resultado, seguro) {
-            (Resultado::Acierto, true) => &q.vuelve_tras_seguro,
-            (Resultado::Acierto, false) => &q.vuelve_tras_dudo,
-            _ => &q.vuelve_tras_fallo,
+        vuelve: match resultado {
+            Resultado::Acierto => &q.vuelve_tras_acierto,
+            Resultado::Fallo | Resultado::Blanco => &q.vuelve_tras_fallo,
         }
         .clone(),
-        respuesta: Respuesta { id: q.id.clone(), ts: ahora, resultado, seguro },
+        respuesta: Respuesta { id: q.id.clone(), ts: ahora, resultado },
     }
 }
 
@@ -272,6 +284,14 @@ pub fn restante(limite: f64, ahora: f64) -> u32 {
 type Estados<'a> = std::collections::HashMap<&'a str, Estado>;
 
 fn estados<'a>(banco: &'a [Pregunta], historial: &[Respuesta]) -> Estados<'a> {
+    recorrer(banco, historial, |_, _| {})
+}
+
+fn recorrer<'a>(
+    banco: &'a [Pregunta],
+    historial: &[Respuesta],
+    mut en_cada: impl FnMut(Option<Estado>, &Respuesta),
+) -> Estados<'a> {
     let ids: std::collections::HashSet<&str> = banco.iter().map(|q| q.id.as_str()).collect();
     let mut ordenado: Vec<&Respuesta> = historial.iter().collect();
     ordenado.sort_by_key(|r| r.ts);
@@ -280,8 +300,9 @@ fn estados<'a>(banco: &'a [Pregunta], historial: &[Respuesta]) -> Estados<'a> {
         let Some(&id) = ids.get(r.id.as_str()) else {
             continue;
         };
-        let despues = Estado::tras(estado.get(id).copied(), r.resultado, r.seguro, r.ts.as_second());
-        estado.insert(id, despues);
+        let antes = estado.get(id).copied();
+        en_cada(antes, r);
+        estado.insert(id, Estado::tras(antes, nota_de(r.resultado), r.ts.as_second()));
     }
     estado
 }
@@ -422,8 +443,7 @@ pub struct PreguntaDeSesion {
     pub correcta: u32,
     pub probabilidad: String,
     pub vuelve: String,
-    pub vuelve_tras_seguro: String,
-    pub vuelve_tras_dudo: String,
+    pub vuelve_tras_acierto: String,
     pub vuelve_tras_fallo: String,
     pub pagina: Option<Pagina>,
     pub copiar: String,
@@ -487,7 +507,7 @@ fn de_la_ronda(
     azar: &mut Azar,
 ) -> PreguntaDeSesion {
     let antes = estado.get(q.id.as_str()).copied();
-    let vuelve_tras = |resultado, seguro| Estado::tras(antes, resultado, seguro, ahora).vuelve(ahora, examen.retencion);
+    let vuelve_tras = |resultado| Estado::tras(antes, nota_de(resultado), ahora).vuelve(ahora, examen.retencion);
     let mut opciones: Vec<Opcion> = std::iter::once(&q.correcta).chain(&q.distractores).cloned().collect();
     azar.barajar(&mut opciones);
     PreguntaDeSesion {
@@ -500,9 +520,8 @@ fn de_la_ronda(
         opciones,
         probabilidad: en_porcentaje(antes.as_ref(), ahora),
         vuelve: antes.map_or(OTRA_SESION.into(), |e| e.vuelve(ahora, examen.retencion)),
-        vuelve_tras_seguro: vuelve_tras(Resultado::Acierto, true),
-        vuelve_tras_dudo: vuelve_tras(Resultado::Acierto, false),
-        vuelve_tras_fallo: vuelve_tras(Resultado::Fallo, false),
+        vuelve_tras_acierto: vuelve_tras(Resultado::Acierto),
+        vuelve_tras_fallo: vuelve_tras(Resultado::Fallo),
         pagina: paginas.de(q).map(Pagina::new),
     }
 }
@@ -671,7 +690,7 @@ pub struct Cierre {
     pub preguntas: u32,
     pub resultados: Vec<Resultado>,
     #[serde(default)]
-    pub desarrollo: Vec<Option<desarrollo::NotaDeDesarrollo>>,
+    pub desarrollo: Vec<Option<NotaDeFsrs>>,
 }
 
 #[derive(Serialize, Tsify, PartialEq, Debug)]
@@ -708,9 +727,9 @@ pub fn nota_del_simulacro(cierre: &Cierre, examen: &Examen) -> NotaDelSimulacro 
             .iter()
             .map(|n| {
                 n.map(|n| match n {
-                    desarrollo::NotaDeDesarrollo::Again => 0.0,
-                    desarrollo::NotaDeDesarrollo::Hard => por_pregunta / 2.0,
-                    desarrollo::NotaDeDesarrollo::Good => por_pregunta,
+                    NotaDeFsrs::Again => 0.0,
+                    NotaDeFsrs::Hard => por_pregunta / 2.0,
+                    NotaDeFsrs::Good => por_pregunta,
                 })
             })
             .sum::<Option<f64>>()
@@ -740,7 +759,7 @@ pub fn tarjeta(examen: &Examen, banco: &[Pregunta], historial: &[Respuesta], obj
     let (sabes, no_sabes, sin_ver) = cuenta(examen, banco, historial, ahora);
     let n = sabes + no_sabes + sin_ver;
     let total = n.max(1) as f64;
-    let tasa = acierto_de_una_duda(examen, historial, no_sabes, sin_ver);
+    let tasa = acierto_en_lo_que_no_sabes(examen, banco, historial, no_sabes, sin_ver);
     let p = |s: u32, acierto| probabilidad(s as f64 / total, acierto, objetivo, examen);
     let mut meta = sabes;
     while meta < n && p(meta, None).max(p(meta, Some(tasa))) < META {
@@ -774,12 +793,17 @@ pub fn tarjeta(examen: &Examen, banco: &[Pregunta], historial: &[Respuesta], obj
 }
 
 // ADR-0008
-fn acierto_de_una_duda(examen: &Examen, historial: &[Respuesta], no_sabes: u32, sin_ver: u32) -> f64 {
+fn acierto_en_lo_que_no_sabes(examen: &Examen, banco: &[Pregunta], historial: &[Respuesta], no_sabes: u32, sin_ver: u32) -> f64 {
     let a_ciegas = 1.0 / examen.opciones as f64;
-    let dudas = historial.iter().filter(|r| !r.seguro && r.resultado != Resultado::Blanco).count();
-    let aciertos = historial.iter().filter(|r| !r.seguro && r.resultado == Resultado::Acierto).count();
-    let dudo = if dudas == 0 { a_ciegas } else { aciertos as f64 / dudas as f64 };
-    (no_sabes as f64 * dudo + sin_ver as f64 * a_ciegas) / (no_sabes + sin_ver).max(1) as f64
+    let (mut vencidas, mut aciertos) = (0, 0);
+    recorrer(banco, historial, |antes, r| {
+        if r.resultado != Resultado::Blanco && antes.is_some_and(|e| e.vencida(r.ts.as_second(), examen.retencion)) {
+            vencidas += 1;
+            aciertos += (r.resultado == Resultado::Acierto) as u32;
+        }
+    });
+    let en_vencidas = if vencidas == 0 { a_ciegas } else { aciertos as f64 / vencidas as f64 };
+    (no_sabes as f64 * en_vencidas + sin_ver as f64 * a_ciegas) / (no_sabes + sin_ver).max(1) as f64
 }
 
 const META: f64 = 0.95;
@@ -870,13 +894,13 @@ mod tests {
         (0..n).map(|i| pregunta(&format!("q{i}"), &format!("c{i}"))).collect()
     }
 
-    fn historial_de(respuestas: &[(usize, bool, bool)]) -> Vec<Respuesta> {
+    fn historial_de(respuestas: &[(usize, bool)]) -> Vec<Respuesta> {
         respuestas
             .iter()
             .enumerate()
-            .map(|(k, &(i, acierto, seguro))| {
+            .map(|(k, &(i, acierto))| {
                 let ts = format!("1970-01-01T{:02}:{:02}:00Z", k / 60, k % 60);
-                respuesta(&format!("q{i}"), &ts, acierto, seguro)
+                respuesta(&format!("q{i}"), &ts, acierto)
             })
             .collect()
     }
@@ -900,23 +924,21 @@ mod tests {
     }
 
     #[test]
-    fn una_duda_acierta_con_el_porcentaje_de_dudo_en_lo_que_viste_y_a_ciegas_en_lo_que_no() {
-        let h = historial_de(&[(0, true, true), (1, false, false), (2, true, false)]);
-        let t = tarjeta(&LN, &banco_de(10), &h, 5.0, TRAS);
-        assert_eq!((t.sabes, t.no_sabes, t.sin_ver), (2, 1, 7));
-        cerca(acierto_de_una_duda(&LN, &h, 1, 7), 9.0 / 32.0);
+    fn lo_que_no_sabes_acierta_con_tu_porcentaje_en_las_vencidas_y_lo_no_visto_a_ciegas() {
+        let h = historial_de(&[(0, false), (0, true), (1, false), (1, false), (2, true), (2, true)]);
+        cerca(acierto_en_lo_que_no_sabes(&LN, &banco_de(3), &h, 1, 1), (0.5 + 0.25) / 2.0);
     }
 
     #[test]
-    fn la_tarjeta_sigue_la_forma_de_las_dudas_con_la_probabilidad_mas_alta() {
-        let respuestas: Vec<_> = (0..10).map(|i| (i, true, true)).chain((10..20).map(|i| (i, false, false))).collect();
+    fn la_tarjeta_sigue_la_forma_de_contestar_lo_que_no_sabes_con_la_probabilidad_mas_alta() {
+        let respuestas: Vec<_> = (0..10).map(|i| (i, true)).chain((10..20).map(|i| (i, false))).collect();
         let t = tarjeta(&LN, &banco_de(20), &historial_de(&respuestas), 5.0, TRAS);
-        assert_eq!(t.hoy, 59);
+        assert_eq!(t.hoy, 68);
     }
 
     #[test]
     fn el_camino_cuenta_las_preguntas_para_un_95_y_las_sesiones_salen_del_ritmo() {
-        let h = historial_de(&[(0, true, true), (1, true, true), (2, true, true), (3, true, true)]);
+        let h = historial_de(&[(0, true), (1, true), (2, true), (3, true)]);
         let t = tarjeta(&LN, &banco_de(20), &h, 10.0, TRAS);
         assert_eq!((t.sabes, t.meta), (4, 20));
         assert_eq!(t.sesiones, "≈2 sesiones");
@@ -924,14 +946,14 @@ mod tests {
 
     #[test]
     fn una_sola_sesion_va_en_singular() {
-        let respuestas: Vec<_> = (0..19).map(|i| (i, true, true)).collect();
+        let respuestas: Vec<_> = (0..19).map(|i| (i, true)).collect();
         let t = tarjeta(&LN, &banco_de(20), &historial_de(&respuestas), 10.0, TRAS);
         assert_eq!(t.sesiones, "≈1 sesión");
     }
 
     #[test]
     fn el_ritmo_cuenta_solo_las_60_ultimas_respuestas() {
-        let respuestas: Vec<_> = (0..50).map(|i| (i, true, true)).chain((0..50).map(|_| (0, true, true))).collect();
+        let respuestas: Vec<_> = (0..50).map(|i| (i, true)).chain((0..50).map(|_| (0, true))).collect();
         let t = tarjeta(&LN, &banco_de(100), &historial_de(&respuestas), 10.0, TRAS);
         assert_eq!((t.sabes, t.meta), (50, 100));
         assert_eq!(t.sesiones, "≈25 sesiones");
@@ -939,7 +961,7 @@ mod tests {
 
     #[test]
     fn con_un_95_hoy_no_faltan_preguntas_ni_sesiones() {
-        let respuestas: Vec<_> = (0..20).map(|i| (i, true, true)).collect();
+        let respuestas: Vec<_> = (0..20).map(|i| (i, true)).collect();
         let t = tarjeta(&LN, &banco_de(20), &historial_de(&respuestas), 5.0, TRAS);
         assert_eq!((t.sabes, t.meta, t.hoy), (20, 20, 100));
         assert_eq!(t.sesiones, "✓");
@@ -947,15 +969,15 @@ mod tests {
 
     #[test]
     fn sin_ritmo_las_sesiones_no_se_pueden_calcular() {
-        let t = tarjeta(&LN, &banco_de(20), &historial_de(&[(0, false, true)]), 10.0, TRAS);
+        let t = tarjeta(&LN, &banco_de(20), &historial_de(&[(0, false)]), 10.0, TRAS);
         assert_eq!((t.sabes, t.meta), (0, 20));
         assert_eq!(t.sesiones, "? sesiones");
     }
 
     #[test]
     fn sabes_es_una_pregunta_vista_y_no_vencida() {
-        let mut h = historial_de(&[(0, true, true), (0, true, false), (1, true, true), (1, false, true)]);
-        h.push(respuesta("x", "1970-01-01T01:00:00Z", true, true));
+        let mut h = historial_de(&[(0, true), (0, true), (1, true), (1, false)]);
+        h.push(respuesta("x", "1970-01-01T01:00:00Z", true));
         let t = tarjeta(&LN, &banco_de(3), &h, 5.0, TRAS);
         assert_eq!((t.sabes, t.no_sabes, t.sin_ver), (1, 1, 1));
         let t = tarjeta(&LN, &banco_de(3), &h, 5.0, 30 * 86_400);
@@ -965,7 +987,7 @@ mod tests {
     #[test]
     fn una_duda_sin_historial_acierta_a_ciegas_con_las_opciones_del_examen() {
         let asn = Examen { preguntas: 35, opciones: 3, minutos: 45, penalizacion: 0.0, ..LN };
-        cerca(acierto_de_una_duda(&asn, &[], 0, 20), 1.0 / 3.0);
+        cerca(acierto_en_lo_que_no_sabes(&asn, &[], &[], 0, 20), 1.0 / 3.0);
     }
 
     #[test]
@@ -1013,9 +1035,9 @@ mod tests {
 
     #[test]
     fn la_nota_de_un_simulacro_mixto_escala_el_test_a_su_peso_y_suma_el_desarrollo() {
-        use desarrollo::NotaDeDesarrollo::*;
+        use NotaDeFsrs::*;
         let ps = Examen { penalizacion: 0.5, pesos: Pesos { test: 5.0, desarrollo: 5.0 }, ..LN };
-        let mixto = |desarrollo: Vec<Option<desarrollo::NotaDeDesarrollo>>| Cierre {
+        let mixto = |desarrollo: Vec<Option<NotaDeFsrs>>| Cierre {
             preguntas: 4,
             resultados: vec![Resultado::Acierto, Resultado::Acierto, Resultado::Acierto, Resultado::Fallo],
             desarrollo,
@@ -1065,7 +1087,7 @@ mod tests {
     #[test]
     fn una_pregunta_del_simulacro_da_su_probabilidad_y_no_la_de_sus_hermanas() {
         let banco = [pregunta("a1", "a"), pregunta("a2", "a")];
-        let historial = [respuesta("a1", &minuto(0, 0), true, true)];
+        let historial = [respuesta("a1", &minuto(0, 0), true)];
         let ahora = minuto(0, 0).parse::<Timestamp>().unwrap().as_second();
         let s = simulacro(&datos(&banco, &historial), ahora, &mut Azar::new(1));
         let probabilidad = |id: &str| s.preguntas.iter().find(|q| q.id == id).unwrap().probabilidad.clone();
@@ -1201,9 +1223,9 @@ mod tests {
         assert!(serde_json::from_str::<PreguntaDeDesarrollo>(caso).is_err());
     }
 
-    pub(crate) fn respuesta(id: &str, ts: &str, acierto: bool, seguro: bool) -> Respuesta {
+    pub(crate) fn respuesta(id: &str, ts: &str, acierto: bool) -> Respuesta {
         let resultado = if acierto { Resultado::Acierto } else { Resultado::Fallo };
-        Respuesta { id: id.into(), ts: ts.parse().unwrap(), resultado, seguro }
+        Respuesta { id: id.into(), ts: ts.parse().unwrap(), resultado }
     }
 
     #[test]
@@ -1257,8 +1279,7 @@ mod tests {
     #[test]
     fn cada_tema_y_cada_apartado_cuentan_las_preguntas_que_sabes() {
         let (examen, banco, conceptos) = temario();
-        let historial =
-            [respuesta("b1", "2026-01-01T00:00:00Z", true, true), respuesta("c1", "2026-01-01T00:00:00Z", false, false)];
+        let historial = [respuesta("b1", "2026-01-01T00:00:00Z", true), respuesta("c1", "2026-01-01T00:00:00Z", false)];
         let Inicio::Listo { temas, .. } = inicio(&examen, &banco, &conceptos, &historial, None, 5.0, TRAS) else { panic!() };
         assert_eq!(temas.iter().map(|t| (t.sabes, t.preguntas)).collect::<Vec<_>>(), [(0, 1), (1, 3)]);
         assert_eq!(temas[1].apartados.iter().map(|a| (a.sabes, a.preguntas)).collect::<Vec<_>>(), [(1, 2), (0, 1)]);
@@ -1319,7 +1340,7 @@ mod tests {
     #[test]
     fn la_pregunta_muestra_su_probabilidad_de_acierto_que_baja_con_el_tiempo() {
         let banco = [pregunta("a1", "a")];
-        let historial = [respuesta("a1", "2026-11-04T12:00:00Z", true, true)];
+        let historial = [respuesta("a1", "2026-11-04T12:00:00Z", true)];
         let probabilidad = |ahora| la_pregunta(&banco, &historial, ahora).probabilidad;
         assert_eq!(probabilidad("2026-11-04T12:00:00Z"), "100 %");
         assert_eq!(probabilidad("2026-11-09T06:40:00Z"), "90 %");
@@ -1353,7 +1374,7 @@ mod tests {
     }
 
     fn fallos(banco: &[Pregunta]) -> Vec<Respuesta> {
-        banco.iter().enumerate().map(|(i, q)| respuesta(&q.id, &minuto(i as i64, 0), false, false)).collect()
+        banco.iter().enumerate().map(|(i, q)| respuesta(&q.id, &minuto(i as i64, 0), false)).collect()
     }
 
     #[test]
@@ -1379,12 +1400,12 @@ mod tests {
             .enumerate()
             .flat_map(|(i, q)| {
                 [
-                    respuesta(&q.id, &format!("2026-11-03T11:{i:02}:00Z"), false, false),
-                    respuesta(&q.id, &format!("2026-11-03T11:{i:02}:30Z"), true, true),
+                    respuesta(&q.id, &format!("2026-11-03T11:{i:02}:00Z"), false),
+                    respuesta(&q.id, &format!("2026-11-03T11:{i:02}:30Z"), true),
                 ]
             })
             .collect();
-        historial.extend(fallados.iter().enumerate().map(|(i, q)| respuesta(&q.id, &minuto(40, i as i64), false, false)));
+        historial.extend(fallados.iter().enumerate().map(|(i, q)| respuesta(&q.id, &minuto(40, i as i64), false)));
         let banco = [fallados.clone(), vencidos.clone(), sin_ver].concat();
         assert_eq!(de_la_sesion(&banco, &historial), ids(&[fallados, vencidos[..9].to_vec()].concat()));
     }
@@ -1395,7 +1416,7 @@ mod tests {
         let sin_ver = conceptos("s", 2);
         let al_dia = conceptos("d", 20);
         let mut historial = fallos(&vencidos);
-        historial.extend(al_dia.iter().enumerate().map(|(i, q)| respuesta(&q.id, &minuto(55, i as i64), true, true)));
+        historial.extend(al_dia.iter().enumerate().map(|(i, q)| respuesta(&q.id, &minuto(55, i as i64), true)));
         let banco = [vencidos.clone(), sin_ver.clone(), al_dia.clone()].concat();
         assert_eq!(de_la_sesion(&banco, &historial), ids(&[vencidos, sin_ver, al_dia[..8].to_vec()].concat()));
     }
@@ -1412,7 +1433,7 @@ mod tests {
     #[test]
     fn una_pregunta_fallada_vuelve_aunque_su_hermana_este_al_dia() {
         let banco = [pregunta("a1", "a"), pregunta("a2", "a")];
-        let historial = [respuesta("a2", &minuto(0, 0), true, true), respuesta("a1", &minuto(1, 0), false, false)];
+        let historial = [respuesta("a2", &minuto(0, 0), true), respuesta("a1", &minuto(1, 0), false)];
         let ahora = AHORA.parse::<Timestamp>().unwrap().as_second();
         for semilla in 0..20 {
             let q = sesion(&LN, &banco, &[], &historial, ahora, &mut Azar::new(semilla)).remove(0);
@@ -1423,7 +1444,7 @@ mod tests {
     #[test]
     fn una_hermana_sin_ver_entra_antes_que_un_concepto_sin_ver() {
         let banco = [vec![pregunta("a1", "a"), pregunta("a2", "a")], conceptos("b", 12)].concat();
-        let historial = [respuesta("a1", &minuto(59, 0), true, true)];
+        let historial = [respuesta("a1", &minuto(59, 0), true)];
         let ahora = AHORA.parse::<Timestamp>().unwrap().as_second();
         for semilla in 0..20 {
             let s = sesion(&LN, &banco, &[], &historial, ahora, &mut Azar::new(semilla));
@@ -1436,7 +1457,7 @@ mod tests {
     fn con_300_conceptos_acertados_en_el_mismo_minuto_salen_los_12_que_vencen_antes() {
         let banco = conceptos("c", 300);
         let historial: Vec<Respuesta> =
-            banco.iter().enumerate().map(|(i, q)| respuesta(&q.id, &minuto(0, i as i64 / 5), true, true)).collect();
+            banco.iter().enumerate().map(|(i, q)| respuesta(&q.id, &minuto(0, i as i64 / 5), true)).collect();
         let ahora = minuto(5, 0).parse::<Timestamp>().unwrap().as_second();
         let sesion = sesion(&LN, &banco, &[], &historial, ahora, &mut Azar::new(1));
         let mut indices: Vec<usize> = sesion.iter().map(|q| q.concepto[1..].parse().unwrap()).collect();
@@ -1459,7 +1480,7 @@ mod tests {
     #[test]
     fn la_pregunta_da_las_opciones_al_azar_y_la_correcta() {
         let banco = [pregunta("a1", "a")];
-        let historial = [respuesta("a1", &minuto(0, 0), true, true)];
+        let historial = [respuesta("a1", &minuto(0, 0), true)];
         let q = &sesion(&LN, &banco, &[], &historial, 0, &mut Azar::new(3))[0];
         assert_eq!(q.opciones[q.correcta as usize], opcion("sí"));
         let mut opciones = textos(&q.opciones);
@@ -1471,31 +1492,20 @@ mod tests {
     fn corregir_compara_la_opcion_con_la_correcta_y_sin_opcion_es_en_blanco() {
         let q = &sesion(&LN, &[pregunta("a1", "a")], &[], &[], 0, &mut Azar::new(3))[0];
         let otra = (q.correcta + 1) % 4;
-        let r = corregir(q, Some(q.correcta), true, "2026-11-04T12:41:22Z".parse().unwrap()).respuesta;
-        assert_eq!(
-            r,
-            Respuesta {
-                id: "a1".into(),
-                ts: "2026-11-04T12:41:22Z".parse().unwrap(),
-                resultado: Resultado::Acierto,
-                seguro: true
-            }
-        );
-        assert_eq!(corregir(q, Some(otra), false, Timestamp::UNIX_EPOCH).respuesta.resultado, Resultado::Fallo);
-        let blanco = corregir(q, None, true, Timestamp::UNIX_EPOCH).respuesta;
-        assert_eq!((blanco.resultado, blanco.seguro), (Resultado::Blanco, false));
+        let r = corregir(q, Some(q.correcta), "2026-11-04T12:41:22Z".parse().unwrap()).respuesta;
+        assert_eq!(r, Respuesta { id: "a1".into(), ts: "2026-11-04T12:41:22Z".parse().unwrap(), resultado: Resultado::Acierto });
+        assert_eq!(corregir(q, Some(otra), Timestamp::UNIX_EPOCH).respuesta.resultado, Resultado::Fallo);
+        assert_eq!(corregir(q, None, Timestamp::UNIX_EPOCH).respuesta.resultado, Resultado::Blanco);
     }
 
     #[test]
     fn corregir_dice_cuando_vuelve_la_pregunta() {
         let q = &sesion(&LN, &[pregunta("a1", "a")], &[], &[], 0, &mut Azar::new(3))[0];
         let otra = (q.correcta + 1) % 4;
-        let vuelve = |opcion, seguro| corregir(q, opcion, seguro, Timestamp::UNIX_EPOCH).vuelve;
-        assert_eq!(vuelve(Some(q.correcta), true), "vuelve en 5 días");
-        assert_eq!(vuelve(Some(q.correcta), false), "vuelve en 14 horas");
-        assert_eq!(vuelve(Some(otra), true), OTRA_SESION);
-        assert_eq!(vuelve(Some(otra), false), OTRA_SESION);
-        assert_eq!(vuelve(None, true), OTRA_SESION);
+        let vuelve = |opcion| corregir(q, opcion, Timestamp::UNIX_EPOCH).vuelve;
+        assert_eq!(vuelve(Some(q.correcta)), "vuelve en 5 días");
+        assert_eq!(vuelve(Some(otra)), OTRA_SESION);
+        assert_eq!(vuelve(None), OTRA_SESION);
     }
 
     #[test]
@@ -1506,12 +1516,14 @@ mod tests {
     }
 
     #[test]
-    fn una_pregunta_en_blanco_queda_fallada_y_no_cuenta_como_duda() {
-        let mut h = historial_de(&[(0, true, true), (1, true, false)]);
-        h.push(Respuesta { resultado: Resultado::Blanco, ..respuesta("q0", "1970-01-01T01:00:00Z", false, false) });
-        let t = tarjeta(&LN, &banco_de(2), &h, 5.0, TRAS);
+    fn una_pregunta_en_blanco_queda_fallada_y_no_cuenta_en_el_porcentaje_de_las_vencidas() {
+        let blanco = |id, ts| Respuesta { resultado: Resultado::Blanco, ..respuesta(id, ts, false) };
+        let mut h = historial_de(&[(0, false), (0, true), (1, true)]);
+        h.push(blanco("q0", "1970-01-01T00:00:30Z"));
+        h.push(blanco("q1", "1970-01-01T00:02:30Z"));
+        let t = tarjeta(&LN, &banco_de(2), &h, 5.0, 180);
         assert_eq!((t.sabes, t.no_sabes), (1, 1));
-        cerca(acierto_de_una_duda(&LN, &h, 1, 0), 1.0);
+        cerca(acierto_en_lo_que_no_sabes(&LN, &banco_de(2), &h, 1, 0), 1.0);
     }
 
     fn guardado(guardada: i64, ids: &[&str], resultados: &[Option<Resultado>]) -> Guardado {
@@ -1562,7 +1574,7 @@ mod tests {
     fn el_simulacro_restaurado_lleva_sus_respuestas_fuera_del_historial() {
         let banco = [pregunta("a1", "a"), pregunta("b1", "b")];
         let mut g = guardado(1, &["a1", "b1"], &[Some(Resultado::Acierto)]);
-        let respuestas = vec![respuesta("a1", "1970-01-01T00:00:05Z", true, true)];
+        let respuestas = vec![respuesta("a1", "1970-01-01T00:00:05Z", true)];
         let ronda = g.ronda.as_mut().unwrap();
         ronda.simulacro = true;
         ronda.respuestas = respuestas.clone();
@@ -1587,8 +1599,8 @@ mod tests {
 
     #[test]
     fn la_union_de_2_historiales_va_en_orden_de_hora_sin_repeticiones() {
-        let pc = [respuesta("a1", "2026-01-01T10:00:00Z", true, true), respuesta("b1", "2026-01-01T12:00:00Z", false, true)];
-        let movil = [respuesta("c1", "2026-01-01T11:00:00Z", true, false), pc[1].clone()];
+        let pc = [respuesta("a1", "2026-01-01T10:00:00Z", true), respuesta("b1", "2026-01-01T12:00:00Z", false)];
+        let movil = [respuesta("c1", "2026-01-01T11:00:00Z", true), pc[1].clone()];
         let u = unir(&pc, &movil);
         assert_eq!(u.iter().map(|r| r.id.as_str()).collect::<Vec<_>>(), ["a1", "c1", "b1"]);
         assert_eq!(unir(&movil, &pc), u);

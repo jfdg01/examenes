@@ -1,6 +1,6 @@
 <script lang="ts">
   import * as nucleo from "./nucleo/nucleo.js";
-  import type { Columnas, Datos, Edicion, Guardado, Hecha, LineaDeDesarrollo, Nota, NotaDeDesarrollo, Pagina, Par, PreguntaDeDesarrolloDeSesion, PreguntaDeSesion, Respuesta, Resultado, Ronda } from "./nucleo/nucleo.js";
+  import type { Columnas, Datos, Edicion, Guardado, Hecha, LineaDeDesarrollo, Nota, NotaDeFsrs, Pagina, Par, PreguntaDeDesarrolloDeSesion, PreguntaDeSesion, Respuesta, Resultado, Ronda } from "./nucleo/nucleo.js";
   import { aviso, type Marca } from "./Cuadricula.svelte";
   import Desarrollo from "./Desarrollo.svelte";
   import DesarrolloDelSimulacro from "./DesarrolloDelSimulacro.svelte";
@@ -233,8 +233,8 @@
     guardar();
   }
 
-  async function contestar(opcion: number | null, seguro: boolean) {
-    const correccion = nucleo.corregir(q, opcion, seguro, Date.now());
+  async function contestar(opcion: number | null) {
+    const correccion = nucleo.corregir(q, opcion, Date.now());
     const respuesta = correccion.respuesta;
     elecciones[i] = { opcion, correccion };
     ronda = { estado: "Pregunta", contestada: true };
@@ -272,7 +272,7 @@
   let desarrolloDelSimulacro = $state.raw<PreguntaDeDesarrolloDeSesion[]>([]);
   let textosDelSimulacro = $state<string[]>([]);
   let tsDelSimulacro: string[] = [];
-  let notasDelSimulacro = $state<(NotaDeDesarrollo | undefined)[]>([]);
+  let notasDelSimulacro = $state<(NotaDeFsrs | undefined)[]>([]);
   let desarrolloEntregado = false;
   let enDesarrollo = $state(-1);
   const nota = $derived(
@@ -297,7 +297,7 @@
     textosDelSimulacro[enDesarrollo] = texto;
     guardarLuego();
   }
-  function corregirDelSimulacro(k: number, n: NotaDeDesarrollo) {
+  function corregirDelSimulacro(k: number, n: NotaDeFsrs) {
     notasDelSimulacro[k] = n;
     alDesarrollo([nucleo.corregir_respuesta(desarrolloDelSimulacro[k].id, tsDelSimulacro[k], n, Date.now())]);
   }

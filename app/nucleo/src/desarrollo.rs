@@ -4,14 +4,7 @@ use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
 
-use crate::{Azar, Concepto, Estado, Examen, OTRA_SESION, Pagina, Par, PreguntaDeDesarrollo, Resultado, en_porcentaje};
-
-#[derive(Deserialize, Serialize, Tsify, Clone, Copy, PartialEq, Debug)]
-pub enum NotaDeDesarrollo {
-    Again,
-    Hard,
-    Good,
-}
+use crate::{Azar, Concepto, Estado, Examen, NotaDeFsrs, OTRA_SESION, Pagina, Par, PreguntaDeDesarrollo, en_porcentaje};
 
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
 #[serde(untagged)]
@@ -35,7 +28,7 @@ pub struct CorreccionDeDesarrollo {
     pub id: String,
     #[tsify(type = "string")]
     pub ts: Timestamp,
-    pub nota: NotaDeDesarrollo,
+    pub nota: NotaDeFsrs,
     #[tsify(type = "string")]
     pub corregida: Timestamp,
 }
@@ -56,7 +49,7 @@ impl LineaDeDesarrollo {
     }
 }
 
-pub fn calificar(id: &str, texto: &str, nota: NotaDeDesarrollo, ahora: Timestamp) -> Vec<LineaDeDesarrollo> {
+pub fn calificar(id: &str, texto: &str, nota: NotaDeFsrs, ahora: Timestamp) -> Vec<LineaDeDesarrollo> {
     let respuesta = (!texto.trim().is_empty())
         .then(|| LineaDeDesarrollo::Respuesta(RespuestaDeDesarrollo { id: id.into(), ts: ahora, texto: texto.into() }));
     let correccion = LineaDeDesarrollo::Correccion(CorreccionDeDesarrollo { id: id.into(), ts: ahora, nota, corregida: ahora });
@@ -87,19 +80,10 @@ fn estados<'a>(desarrollo: &'a [PreguntaDeDesarrollo], historial: &[LineaDeDesar
         let Some(q) = desarrollo.iter().find(|q| q.id == id) else {
             continue;
         };
-        let (resultado, seguro) = como_respuesta(c.nota);
-        let despues = Estado::tras(estado.get(q.id.as_str()).copied(), resultado, seguro, ts.as_second());
+        let despues = Estado::tras(estado.get(q.id.as_str()).copied(), c.nota, ts.as_second());
         estado.insert(q.id.as_str(), despues);
     }
     estado
-}
-
-fn como_respuesta(nota: NotaDeDesarrollo) -> (Resultado, bool) {
-    match nota {
-        NotaDeDesarrollo::Again => (Resultado::Fallo, false),
-        NotaDeDesarrollo::Hard => (Resultado::Acierto, false),
-        NotaDeDesarrollo::Good => (Resultado::Acierto, true),
-    }
 }
 
 #[derive(Serialize, Deserialize, Tsify, Clone, PartialEq, Debug)]
@@ -210,12 +194,12 @@ pub fn cifra_de_desarrollo(
 
 pub fn responder(id: &str, texto: &str, ahora: Timestamp) -> Vec<LineaDeDesarrollo> {
     if texto.trim().is_empty() {
-        return calificar(id, texto, NotaDeDesarrollo::Again, ahora);
+        return calificar(id, texto, NotaDeFsrs::Again, ahora);
     }
     vec![LineaDeDesarrollo::Respuesta(RespuestaDeDesarrollo { id: id.into(), ts: ahora, texto: texto.into() })]
 }
 
-pub fn corregir_respuesta(id: &str, ts: Timestamp, nota: NotaDeDesarrollo, ahora: Timestamp) -> LineaDeDesarrollo {
+pub fn corregir_respuesta(id: &str, ts: Timestamp, nota: NotaDeFsrs, ahora: Timestamp) -> LineaDeDesarrollo {
     LineaDeDesarrollo::Correccion(CorreccionDeDesarrollo { id: id.into(), ts, nota, corregida: ahora })
 }
 
@@ -293,10 +277,7 @@ fn de_la_ronda(
         }
     };
     let antes = estado.get(q.id.as_str()).copied();
-    let vuelve_tras = |nota| {
-        let (resultado, seguro) = como_respuesta(nota);
-        Estado::tras(antes, resultado, seguro, ahora).vuelve(ahora, examen.retencion)
-    };
+    let vuelve_tras = |nota| Estado::tras(antes, nota, ahora).vuelve(ahora, examen.retencion);
     PreguntaDeDesarrolloDeSesion {
         id: q.id.clone(),
         apartado: examen.apartados.get(&q.apartado).unwrap_or(&q.apartado).clone(),
@@ -305,9 +286,9 @@ fn de_la_ronda(
         puntos: q.puntos.iter().map(punto).collect(),
         probabilidad: en_porcentaje(antes.as_ref(), ahora),
         vuelve: antes.map_or(OTRA_SESION.into(), |e| e.vuelve(ahora, examen.retencion)),
-        vuelve_tras_again: vuelve_tras(NotaDeDesarrollo::Again),
-        vuelve_tras_hard: vuelve_tras(NotaDeDesarrollo::Hard),
-        vuelve_tras_good: vuelve_tras(NotaDeDesarrollo::Good),
+        vuelve_tras_again: vuelve_tras(NotaDeFsrs::Again),
+        vuelve_tras_hard: vuelve_tras(NotaDeFsrs::Hard),
+        vuelve_tras_good: vuelve_tras(NotaDeFsrs::Good),
     }
 }
 
@@ -425,7 +406,7 @@ mod tests {
         Timestamp::from_second(s).unwrap()
     }
 
-    fn corregida(id: &str, ts: i64, nota: NotaDeDesarrollo, corregida: i64) -> Vec<LineaDeDesarrollo> {
+    fn corregida(id: &str, ts: i64, nota: NotaDeFsrs, corregida: i64) -> Vec<LineaDeDesarrollo> {
         vec![
             LineaDeDesarrollo::Respuesta(RespuestaDeDesarrollo { id: id.into(), ts: hora(ts), texto: "mi texto".into() }),
             LineaDeDesarrollo::Correccion(CorreccionDeDesarrollo {
@@ -458,8 +439,7 @@ mod tests {
         let antes = de_la_sesion(&[], &banco_de(1), DIA).remove(0);
         assert_eq!(antes.vuelve, OTRA_SESION);
         assert_eq!(antes.vuelve_tras_again, OTRA_SESION);
-        for (nota, tras) in [(NotaDeDesarrollo::Hard, &antes.vuelve_tras_hard), (NotaDeDesarrollo::Good, &antes.vuelve_tras_good)]
-        {
+        for (nota, tras) in [(NotaDeFsrs::Hard, &antes.vuelve_tras_hard), (NotaDeFsrs::Good, &antes.vuelve_tras_good)] {
             let despues = de_la_sesion(&corregida("d0", DIA, nota, DIA), &banco_de(1), DIA).remove(0);
             assert_eq!(despues.vuelve, *tras);
         }
@@ -474,7 +454,7 @@ mod tests {
         let c: LineaDeDesarrollo =
             serde_json::from_str(r#"{"id":"d0","ts":"2026-11-04T12:00:00Z","nota":"Hard","corregida":"2026-11-05T09:00:00Z"}"#)
                 .unwrap();
-        assert!(matches!(c, LineaDeDesarrollo::Correccion(CorreccionDeDesarrollo { nota: NotaDeDesarrollo::Hard, .. })));
+        assert!(matches!(c, LineaDeDesarrollo::Correccion(CorreccionDeDesarrollo { nota: NotaDeFsrs::Hard, .. })));
         for mala in [
             r#"{"id":"d0","ts":"2026-11-04T12:00:00Z","nota":"Easy","corregida":"2026-11-05T09:00:00Z"}"#,
             r#"{"id":"d0","ts":"2026-11-04T12:00:00Z"}"#,
@@ -486,10 +466,10 @@ mod tests {
 
     #[test]
     fn una_respuesta_con_texto_guarda_la_respuesta_y_su_correccion_y_sin_texto_solo_la_correccion() {
-        let con = calificar("d0", "SSH cifra", NotaDeDesarrollo::Good, hora(100));
+        let con = calificar("d0", "SSH cifra", NotaDeFsrs::Good, hora(100));
         assert_eq!(
             con,
-            corregida("d0", 100, NotaDeDesarrollo::Good, 100)
+            corregida("d0", 100, NotaDeFsrs::Good, 100)
                 .into_iter()
                 .map(|l| match l {
                     LineaDeDesarrollo::Respuesta(r) =>
@@ -498,16 +478,14 @@ mod tests {
                 })
                 .collect::<Vec<_>>()
         );
-        let sin = calificar("d0", "  \n", NotaDeDesarrollo::Again, hora(100));
-        assert_eq!(sin, corregida("d0", 100, NotaDeDesarrollo::Again, 100)[1..]);
+        let sin = calificar("d0", "  \n", NotaDeFsrs::Again, hora(100));
+        assert_eq!(sin, corregida("d0", 100, NotaDeFsrs::Again, 100)[1..]);
     }
 
     #[test]
     fn la_union_cuenta_una_vez_cada_linea_con_la_misma_clave() {
-        let a = [corregida("d0", 100, NotaDeDesarrollo::Hard, 100), corregida("d1", 50, NotaDeDesarrollo::Good, 50)].concat();
-        let b =
-            [corregida("d0", 100, NotaDeDesarrollo::Hard, 100), corregida("d0", 100, NotaDeDesarrollo::Good, 200)[1..].to_vec()]
-                .concat();
+        let a = [corregida("d0", 100, NotaDeFsrs::Hard, 100), corregida("d1", 50, NotaDeFsrs::Good, 50)].concat();
+        let b = [corregida("d0", 100, NotaDeFsrs::Hard, 100), corregida("d0", 100, NotaDeFsrs::Good, 200)[1..].to_vec()].concat();
         let u = unir_desarrollo(&a, &b);
         assert_eq!(u.len(), 5);
         assert_eq!(u.iter().map(|l| l.ts().as_second()).collect::<Vec<_>>(), [50, 50, 100, 100, 100]);
@@ -518,26 +496,25 @@ mod tests {
         let sin_corregir =
             [LineaDeDesarrollo::Respuesta(RespuestaDeDesarrollo { id: "d0".into(), ts: hora(0), texto: "x".into() })];
         assert_eq!(probabilidad(&sin_corregir, DIA), "sin ver");
-        assert_ne!(probabilidad(&corregida("d0", 0, NotaDeDesarrollo::Good, 0), DIA), "sin ver");
+        assert_ne!(probabilidad(&corregida("d0", 0, NotaDeFsrs::Good, 0), DIA), "sin ver");
     }
 
     #[test]
     fn la_correccion_mas_nueva_gana_y_fsrs_la_cuenta_a_la_hora_de_la_respuesta() {
-        let tarde = corregida("d0", 0, NotaDeDesarrollo::Good, 10 * DIA);
-        assert_eq!(probabilidad(&tarde, DIA), probabilidad(&corregida("d0", 0, NotaDeDesarrollo::Good, 0), DIA));
-        let otra = [corregida("d0", 0, NotaDeDesarrollo::Good, 20 * DIA), corregida("d0", 0, NotaDeDesarrollo::Again, 10 * DIA)]
-            .concat();
+        let tarde = corregida("d0", 0, NotaDeFsrs::Good, 10 * DIA);
+        assert_eq!(probabilidad(&tarde, DIA), probabilidad(&corregida("d0", 0, NotaDeFsrs::Good, 0), DIA));
+        let otra = [corregida("d0", 0, NotaDeFsrs::Good, 20 * DIA), corregida("d0", 0, NotaDeFsrs::Again, 10 * DIA)].concat();
         assert_eq!(probabilidad(&otra, DIA), probabilidad(&tarde, DIA));
     }
 
     #[test]
     fn la_sesion_lleva_4_las_falladas_primero_despues_las_vencidas_las_sin_ver_y_las_que_sabes() {
         let historial = [
-            corregida("d0", 100 * DIA, NotaDeDesarrollo::Good, 100 * DIA),
-            corregida("d1", 100 * DIA, NotaDeDesarrollo::Good, 100 * DIA),
-            corregida("d2", 0, NotaDeDesarrollo::Good, 0),
-            corregida("d3", 100 * DIA, NotaDeDesarrollo::Again, 100 * DIA),
-            corregida("d4", 99 * DIA, NotaDeDesarrollo::Again, 99 * DIA),
+            corregida("d0", 100 * DIA, NotaDeFsrs::Good, 100 * DIA),
+            corregida("d1", 100 * DIA, NotaDeFsrs::Good, 100 * DIA),
+            corregida("d2", 0, NotaDeFsrs::Good, 0),
+            corregida("d3", 100 * DIA, NotaDeFsrs::Again, 100 * DIA),
+            corregida("d4", 99 * DIA, NotaDeFsrs::Again, 99 * DIA),
         ]
         .concat();
         let s = de_la_sesion(&historial, &banco_de(6), 100 * DIA);
@@ -548,14 +525,13 @@ mod tests {
 
     #[test]
     fn las_vencidas_van_de_la_menor_probabilidad_a_la_mayor() {
-        let historial =
-            [corregida("d0", 50 * DIA, NotaDeDesarrollo::Good, 50 * DIA), corregida("d1", 0, NotaDeDesarrollo::Good, 0)].concat();
+        let historial = [corregida("d0", 50 * DIA, NotaDeFsrs::Good, 50 * DIA), corregida("d1", 0, NotaDeFsrs::Good, 0)].concat();
         assert_eq!(ids(&de_la_sesion(&historial, &banco_de(2), 400 * DIA)), ["d1", "d0"]);
     }
 
     #[test]
     fn la_retencion_del_examen_decide_que_pregunta_esta_vencida() {
-        let historial = corregida("d0", 0, NotaDeDesarrollo::Good, 0);
+        let historial = corregida("d0", 0, NotaDeFsrs::Good, 0);
         let primera = |retencion| {
             let examen = Examen { retencion, ..examen() };
             sesion_de_desarrollo(&examen, &banco_de(3), &[], &historial, DIA, &mut Azar::new(7)).remove(0).id
@@ -593,7 +569,7 @@ mod tests {
     fn la_cifra_cuenta_lo_que_sabes_en_la_seleccion_y_en_cada_par() {
         let banco = [pregunta("ssh-d1", "ssh", "a"), pregunta("ssh-d2", "ssh", "a"), pregunta("tls-d1", "tls", "b")];
         let conceptos = [concepto("a", "ssh", "1.pdf"), concepto("b", "tls", "2.pdf")];
-        let historial = calificar("ssh-d1", "x", NotaDeDesarrollo::Good, hora(0));
+        let historial = calificar("ssh-d1", "x", NotaDeFsrs::Good, hora(0));
         let cuenta = |c: &CifraDeDesarrollo| c.pares.iter().map(|p| (p.pdf.clone(), p.sabes, p.hay)).collect::<Vec<_>>();
         let hoy = cifra_de_desarrollo(&examen(), &banco, &conceptos, &historial, None, 0).unwrap();
         assert_eq!((hoy.sabes, hoy.hay), (1, 3));
@@ -680,10 +656,10 @@ mod tests {
             [LineaDeDesarrollo::Respuesta(RespuestaDeDesarrollo { id: "d0".into(), ts: hora(5), texto: "SSH cifra".into() })]
         );
         let vacia = responder("d1", "  ", hora(5));
-        assert_eq!(vacia, [corregir_respuesta("d1", hora(5), NotaDeDesarrollo::Again, hora(5))]);
+        assert_eq!(vacia, [corregir_respuesta("d1", hora(5), NotaDeFsrs::Again, hora(5))]);
         let historial = [con_texto.clone(), vacia].concat();
         assert_eq!(sin_corregir(&historial).len(), 1);
-        let corregido = [historial, vec![corregir_respuesta("d0", hora(5), NotaDeDesarrollo::Good, hora(9))]].concat();
+        let corregido = [historial, vec![corregir_respuesta("d0", hora(5), NotaDeFsrs::Good, hora(9))]].concat();
         assert!(sin_corregir(&corregido).is_empty());
     }
 
@@ -691,7 +667,7 @@ mod tests {
     fn una_respuesta_sin_corregir_no_mueve_el_estado_y_su_correccion_cuenta_a_la_hora_de_la_respuesta() {
         let sin = responder("d0", "SSH cifra", hora(0));
         assert!(estados(&banco_de(1), &sin).is_empty());
-        let con = [sin, vec![corregir_respuesta("d0", hora(0), NotaDeDesarrollo::Good, hora(40 * DIA))]].concat();
+        let con = [sin, vec![corregir_respuesta("d0", hora(0), NotaDeFsrs::Good, hora(40 * DIA))]].concat();
         assert_eq!(estados(&banco_de(1), &con)["d0"].ultima, 0);
         let cifra = cifra_de_desarrollo(&examen(), &banco_de(1), &[], &responder("d0", "x", hora(0)), None, 0).unwrap();
         assert_eq!(cifra.sin_corregir, 1);
@@ -725,14 +701,14 @@ mod tests {
     #[test]
     fn la_probabilidad_es_un_porcentaje_o_sin_ver() {
         assert_eq!(probabilidad(&[], DIA), "sin ver");
-        let p = probabilidad(&corregida("d0", 0, NotaDeDesarrollo::Good, 0), DIA);
+        let p = probabilidad(&corregida("d0", 0, NotaDeFsrs::Good, 0), DIA);
         let n = p.strip_suffix(" %").unwrap();
         assert!(n.parse::<u32>().is_ok(), "{p}");
     }
 
     #[test]
     fn la_pregunta_corregida_dice_cuando_vuelve_con_el_formato_vuelve_en() {
-        let q = de_la_sesion(&corregida("d0", DIA, NotaDeDesarrollo::Good, DIA), &banco_de(1), DIA).remove(0);
+        let q = de_la_sesion(&corregida("d0", DIA, NotaDeFsrs::Good, DIA), &banco_de(1), DIA).remove(0);
         assert!(q.vuelve.starts_with("vuelve en "), "{}", q.vuelve);
     }
 
@@ -752,7 +728,7 @@ mod tests {
             responder("d0", "b", hora(30)),
             responder("d1", "a", hora(10)),
             responder("d2", "c", hora(20)),
-            vec![corregir_respuesta("d2", hora(20), NotaDeDesarrollo::Good, hora(40))],
+            vec![corregir_respuesta("d2", hora(20), NotaDeFsrs::Good, hora(40))],
         ]
         .concat();
         let ids: Vec<&str> = sin_corregir(&historial).iter().map(|r| r.id.as_str()).collect();

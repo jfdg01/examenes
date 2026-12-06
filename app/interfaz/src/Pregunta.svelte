@@ -52,7 +52,7 @@
     error: string;
     children: Snippet;
     onabandonar: () => void;
-    oncontestar: (opcion: number | null, seguro: boolean) => void;
+    oncontestar: (opcion: number | null) => void;
     onabiertas: () => void;
     onnota: (texto: string) => void;
     onnotasvisibles: () => void;
@@ -209,16 +209,13 @@
         <button
           class="flex-1 cursor-pointer px-3 py-[11px] text-left text-[13.5px] disabled:cursor-default pc:p-3.5 pc:text-[15px]"
           disabled={fija}
-          onclick={() => oncontestar(k, true)}
+          onclick={() => oncontestar(k)}
           >{opcion.texto}{#if explicada}<span class="explicacion block" transition:slide={{ duration: pc.current ? despliegue : 0 }}
               ><span class="mt-2 block border-t border-linea pt-2 text-[12.5px] text-tenue pc:text-[13.5px]">{opcion.explicacion}</span></span
             >{/if}</button
         >
         {#if !fija}
-          <button
-            class="w-12 shrink-0 cursor-pointer border-l-2 border-linea bg-[color-mix(in_srgb,var(--color-aviso)_15%,var(--color-fondo))] text-[12px] font-bold text-aviso pc:w-16 pc:text-[13px]"
-            onclick={() => oncontestar(k, false)}>dudo</button
-          >
+          <span class="w-12 shrink-0 pc:w-16"></span>
         {:else if resto && !abiertas}
           {@const vista = vistas.includes(k)}
           <button
@@ -318,13 +315,13 @@
 
 {#snippet botonEnBlanco()}
   <!-- ADR-0011 -->
-  <button class="mb-2 w-full cursor-pointer rounded-xl border-2 border-dashed border-linea p-3 text-tenue pc:mb-3" onclick={() => oncontestar(null, false)}
+  <button class="mb-2 w-full cursor-pointer rounded-xl border-2 border-dashed border-linea p-3 text-tenue pc:mb-3" onclick={() => oncontestar(null)}
     >{enBlancoTexto}</button
   >
 {/snippet}
 
 <!-- ADR-0011 -->
-{#snippet ayuda()}Si estás seguro, toca la respuesta.<br />Si dudas, toca «dudo».<br />Si no la sabes, toca «{enBlancoTexto}».{/snippet}
+{#snippet ayuda()}Si la sabes, toca la respuesta.<br />Si no la sabes, toca «{enBlancoTexto}».{/snippet}
 
 {#snippet rejilla()}
   <button

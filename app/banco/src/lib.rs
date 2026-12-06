@@ -3,7 +3,8 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
-use nucleo::desarrollo::{self, LineaDeDesarrollo, NotaDeDesarrollo};
+use nucleo::NotaDeFsrs;
+use nucleo::desarrollo::{self, LineaDeDesarrollo};
 use nucleo::{Concepto, Examen, Forma, Fuente, Opcion, Pregunta, PreguntaDeDesarrollo};
 use serde::Deserialize;
 
@@ -864,9 +865,9 @@ pub fn pendientes(carpeta: &Path) -> Result<String, String> {
 
 pub fn corregir(carpeta: &Path, id: &str, ts: &str, nota: &str, ahora: jiff::Timestamp) -> Result<(), String> {
     let nota = match nota {
-        "Again" => NotaDeDesarrollo::Again,
-        "Hard" => NotaDeDesarrollo::Hard,
-        "Good" => NotaDeDesarrollo::Good,
+        "Again" => NotaDeFsrs::Again,
+        "Hard" => NotaDeFsrs::Hard,
+        "Good" => NotaDeFsrs::Good,
         _ => return Err(format!("la nota {nota} no es Again, Hard ni Good")),
     };
     let ts: jiff::Timestamp = ts.parse().map_err(|e| format!("{ts}: {e}"))?;
@@ -1445,7 +1446,7 @@ DPD es el Delegado de Protección de Datos.
         let historial = dir.path().join("respuestas.jsonl");
         assert_eq!(huerfanas(&[pregunta("rgpd-001")], &historial).unwrap(), Vec::<String>::new());
         let lineas: String = ["rgpd-001", "viejo-1", "viejo-1"]
-            .map(|id| format!("{{\"id\":\"{id}\",\"ts\":\"2026-11-18T10:00:00Z\",\"resultado\":\"Acierto\",\"seguro\":true}}\n"))
+            .map(|id| format!("{{\"id\":\"{id}\",\"ts\":\"2026-11-18T10:00:00Z\",\"resultado\":\"Acierto\"}}\n"))
             .concat();
         fs::write(&historial, lineas).unwrap();
         assert_eq!(huerfanas(&[pregunta("rgpd-001")], &historial).unwrap(), vec!["viejo-1"]);
@@ -1638,7 +1639,7 @@ Compara la LSSI y el RGPD.
         let apartados = vec!["rgpd".to_string()];
         assert!(preparar(c, Tipo::Test, &apartados).unwrap_err().contains("el apartado rgpd no tiene conceptos"));
         escribir(&c.join("conceptos.json"), &base()).unwrap();
-        fs::write(c.join("respuestas.jsonl"), "{\"id\":\"r1\",\"ts\":1,\"resultado\":\"Acierto\",\"seguro\":true}\n").unwrap();
+        fs::write(c.join("respuestas.jsonl"), "{\"id\":\"r1\",\"ts\":1,\"resultado\":\"Acierto\"}\n").unwrap();
         assert!(preparar(c, Tipo::Test, &apartados).unwrap_err().contains("respuestas.jsonl"));
         fs::remove_file(c.join("respuestas.jsonl")).unwrap();
 
@@ -1824,7 +1825,7 @@ Compara la LSSI y el RGPD.
         assert_eq!(instantanea(c), antes);
         fs::remove_file(c.join("ronda.json")).unwrap();
 
-        fs::write(c.join("respuestas.jsonl"), "{\"id\":\"r1\",\"ts\":1,\"resultado\":\"Acierto\",\"seguro\":true}\n").unwrap();
+        fs::write(c.join("respuestas.jsonl"), "{\"id\":\"r1\",\"ts\":1,\"resultado\":\"Acierto\"}\n").unwrap();
         let antes = instantanea(c);
         assert!(preparar(c, Tipo::Test, &rgpd).is_err());
         assert_eq!(instantanea(c), antes);
@@ -1846,7 +1847,7 @@ Compara la LSSI y el RGPD.
         let (dir, _) = para_un_lote();
         let c = dir.path();
         escribir(&c.join("conceptos.json"), &base()).unwrap();
-        fs::write(c.join("respuestas.jsonl"), "{\"id\":\"rgpd-009\",\"ts\":1,\"resultado\":\"Acierto\",\"seguro\":true}\n")
+        fs::write(c.join("respuestas.jsonl"), "{\"id\":\"rgpd-009\",\"ts\":1,\"resultado\":\"Acierto\"}\n")
             .unwrap();
         let e = preparar(c, Tipo::Test, &["rgpd".to_string()]).unwrap_err();
         assert!(e.contains("respuestas.jsonl tiene 1 id de los apartados del lote"), "{e}");
@@ -1878,14 +1879,14 @@ Compara la LSSI y el RGPD.
         corregir(c, "rgpd-d1", "2026-11-01T10:00:00Z", "Hard", primera).unwrap();
         corregir(c, "rgpd-d1", "2026-11-01T10:00:00Z", "Good", segunda).unwrap();
         let historial = historial_de_desarrollo(c).unwrap();
-        let notas: Vec<(NotaDeDesarrollo, jiff::Timestamp)> = historial
+        let notas: Vec<(NotaDeFsrs, jiff::Timestamp)> = historial
             .iter()
             .filter_map(|l| match l {
                 LineaDeDesarrollo::Correccion(x) => Some((x.nota, x.corregida)),
                 _ => None,
             })
             .collect();
-        assert_eq!(notas, [(NotaDeDesarrollo::Hard, primera), (NotaDeDesarrollo::Good, segunda)]);
+        assert_eq!(notas, [(NotaDeFsrs::Hard, primera), (NotaDeFsrs::Good, segunda)]);
         assert_eq!(pendientes(c).unwrap(), "");
     }
 }

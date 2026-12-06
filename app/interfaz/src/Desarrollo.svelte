@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Hecha, NotaDeDesarrollo, Pagina, PreguntaDeDesarrolloDeSesion } from "./nucleo/nucleo.js";
+  import type { Hecha, NotaDeFsrs, Pagina, PreguntaDeDesarrolloDeSesion } from "./nucleo/nucleo.js";
   import Pomodoro from "./Pomodoro.svelte";
 
   let {
@@ -33,7 +33,7 @@
     error: string;
     ontexto: (texto: string) => void;
     onsolucion: () => void;
-    oncalificar: (nota: NotaDeDesarrollo) => void;
+    oncalificar: (nota: NotaDeFsrs) => void;
     oncorregirluego: () => void;
     onnota: (texto: string) => void;
     onnotasvisibles: () => void;
@@ -43,7 +43,7 @@
   } = $props();
 
   const accion = "flex h-7 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border bg-tarjeta text-[12px]";
-  const calificaciones: [NotaDeDesarrollo, string, string][] = [
+  const calificaciones: [NotaDeFsrs, string, string][] = [
     ["Again", "No la sabía", "border-fallo text-fallo"],
     ["Hard", "A medias", "border-aviso text-aviso"],
     ["Good", "La sabía", "border-acierto text-acierto"],
