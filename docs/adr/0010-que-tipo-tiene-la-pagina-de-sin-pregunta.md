@@ -1,6 +1,8 @@
-# La página de `sin_pregunta` es texto, como cada clave de un objeto de JSON
+# ¿Qué tipo tiene la página de `sin_pregunta`?
 
-`sin_pregunta` guarda, para cada PDF, las páginas que no llevan pregunta y la razón de cada una. En JSON, la clave de un objeto es siempre una cadena.
+`sin_pregunta` guarda, para cada PDF, las páginas que no llevan pregunta y la razón de cada una. En JSON, la clave de un objeto es siempre una cadena. ¿La página va como número o como texto?
+
+La respuesta: como texto, como cada clave de un objeto de JSON.
 
 ## Las decisiones
 

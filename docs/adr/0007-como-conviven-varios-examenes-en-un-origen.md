@@ -1,6 +1,8 @@
-# Todos los exámenes comparten un origen, y la carpeta del examen va en la ruta y en cada clave
+# ¿Cómo conviven varios exámenes en un origen?
 
-El servidor sirve cada examen en `/<carpeta>/`, y la raíz lista los exámenes ([#40](https://github.com/jfdg01/examenes/issues/40), [`f341a04`](https://github.com/jfdg01/examenes/commit/f341a041c3462a38f0d91e8a836bd5b01a4d329c)). El navegador da un solo `localStorage` a todo un origen.
+El servidor sirve cada examen en `/<carpeta>/`, y la raíz lista los exámenes ([#40](https://github.com/jfdg01/examenes/issues/40), [`f341a04`](https://github.com/jfdg01/examenes/commit/f341a041c3462a38f0d91e8a836bd5b01a4d329c)). El navegador da un solo `localStorage` a todo un origen. ¿Cómo se separan los datos de cada examen, en la ruta del servidor y en `localStorage`?
+
+La respuesta: todos los exámenes comparten un origen, y la carpeta del examen va en la ruta y en cada clave.
 
 ## Las decisiones
 

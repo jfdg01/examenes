@@ -1,6 +1,6 @@
 # Los conceptos: `conceptos.json`
 
-Los conceptos de un examen son una lista en JSON, en `<examen>/conceptos.json`. Las preguntas de test y las de desarrollo salen de ellos, por [el ADR 0005](adr/0005-el-concepto-es-una-entidad.md). `<examen>` es la carpeta del examen, como `materias/ps`.
+Los conceptos de un examen son una lista en JSON, en `<examen>/conceptos.json`. Las preguntas de test y las de desarrollo salen de ellos, por [el ADR 0005](adr/0005-de-donde-salen-las-preguntas.md). `<examen>` es la carpeta del examen, como `materias/ps`.
 
 ```json
 {

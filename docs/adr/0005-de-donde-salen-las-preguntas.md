@@ -1,6 +1,8 @@
-# El concepto es una entidad, y las preguntas salen de él
+# ¿De dónde salen las preguntas?
 
-Una pregunta de desarrollo junta varias ideas del temario, y una pregunta de test pone a prueba una. Las dos necesitan la misma lista de ideas, con su página. Un lote extrae primero los conceptos de un apartado, y los lotes de test y de desarrollo escriben sus preguntas desde ellos.
+Una pregunta de desarrollo junta varias ideas del temario, y una pregunta de test pone a prueba una. Las dos necesitan la misma lista de ideas, con su página. Un lote extrae primero los conceptos de un apartado, y los lotes de test y de desarrollo escriben sus preguntas desde ellos. ¿Las preguntas de test y de desarrollo salen del temario directamente, o de una lista de ideas común?
+
+La respuesta: el concepto es una entidad, y las preguntas salen de él.
 
 ## Las decisiones
 

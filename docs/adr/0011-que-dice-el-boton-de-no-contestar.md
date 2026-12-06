@@ -1,6 +1,8 @@
-# El botón de no contestar dice «No la sé» en la sesión y «En blanco» en el simulacro
+# ¿Qué dice el botón de no contestar?
 
-La sesión de test lleva el botón en blanco, como el simulacro ([`6a2de85`](https://github.com/jfdg01/examenes/commit/6a2de85c4fd356904d21b29ff41de0224593106a)). Las 2 pantallas ejecutan la misma acción, `oncontestar(null, false)`, pero la regla de cada una es distinta.
+La sesión de test lleva el botón en blanco, como el simulacro ([`6a2de85`](https://github.com/jfdg01/examenes/commit/6a2de85c4fd356904d21b29ff41de0224593106a)). Las 2 pantallas ejecutan la misma acción, `oncontestar(null, false)`, pero la regla de cada una es distinta. ¿Qué texto lleva el botón de no contestar en cada pantalla?
+
+La respuesta: «No la sé» en la sesión y «En blanco» en el simulacro.
 
 ## Las decisiones
 

@@ -1,6 +1,8 @@
-# Un banco congelado avisa de la cuenta de 3 preguntas por concepto, y no falla
+# ¿Qué hace el comprobador con un banco congelado?
 
-El comprobador exige 3 preguntas por concepto ([`7c0e790`](https://github.com/jfdg01/examenes/commit/7c0e790aba83d565ac80ab6c3ba0e50e471e5022)). Un banco que se escribió antes de la regla no la cumple, y reescribirlo cuesta un banco entero ([`d6da7ac`](https://github.com/jfdg01/examenes/commit/d6da7acd3b940201cfc547ba944d33e07d9b8339)).
+El comprobador exige 3 preguntas por concepto ([`7c0e790`](https://github.com/jfdg01/examenes/commit/7c0e790aba83d565ac80ab6c3ba0e50e471e5022)). Un banco que se escribió antes de la regla no la cumple, y reescribirlo cuesta un banco entero ([`d6da7ac`](https://github.com/jfdg01/examenes/commit/d6da7acd3b940201cfc547ba944d33e07d9b8339)). ¿Qué hace el comprobador con un banco congelado que no cumple la cuenta de 3 preguntas por concepto?
+
+La respuesta: avisa, y no falla.
 
 ## Las decisiones
 

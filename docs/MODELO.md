@@ -1,12 +1,12 @@
 # El modelo de la práctica
 
-El banco de un examen son 3 archivos: `conceptos.json`, `preguntas.json` con las preguntas de test, y `desarrollo.json` con las de desarrollo. Las preguntas salen de los conceptos, por [el ADR 0005](adr/0005-el-concepto-es-una-entidad.md). La página de una pregunta de test es la de su concepto. Las preguntas de un examen congelado sin `conceptos.json` no tienen página.
+El banco de un examen son 3 archivos: `conceptos.json`, `preguntas.json` con las preguntas de test, y `desarrollo.json` con las de desarrollo. Las preguntas salen de los conceptos, por [el ADR 0005](adr/0005-de-donde-salen-las-preguntas.md). La página de una pregunta de test es la de su concepto. Las preguntas de un examen congelado sin `conceptos.json` no tienen página.
 
 La app tiene 2 máquinas de estados: el estado de una pregunta y la ronda. El estado se calcula desde `respuestas.jsonl` en el test, y desde `desarrollo.jsonl` en el desarrollo. La ronda a medias y la selección se guardan en `ronda.json` y en `localStorage`, y `nucleo` la restaura desde el banco.
 
 ## El estado de una pregunta
 
-Cada pregunta tiene su estado, y una respuesta mueve solo el de su pregunta. El concepto no tiene estado: agrupa las preguntas para la sesión y el simulacro. La razón está en [el ADR 0003](adr/0003-el-estado-es-de-la-pregunta.md). El estado sale de FSRS, por [el ADR 0004](adr/0004-el-planificador-es-fsrs.md).
+Cada pregunta tiene su estado, y una respuesta mueve solo el de su pregunta. El concepto no tiene estado: agrupa las preguntas para la sesión y el simulacro. La razón está en [el ADR 0003](adr/0003-de-quien-es-el-estado.md). El estado sale de FSRS, por [el ADR 0004](adr/0004-que-planificador-usa-la-app.md).
 
 - Una pregunta sin respuestas está **sin ver**.
 - El estado de una pregunta vista es su estabilidad, su dificultad y la hora de su última respuesta. De ahí sale su probabilidad de acierto en cada momento.
@@ -58,7 +58,7 @@ Con `desarrollo` en `examen.json`, el simulacro es **mixto**: lleva primero esas
 
 ## La sesión de desarrollo
 
-Una pregunta de desarrollo tiene su estado de FSRS, aparte del test, por [el ADR 0006](adr/0006-el-desarrollo-es-un-banco-aparte.md). Una nota de desarrollo no mueve ninguna pregunta de test.
+Una pregunta de desarrollo tiene su estado de FSRS, aparte del test, por [el ADR 0006](adr/0006-donde-vive-el-desarrollo.md). Una nota de desarrollo no mueve ninguna pregunta de test.
 
 - El botón "Desarrollo" va a la derecha de "Tipo test", y dice cuántas preguntas lleva su sesión, como "Desarrollo (4)". Sin `desarrollo.json`, no sale.
 - Una pregunta de desarrollo está en la selección cuando su apartado está marcado en un tema que lleva el PDF de alguno de sus conceptos.

@@ -1,6 +1,8 @@
-# La app de práctica corre en Rust y Svelte 5
+# ¿En qué lenguajes va la app?
 
-La app de práctica es un servidor de Rust y una interfaz de Svelte 5. El código vive en `app/`. El objetivo es una app robusta, con un código fácil de leer y fácil de escalar a más exámenes. Dónde corre la lógica, y el formato de `respuestas.jsonl`, están en [el ADR 0002](0002-el-nucleo-en-wasm.md).
+La app de práctica es un servidor de Rust y una interfaz de Svelte 5. El código vive en `app/`. El objetivo es una app robusta, con un código fácil de leer y fácil de escalar a más exámenes. Dónde corre la lógica, y el formato de `respuestas.jsonl`, están en [el ADR 0002](0002-donde-corre-la-logica-del-examen.md). ¿En qué lenguaje y con qué framework va cada parte?
+
+La respuesta: el servidor va en Rust, y la interfaz en Svelte 5.
 
 ## Las decisiones
 
