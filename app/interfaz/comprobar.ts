@@ -22,9 +22,14 @@ const navegador = await chromium.launch();
 const hoja = await (await navegador.newPage({ viewport: { width: 600, height: 800 } })).screenshot();
 mkdirSync("capturas", { recursive: true });
 
+const pedidas = new Map<Page, Set<string>>();
 async function abrir(examen: string, width: number, height: number) {
   const page = await navegador.newPage({ viewport: { width, height } });
-  await page.route("**/paginas/**", (r) => r.fulfill({ contentType: "image/png", body: hoja }));
+  pedidas.set(page, new Set());
+  await page.route("**/paginas/**", (r) => {
+    pedidas.get(page)!.add(r.request().url());
+    return r.fulfill({ contentType: "image/png", body: hoja });
+  });
   await page.goto(`http://127.0.0.1:8691/${examen}/`);
   await page.getByText(/^Tipo test \(/).click();
   return page;
@@ -479,6 +484,8 @@ try {
   assert.equal(await movil.evaluate(() => history.state?.pagina === true), false, "la ✕ saca la página del historial");
 
   const pc = await abrir("pc", 1280, 800);
+  await pc.waitForTimeout(500);
+  assert(pedidas.get(pc)!.size > 1, "la sesión pide las páginas de sus preguntas antes de la primera respuesta");
   assert(await visible(pc, ".vacia"), "el PC muestra la hoja vacía antes de contestar");
   assert.equal(await pc.locator(".tirador:visible").count(), 3);
   assert.equal(await pc.locator("[title*=tamaño]").count(), 0, "el PC no tiene el botón del engranaje");

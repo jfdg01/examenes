@@ -185,6 +185,15 @@
 
   const q = $derived(preguntas[i]);
 
+  let precargadas: HTMLImageElement[] = [];
+  $effect(() => {
+    precargadas = [...new Set(preguntas.flatMap((p) => (p.pagina ? [p.pagina.imagen] : [])))].map((src) => {
+      const img = new Image();
+      img.src = src;
+      return img;
+    });
+  });
+
   function empezar(comoSimulacro: boolean) {
     if (!datos) return;
     const ahora = Date.now();
