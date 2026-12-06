@@ -10,7 +10,6 @@ Cada pregunta tiene su estado, y una respuesta mueve solo el de su pregunta. El 
 
 - Una pregunta sin respuestas está **sin ver**.
 - El estado de una pregunta vista es su estabilidad, su dificultad y la hora de su última respuesta. De ahí sale su probabilidad de acierto en cada momento.
-- Un fallo y una pregunta en blanco son Again, un acierto con "dudo" es Hard, y un acierto con "seguro" es Good, también en una pregunta sin ver.
 - Una pregunta vence cuando su probabilidad de acierto baja de la retención de `examen.json`, 0.9 si falta. Una fallada vence siempre, hasta que la aciertas.
 - Cada respuesta mueve el estado, la de una sesión y la de un simulacro.
 - El estado sale del historial unido: el del servidor y las respuestas del dispositivo que aún no llegaron. Una respuesta con el mismo `id` y `ts` cuenta una vez.

@@ -4,8 +4,6 @@ Una app para preparar exámenes tipo test de la universidad. Cada pregunta sale 
 
 ![El inicio de ASN: el progreso, la nota esperada y los temas](docs/capturas/pc-inicio.webp)
 
-En cada pregunta, tocas el texto de una opción si estás seguro, o «dudo» si no lo estás. Un fallo con «seguro» marca una idea falsa, y la app la repasa antes.
-
 ![La solución en el PC, con la explicación y la diapositiva](docs/capturas/pc-solucion.webp)
 
 <img src="docs/capturas/movil-solucion.webp" alt="La solución en el móvil" width="300">

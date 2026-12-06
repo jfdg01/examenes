@@ -34,7 +34,7 @@ Una app para practicar exámenes, con un banco de preguntas de test y de desarro
 
 ## La respuesta
 
-**Acierto con "seguro"**: Una respuesta correcta, marcada como segura antes de ver la solución. Tras él, la probabilidad de acierto baja más despacio que tras un acierto con "dudo".
+**Acierto**: Una respuesta de test correcta.
 
 **Corrección**: La nota de una respuesta de desarrollo: no la sabías, a medias o la sabías. La pone una persona o un agente, y la más nueva gana.
 
