@@ -7,7 +7,7 @@
 
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { fly } from "svelte/transition";
+  import { fly, slide } from "svelte/transition";
   import Cuadricula, { aviso, type Marca } from "./Cuadricula.svelte";
 
   let {
@@ -93,6 +93,7 @@
   const fija = $derived(contestada && corregida);
   // ADR-0011
   const enBlancoTexto = $derived(simulacro ? "En blanco" : "No la sé");
+  let vistas = $derived<number[]>(q && []);
   const otras = $derived(q.opciones.length - (eleccion?.opcion == null || eleccion.opcion === q.correcta ? 1 : 2));
 </script>
 
@@ -183,6 +184,7 @@
     {#each q.opciones as opcion, k (k)}
       {@const marca = !contestada ? "" : !corregida ? (k === eleccion?.opcion ? "elegida" : "") : k === q.correcta ? "acierto" : k === eleccion?.opcion ? "fallo" : ""}
       {@const resto = contestada && corregida && !marca}
+      {@const explicada = fija && (!resto || abiertas || vistas.includes(k))}
       <div
         class={[
           "opcion mb-2 overflow-hidden rounded-[10px] border-2 pc:mb-2.5 pc:rounded-xl",
@@ -201,8 +203,8 @@
           class="flex-1 cursor-pointer px-3 py-[11px] text-left text-[13.5px] disabled:cursor-default pc:p-3.5 pc:text-[15px]"
           disabled={fija}
           onclick={() => oncontestar(k, true)}
-          >{opcion.texto}{#if fija}<span class="explicacion mt-2 block border-t border-linea pt-2 text-[12.5px] text-tenue pc:text-[13.5px]"
-              >{opcion.explicacion}</span
+          >{opcion.texto}{#if explicada}<span class="explicacion block" transition:slide={{ duration: 220 }}
+              ><span class="mt-2 block border-t border-linea pt-2 text-[12.5px] text-tenue pc:text-[13.5px]">{opcion.explicacion}</span></span
             >{/if}</button
         >
         {#if !fija}
@@ -210,6 +212,15 @@
             class="w-12 shrink-0 cursor-pointer border-l-2 border-linea bg-[color-mix(in_srgb,var(--color-aviso)_15%,var(--color-fondo))] text-[12px] font-bold text-aviso pc:w-16 pc:text-[13px]"
             onclick={() => oncontestar(k, false)}>dudo</button
           >
+        {:else if resto && !abiertas}
+          {@const vista = vistas.includes(k)}
+          <button
+            class={["ver-explicacion flex w-12 shrink-0 cursor-pointer items-center justify-center hover:text-texto pc:w-16", vista ? "text-texto" : "text-tenue"]}
+            title={vista ? "Ocultar la explicación" : "Ver la explicación"}
+            onclick={() => (vistas = vista ? vistas.filter((v) => v !== k) : [...vistas, k])}
+          >
+            {@render icono(20, vista ? "M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" : "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6")}
+          </button>
         {:else}
           <span class="flex w-12 shrink-0 items-center justify-center pc:w-16">
             {#if marca && marca !== "elegida"}

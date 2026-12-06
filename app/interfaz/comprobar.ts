@@ -456,7 +456,7 @@ try {
   const anchoMovil = (await movil.locator(".opcion button").first().boundingBox())!.width;
   await contestar(movil);
   assert.equal((await movil.locator(".opcion button").first().boundingBox())!.width, anchoMovil, "contestar no cambia las líneas de la opción");
-  assert(await visible(movil, ".opcion .explicacion"), "el móvil muestra la explicación de la opción");
+  await movil.locator(".opcion .explicacion").first().waitFor();
   assert(!(await visible(movil, ".hoja img")), "el móvil no muestra la página en la hoja");
   assert(await visible(movil, ".chip"), "el móvil pliega las otras opciones");
   const marcadas = await movil.locator(".opcion:has(.icono)").count();
@@ -483,6 +483,15 @@ try {
   assert.equal((await pc.locator(".opcion button").first().boundingBox())!.width, anchoPc, "contestar no cambia las líneas de la opción");
   assert(!(await visible(pc, ".ver-pagina")), "el PC no tiene el botón de la página");
   assert(!(await visible(pc, ".chip")), "el PC no pliega las opciones");
+  const conExplicacion = () => pc.locator(".opcion:has(.explicacion)").count();
+  assert.equal(await conExplicacion(), await pc.locator(".opcion:has(.icono)").count(), "solo la elegida y la correcta abren su explicación");
+  const ojos = await pc.locator(".ver-explicacion").count();
+  assert(ojos > 0, "las otras opciones llevan el ojo");
+  const sinOjo = await conExplicacion();
+  await pc.locator(".ver-explicacion").first().click();
+  assert.equal(await conExplicacion(), sinOjo + 1, "el ojo abre la explicación de su opción");
+  await pc.locator(".ver-explicacion").first().click();
+  await pc.waitForFunction((n) => document.querySelectorAll(".opcion .explicacion").length === n, sinOjo);
 
   const asa = () => pc.locator(".tirador").nth(1).evaluate((t) => getComputedStyle(t, "::before").display);
   assert.equal(await asa(), "none", "el asa no se ve sin el ratón encima");
