@@ -1,6 +1,7 @@
 *.pdf
 !materias/asn/pdfs/*.pdf
 !materias/ps/pdfs/*.pdf
+!materias/rust/pdfs/*.pdf
 materias/*/respuestas.jsonl
 materias/*/desarrollo.jsonl
 materias/*/notas.json
@@ -8,3 +9,4 @@ materias/*/ronda.json
 materias/*/preguntas-mal.md
 app/interfaz/prototipo
 materias/*/trabajo/
+materias/rust/paginas/
