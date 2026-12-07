@@ -19,6 +19,6 @@ El servidor recibe la raíz de los exámenes y su dirección. Cada carpeta de la
 
 `cargo test` corre los tests de `nucleo`, del servidor y de `banco`. Cada test del servidor crea una raíz temporal de exámenes y le habla por HTTP.
 
-El hook `.githooks/pre-commit` corre `cargo test` en un commit que cambia `app/`, y `banco comprobar` en un commit que cambia el banco de un examen. Un clon nuevo lo activa con `git config core.hooksPath .githooks`.
+El hook `.githooks/pre-commit` prueba una copia del stage: corre `cargo test` en un commit que cambia `app/`, `npm run build` en uno que cambia `interfaz/`, `servidor/` o `nucleo/`, y `banco comprobar` en uno que cambia el banco de un examen. El hook `.githooks/pre-push` corre `npm run comprobar` sobre una copia de cada commit que se sube y cambia esas 3 carpetas. Un clon nuevo los activa con `git config core.hooksPath .githooks`.
 
-`npm run comprobar`, después de `npm run build`, corre en Playwright cada pantalla en el ancho del móvil y en el del PC, contra una copia del examen de `interfaz/prueba/`, que sale del banco de LN y lleva un `conceptos.json` de prueba. Las capturas quedan en `interfaz/capturas/`, fuera de git. Las clases sin estilo, como `examen`, `opcion` o `tirador`, existen para las aserciones de la comprobación: no las borres.
+`npm run comprobar` construye el servidor y la interfaz, y corre en Playwright cada pantalla en el ancho del móvil y en el del PC, contra una copia del examen de `interfaz/prueba/`, que sale del banco de LN y lleva un `conceptos.json` de prueba. Las capturas quedan en `interfaz/capturas/`, fuera de git. Las clases sin estilo, como `examen`, `opcion` o `tirador`, existen para las aserciones de la comprobación: no las borres.
