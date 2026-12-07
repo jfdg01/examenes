@@ -36,6 +36,8 @@ Una app para practicar exámenes, con un banco de preguntas de test y de desarro
 
 **Historial**: Todas las respuestas de una materia, en orden de hora. Una respuesta de test es un acierto, un fallo o una pregunta en blanco. Una respuesta de desarrollo lleva su corrección, o está sin corregir.
 
+**Conector MCP**: La puerta por la que el Claude de un estudiante lee y escribe sus materias. _Evita_: conector a secas, servidor MCP, integración
+
 ## La respuesta
 
 **Acierto**: Una respuesta de test correcta.
