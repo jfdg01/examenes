@@ -6,7 +6,7 @@
   let error = $state("");
   fetch("/api/materias")
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`El servidor responde ${r.status}`))))
-    .then((e) => (materias = e))
+    .then((lista) => (materias = lista))
     .catch((e) => (error = e.message));
 </script>
 
@@ -16,8 +16,8 @@
   {#if materias?.length === 0}
     <p class="my-3 rounded-xl bg-tarjeta p-3.5">No hay materias</p>
   {/if}
-  {#each materias ?? [] as e (e.carpeta)}
-    <a class="materia my-3 block rounded-xl bg-tarjeta p-4 text-[16px] font-semibold" href="/{e.carpeta}/">{e.titulo}</a>
+  {#each materias ?? [] as m (m.carpeta)}
+    <a class="materia my-3 block rounded-xl bg-tarjeta p-4 text-[16px] font-semibold" href="/{m.carpeta}/">{m.titulo}</a>
   {/each}
   {#if error}<p class="my-3 text-aviso">{error}</p>{/if}
 </main>

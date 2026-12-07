@@ -97,7 +97,7 @@ async fn materias(State(carpetas): Estado) -> Result<axum::Json<Vec<MateriaDeLaL
             Err(e) => return Err(e),
         }
     }
-    lista.sort_by_cached_key(|e| (clave_alfabetica(&e.titulo), e.carpeta.clone()));
+    lista.sort_by_cached_key(|m| (clave_alfabetica(&m.titulo), m.carpeta.clone()));
     Ok(axum::Json(lista))
 }
 
