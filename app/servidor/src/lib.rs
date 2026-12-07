@@ -238,6 +238,7 @@ async fn anadir<T: serde::Serialize, K: std::hash::Hash + Eq>(
         let ruta = carpetas.raiz.join(materia).join(archivo);
         let mut f = tokio::fs::OpenOptions::new().create(true).append(true).open(ruta).await.map_err(error_interno)?;
         f.write_all(texto.as_bytes()).await.map_err(error_interno)?;
+        f.flush().await.map_err(error_interno)?;
     }
     Ok(StatusCode::NO_CONTENT)
 }
