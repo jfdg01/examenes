@@ -311,11 +311,15 @@ async function rondaGuardada() {
     await r.continue();
   });
   await d.goto(url);
+  const simulacroEnElServidor = d.waitForResponse(
+    (r) => r.url().endsWith("/api/ronda") && r.request().method() === "PUT" && JSON.parse(r.request().postData() ?? "{}").ronda?.simulacro === true,
+  );
   await d.getByText(/^Simulacro/).click();
   await rejilla(d).getByText("1 / 20").waitFor();
   liberar();
   await d.waitForTimeout(500);
   await rejilla(d).getByText("1 / 20").waitFor();
+  await simulacroEnElServidor;
   await d.close();
 
   const c = await navegador.newPage({ viewport: { width: 390, height: 844 } });
