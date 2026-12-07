@@ -61,7 +61,7 @@
         historial: nucleo.unir(d.historial, pendientes(clavePendientes)),
         historial_de_desarrollo: nucleo.unir_desarrollo(d.historial_de_desarrollo, pendientes(clavePendientesDeDesarrollo)),
       };
-      document.title = datos.examen.titulo;
+      document.title = datos.materia.titulo;
     } catch (e) {
       error = datos ? "Sin red: el inicio usa el historial de este dispositivo." : (e as Error).message;
     }
@@ -286,7 +286,7 @@
   let enDesarrollo = $state(-1);
   const nota = $derived(
     final && datos
-      ? nucleo.nota({ preguntas: preguntas.length, resultados: resultados.filter((r) => r !== undefined), desarrollo: notasDelSimulacro }, datos.examen)
+      ? nucleo.nota({ preguntas: preguntas.length, resultados: resultados.filter((r) => r !== undefined), desarrollo: notasDelSimulacro }, datos.materia)
       : null,
   );
   const marcasDeLaRonda: Marca[] = $derived([...textosDelSimulacro.map((t): Marca => (t.trim() ? "contestada" : "blanco")), ...marcas]);

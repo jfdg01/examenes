@@ -4,7 +4,7 @@ use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use tsify::Tsify;
 
-use crate::{Azar, Concepto, Estado, Examen, NotaDeFsrs, OTRA_SESION, Pagina, Par, PreguntaDeDesarrollo, en_porcentaje};
+use crate::{Azar, Concepto, Estado, Materia, NotaDeFsrs, OTRA_SESION, Pagina, Par, PreguntaDeDesarrollo, en_porcentaje};
 
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
 #[serde(untagged)]
@@ -112,17 +112,17 @@ fn pdfs(conceptos: &[Concepto]) -> std::collections::HashMap<&str, &str> {
 }
 
 fn en(
-    examen: &Examen,
+    materia: &Materia,
     pdfs: &std::collections::HashMap<&str, &str>,
     q: &PreguntaDeDesarrollo,
     pdf: &str,
     apartado: &str,
 ) -> bool {
-    q.apartado == apartado && q.puntos.iter().any(|c| pdfs.get(c.as_str()) == Some(&pdf)) && examen.pdfs.contains_key(pdf)
+    q.apartado == apartado && q.puntos.iter().any(|c| pdfs.get(c.as_str()) == Some(&pdf)) && materia.pdfs.contains_key(pdf)
 }
 
 pub fn desarrollo_de_la_seleccion(
-    examen: &Examen,
+    materia: &Materia,
     desarrollo: &[PreguntaDeDesarrollo],
     conceptos: &[Concepto],
     seleccion: Option<&[Par]>,
@@ -130,7 +130,7 @@ pub fn desarrollo_de_la_seleccion(
     let pdfs = pdfs(conceptos);
     desarrollo
         .iter()
-        .filter(|q| seleccion.is_none_or(|s| s.iter().any(|p| en(examen, &pdfs, q, &p.pdf, &p.apartado))))
+        .filter(|q| seleccion.is_none_or(|s| s.iter().any(|p| en(materia, &pdfs, q, &p.pdf, &p.apartado))))
         .cloned()
         .collect()
 }
@@ -154,7 +154,7 @@ pub struct CuentaDelPar {
 }
 
 pub fn cifra_de_desarrollo(
-    examen: &Examen,
+    materia: &Materia,
     desarrollo: &[PreguntaDeDesarrollo],
     conceptos: &[Concepto],
     historial: &[LineaDeDesarrollo],
@@ -165,15 +165,15 @@ pub fn cifra_de_desarrollo(
         return None;
     }
     let estado = estados(desarrollo, historial);
-    let sabe = |q: &PreguntaDeDesarrollo| estado.get(q.id.as_str()).is_some_and(|e| !e.vencida(ahora, examen.retencion));
-    let elegidas = desarrollo_de_la_seleccion(examen, desarrollo, conceptos, seleccion);
+    let sabe = |q: &PreguntaDeDesarrollo| estado.get(q.id.as_str()).is_some_and(|e| !e.vencida(ahora, materia.retencion));
+    let elegidas = desarrollo_de_la_seleccion(materia, desarrollo, conceptos, seleccion);
     let pdfs = pdfs(conceptos);
-    let pares = examen
+    let pares = materia
         .pdfs
         .iter()
         .flat_map(|(pdf, tema)| tema.apartados.iter().map(move |a| (pdf, a)))
         .map(|(pdf, a)| {
-            let del_par: Vec<&PreguntaDeDesarrollo> = desarrollo.iter().filter(|q| en(examen, &pdfs, q, pdf, a)).collect();
+            let del_par: Vec<&PreguntaDeDesarrollo> = desarrollo.iter().filter(|q| en(materia, &pdfs, q, pdf, a)).collect();
             CuentaDelPar {
                 pdf: pdf.clone(),
                 apartado: a.clone(),
@@ -184,7 +184,7 @@ pub fn cifra_de_desarrollo(
         .collect();
     Some(CifraDeDesarrollo {
         sesion: TAMANO.min(elegidas.len()) as u32,
-        simulacro: examen.desarrollo.min(elegidas.len() as u32),
+        simulacro: materia.examen.preguntas_desarrollo.min(elegidas.len() as u32),
         sin_corregir: sin_corregir(historial).len() as u32,
         sabes: elegidas.iter().filter(|q| sabe(q)).count() as u32,
         hay: elegidas.len() as u32,
@@ -223,7 +223,7 @@ pub fn sin_corregir(historial: &[LineaDeDesarrollo]) -> Vec<&RespuestaDeDesarrol
 }
 
 pub(crate) fn al_azar(
-    examen: &Examen,
+    materia: &Materia,
     desarrollo: &[PreguntaDeDesarrollo],
     conceptos: &[Concepto],
     historial: &[LineaDeDesarrollo],
@@ -234,13 +234,13 @@ pub(crate) fn al_azar(
     let estado = estados(desarrollo, historial);
     let mut orden: Vec<&PreguntaDeDesarrollo> = desarrollo.iter().collect();
     azar.barajar(&mut orden);
-    orden.into_iter().take(n).map(|q| de_la_ronda(examen, conceptos, q, &estado, ahora)).collect()
+    orden.into_iter().take(n).map(|q| de_la_ronda(materia, conceptos, q, &estado, ahora)).collect()
 }
 
 const TAMANO: usize = 4;
 
 pub fn sesion_de_desarrollo(
-    examen: &Examen,
+    materia: &Materia,
     desarrollo: &[PreguntaDeDesarrollo],
     conceptos: &[Concepto],
     historial: &[LineaDeDesarrollo],
@@ -252,17 +252,17 @@ pub fn sesion_de_desarrollo(
     azar.barajar(&mut orden);
     let clave = |q: &PreguntaDeDesarrollo| match estado.get(q.id.as_str()) {
         Some(e) if e.fallada => (0, e.ultima as f64),
-        Some(e) if e.vencida(ahora, examen.retencion) => (1, e.probabilidad(ahora)),
+        Some(e) if e.vencida(ahora, materia.retencion) => (1, e.probabilidad(ahora)),
         None => (2, 0.0),
         Some(e) => (3, e.probabilidad(ahora)),
     };
     let mut orden: Vec<((u8, f64), &PreguntaDeDesarrollo)> = orden.into_iter().map(|q| (clave(q), q)).collect();
     orden.sort_by(|(a, _), (b, _)| a.0.cmp(&b.0).then(a.1.total_cmp(&b.1)));
-    orden.into_iter().take(TAMANO).map(|(_, q)| de_la_ronda(examen, conceptos, q, &estado, ahora)).collect()
+    orden.into_iter().take(TAMANO).map(|(_, q)| de_la_ronda(materia, conceptos, q, &estado, ahora)).collect()
 }
 
 fn de_la_ronda(
-    examen: &Examen,
+    materia: &Materia,
     conceptos: &[Concepto],
     q: &PreguntaDeDesarrollo,
     estado: &Estados,
@@ -277,15 +277,15 @@ fn de_la_ronda(
         }
     };
     let antes = estado.get(q.id.as_str()).copied();
-    let vuelve_tras = |nota| Estado::tras(antes, nota, ahora).vuelve(ahora, examen.retencion);
+    let vuelve_tras = |nota| Estado::tras(antes, nota, ahora).vuelve(ahora, materia.retencion);
     PreguntaDeDesarrolloDeSesion {
         id: q.id.clone(),
-        apartado: examen.apartados.get(&q.apartado).unwrap_or(&q.apartado).clone(),
+        apartado: materia.apartados.get(&q.apartado).unwrap_or(&q.apartado).clone(),
         enunciado: q.enunciado.clone(),
         modelo: q.modelo.clone(),
         puntos: q.puntos.iter().map(punto).collect(),
         probabilidad: en_porcentaje(antes.as_ref(), ahora),
-        vuelve: antes.map_or(OTRA_SESION.into(), |e| e.vuelve(ahora, examen.retencion)),
+        vuelve: antes.map_or(OTRA_SESION.into(), |e| e.vuelve(ahora, materia.retencion)),
         vuelve_tras_again: vuelve_tras(NotaDeFsrs::Again),
         vuelve_tras_hard: vuelve_tras(NotaDeFsrs::Hard),
         vuelve_tras_good: vuelve_tras(NotaDeFsrs::Good),
@@ -325,7 +325,7 @@ pub(crate) fn de_la_ronda_guardada(
     let preguntas: Vec<_> = r
         .ids
         .iter()
-        .map(|id| Some(de_la_ronda(&d.examen, &d.conceptos, d.desarrollo.iter().find(|q| q.id == *id)?, &estado, ahora)))
+        .map(|id| Some(de_la_ronda(&d.materia, &d.conceptos, d.desarrollo.iter().find(|q| q.id == *id)?, &estado, ahora)))
         .collect::<Option<_>>()?;
     if r.textos.len() > preguntas.len() {
         return None;
@@ -355,13 +355,17 @@ mod tests {
     use super::*;
     use crate::{Fuente, Tema};
 
-    fn examen() -> Examen {
-        Examen {
+    fn materia() -> Materia {
+        Materia {
             titulo: String::new(),
-            preguntas: 20,
-            opciones: 4,
-            minutos: 25,
-            penalizacion: 0.25,
+            examen: crate::Examen {
+                preguntas_test: 20,
+                preguntas_desarrollo: 2,
+                opciones: 4,
+                minutos: 25,
+                penalizacion: 0.25,
+                pesos: crate::Pesos { test: 5.0, desarrollo: 5.0 },
+            },
             retencion: 0.9,
             pdfs: [
                 ("1.pdf".into(), Tema { nombre: "Uno".into(), apartados: vec!["ssh".into()] }),
@@ -371,8 +375,6 @@ mod tests {
             apartados: [("ssh".into(), "SSH".into()), ("tls".into(), "TLS".into())].into(),
             sin_pregunta: Default::default(),
             congelado: false,
-            desarrollo: 2,
-            pesos: crate::Pesos { test: 5.0, desarrollo: 5.0 },
         }
     }
 
@@ -427,7 +429,7 @@ mod tests {
         banco: &[PreguntaDeDesarrollo],
         ahora: i64,
     ) -> Vec<PreguntaDeDesarrolloDeSesion> {
-        sesion_de_desarrollo(&examen(), banco, &[], historial, ahora, &mut Azar::new(7))
+        sesion_de_desarrollo(&materia(), banco, &[], historial, ahora, &mut Azar::new(7))
     }
 
     fn probabilidad(historial: &[LineaDeDesarrollo], ahora: i64) -> String {
@@ -530,11 +532,11 @@ mod tests {
     }
 
     #[test]
-    fn la_retencion_del_examen_decide_que_pregunta_esta_vencida() {
+    fn la_retencion_de_la_materia_decide_que_pregunta_esta_vencida() {
         let historial = corregida("d0", 0, NotaDeFsrs::Good, 0);
         let primera = |retencion| {
-            let examen = Examen { retencion, ..examen() };
-            sesion_de_desarrollo(&examen, &banco_de(3), &[], &historial, DIA, &mut Azar::new(7)).remove(0).id
+            let materia = Materia { retencion, ..materia() };
+            sesion_de_desarrollo(&materia, &banco_de(3), &[], &historial, DIA, &mut Azar::new(7)).remove(0).id
         };
         assert_ne!(primera(0.8), "d0");
         assert_eq!(primera(0.99), "d0");
@@ -543,14 +545,14 @@ mod tests {
     #[test]
     fn la_semilla_rompe_los_empates() {
         let banco = banco_de(8);
-        let orden = |semilla| ids(&sesion_de_desarrollo(&examen(), &banco, &[], &[], 0, &mut Azar::new(semilla))).join(" ");
+        let orden = |semilla| ids(&sesion_de_desarrollo(&materia(), &banco, &[], &[], 0, &mut Azar::new(semilla))).join(" ");
         assert_eq!(orden(1), orden(1));
         assert!((2..20).any(|s| orden(s) != orden(1)));
     }
 
     #[test]
     fn sin_banco_de_desarrollo_no_hay_cifra() {
-        assert_eq!(cifra_de_desarrollo(&examen(), &[], &[], &[], None, 0), None);
+        assert_eq!(cifra_de_desarrollo(&materia(), &[], &[], &[], None, 0), None);
     }
 
     #[test]
@@ -558,11 +560,11 @@ mod tests {
         let banco = [pregunta("ssh-d1", "ssh", "a"), pregunta("tls-d1", "tls", "b")];
         let conceptos = [concepto("a", "ssh", "1.pdf"), concepto("b", "tls", "2.pdf")];
         let solo_tls = [Par { pdf: "2.pdf".into(), apartado: "tls".into() }];
-        let elegidas = desarrollo_de_la_seleccion(&examen(), &banco, &conceptos, Some(&solo_tls));
+        let elegidas = desarrollo_de_la_seleccion(&materia(), &banco, &conceptos, Some(&solo_tls));
         assert_eq!(elegidas, [banco[1].clone()]);
-        let cifra = cifra_de_desarrollo(&examen(), &banco, &conceptos, &[], Some(&solo_tls), 0).unwrap();
+        let cifra = cifra_de_desarrollo(&materia(), &banco, &conceptos, &[], Some(&solo_tls), 0).unwrap();
         assert_eq!((cifra.sesion, cifra.simulacro, cifra.sin_corregir, cifra.hay), (1, 1, 0, 1));
-        assert_eq!(desarrollo_de_la_seleccion(&examen(), &banco, &conceptos, None).len(), 2);
+        assert_eq!(desarrollo_de_la_seleccion(&materia(), &banco, &conceptos, None).len(), 2);
     }
 
     #[test]
@@ -571,21 +573,21 @@ mod tests {
         let conceptos = [concepto("a", "ssh", "1.pdf"), concepto("b", "tls", "2.pdf")];
         let historial = calificar("ssh-d1", "x", NotaDeFsrs::Good, hora(0));
         let cuenta = |c: &CifraDeDesarrollo| c.pares.iter().map(|p| (p.pdf.clone(), p.sabes, p.hay)).collect::<Vec<_>>();
-        let hoy = cifra_de_desarrollo(&examen(), &banco, &conceptos, &historial, None, 0).unwrap();
+        let hoy = cifra_de_desarrollo(&materia(), &banco, &conceptos, &historial, None, 0).unwrap();
         assert_eq!((hoy.sabes, hoy.hay), (1, 3));
         assert_eq!(cuenta(&hoy), [("1.pdf".into(), 1, 2), ("2.pdf".into(), 0, 1)]);
         let solo_tls = [Par { pdf: "2.pdf".into(), apartado: "tls".into() }];
-        let tls = cifra_de_desarrollo(&examen(), &banco, &conceptos, &historial, Some(&solo_tls), 0).unwrap();
+        let tls = cifra_de_desarrollo(&materia(), &banco, &conceptos, &historial, Some(&solo_tls), 0).unwrap();
         assert_eq!((tls.sabes, tls.hay), (0, 1));
         assert_eq!(cuenta(&tls), cuenta(&hoy));
-        let vencida = cifra_de_desarrollo(&examen(), &banco, &conceptos, &historial, None, 400 * DIA).unwrap();
+        let vencida = cifra_de_desarrollo(&materia(), &banco, &conceptos, &historial, None, 400 * DIA).unwrap();
         assert_eq!(vencida.sabes, 0);
     }
 
     #[test]
     fn la_pregunta_lleva_el_nombre_del_apartado_y_cada_punto_su_idea_y_su_pagina() {
         let banco = [pregunta("ssh-d1", "ssh", "a")];
-        let q = sesion_de_desarrollo(&examen(), &banco, &[concepto("a", "ssh", "1.pdf")], &[], 0, &mut Azar::new(1)).remove(0);
+        let q = sesion_de_desarrollo(&materia(), &banco, &[concepto("a", "ssh", "1.pdf")], &[], 0, &mut Azar::new(1)).remove(0);
         assert_eq!(
             (q.apartado.as_str(), q.enunciado.as_str(), q.modelo.as_str()),
             ("SSH", "Describe ssh-d1.", "El modelo de ssh-d1.")
@@ -596,7 +598,7 @@ mod tests {
 
     fn datos(desarrollo: Vec<PreguntaDeDesarrollo>, historial_de_desarrollo: Vec<LineaDeDesarrollo>) -> crate::Datos {
         crate::Datos {
-            examen: examen(),
+            materia: materia(),
             banco: vec![],
             conceptos: vec![],
             desarrollo,
@@ -669,12 +671,12 @@ mod tests {
         assert!(estados(&banco_de(1), &sin).is_empty());
         let con = [sin, vec![corregir_respuesta("d0", hora(0), NotaDeFsrs::Good, hora(40 * DIA))]].concat();
         assert_eq!(estados(&banco_de(1), &con)["d0"].ultima, 0);
-        let cifra = cifra_de_desarrollo(&examen(), &banco_de(1), &[], &responder("d0", "x", hora(0)), None, 0).unwrap();
+        let cifra = cifra_de_desarrollo(&materia(), &banco_de(1), &[], &responder("d0", "x", hora(0)), None, 0).unwrap();
         assert_eq!(cifra.sin_corregir, 1);
     }
 
     #[test]
-    fn el_simulacro_mixto_saca_las_preguntas_de_desarrollo_del_examen_al_azar() {
+    fn el_simulacro_mixto_saca_las_preguntas_de_desarrollo_de_la_materia_al_azar() {
         let d = datos(banco_de(8), vec![]);
         let s = crate::simulacro(&d, 0, &mut Azar::new(1));
         assert_eq!(s.desarrollo.len(), 2);
@@ -718,7 +720,7 @@ mod tests {
         let conceptos = [concepto("a", "ssh", "1.pdf"), concepto("b", "tls", "2.pdf")];
         let historial = responder("ssh-d1", "SSH cifra", hora(5));
         let solo_tls = [Par { pdf: "2.pdf".into(), apartado: "tls".into() }];
-        let cifra = cifra_de_desarrollo(&examen(), &banco, &conceptos, &historial, Some(&solo_tls), 0).unwrap();
+        let cifra = cifra_de_desarrollo(&materia(), &banco, &conceptos, &historial, Some(&solo_tls), 0).unwrap();
         assert_eq!(cifra.sin_corregir, 1);
     }
 

@@ -16,7 +16,7 @@ if echo "$codigo" | grep -qE '^app/(interfaz|servidor|nucleo)/'; then
     exit 1
   }
 fi
-for ex in $(echo "$cambios" | grep -E '^materias/[^/]+/(preguntas|examen)\.json$' | cut -d/ -f1-2 | sort -u); do
+for ex in $(echo "$cambios" | grep -E '^materias/[^/]+/(preguntas|materia)\.json$' | cut -d/ -f1-2 | sort -u); do
   cargo run -q --manifest-path app/Cargo.toml -p banco -- comprobar "$ex" >/dev/null || {
     echo "banco comprobar $ex falla: corre el comando para ver el informe" >&2
     exit 1

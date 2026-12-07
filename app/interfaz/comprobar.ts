@@ -12,15 +12,15 @@ for (const [comando, args] of [["cargo", ["build", "-q", "-p", "servidor"]], ["n
   }
 }
 
-const raiz = mkdtempSync(join(tmpdir(), "examenes-"));
-const base = { ...JSON.parse(readFileSync(join("prueba", "examen.json"), "utf8")), congelado: false };
-const mixtos = { ...base, desarrollo: 2, pesos: { test: 5, desarrollo: 5 } };
-const examenes = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco"];
-const examenesMixtos = ["mixto-movil", "mixto-pc", "abandono"];
-for (const examen of [...examenes, ...examenesMixtos]) {
-  mkdirSync(join(raiz, examen));
-  for (const f of ["preguntas.json", "conceptos.json", "desarrollo.json"]) cpSync(join("prueba", f), join(raiz, examen, f));
-  writeFileSync(join(raiz, examen, "examen.json"), JSON.stringify(examenesMixtos.includes(examen) ? mixtos : base));
+const raiz = mkdtempSync(join(tmpdir(), "materias-"));
+const base = { ...JSON.parse(readFileSync(join("prueba", "materia.json"), "utf8")), congelado: false };
+const mixtas = { ...base, examen: { ...base.examen, preguntas_desarrollo: 2, pesos: { test: 5, desarrollo: 5 } } };
+const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco"];
+const materiasMixtas = ["mixto-movil", "mixto-pc", "abandono"];
+for (const materia of [...materias, ...materiasMixtas]) {
+  mkdirSync(join(raiz, materia));
+  for (const f of ["preguntas.json", "conceptos.json", "desarrollo.json"]) cpSync(join("prueba", f), join(raiz, materia, f));
+  writeFileSync(join(raiz, materia, "materia.json"), JSON.stringify(materiasMixtas.includes(materia) ? mixtas : base));
 }
 const servidor = spawn("../target/debug/servidor", [raiz, "127.0.0.1:8691"], { stdio: "ignore" });
 
@@ -28,7 +28,7 @@ async function hasta(condicion: () => boolean | Promise<boolean>, ms = 5000) {
   const fin = Date.now() + ms;
   while (!(await condicion()) && Date.now() < fin) await new Promise((r) => setTimeout(r, 50));
 }
-await hasta(() => fetch("http://127.0.0.1:8691/api/examenes").then((r) => r.ok, () => false));
+await hasta(() => fetch("http://127.0.0.1:8691/api/materias").then((r) => r.ok, () => false));
 const guardadoEn = (page: Page, ruta: string, texto: string) =>
   page.waitForResponse((r) => r.url().endsWith(ruta) && r.request().method() !== "GET" && (r.request().postData() ?? "").includes(texto));
 
@@ -37,14 +37,14 @@ const hoja = await (await navegador.newPage({ viewport: { width: 600, height: 80
 mkdirSync("capturas", { recursive: true });
 
 const pedidas = new Map<Page, Set<string>>();
-async function abrir(examen: string, width: number, height: number) {
+async function abrir(materia: string, width: number, height: number) {
   const page = await navegador.newPage({ viewport: { width, height } });
   pedidas.set(page, new Set());
   await page.route("**/paginas/**", (r) => {
     pedidas.get(page)!.add(r.request().url());
     return r.fulfill({ contentType: "image/png", body: hoja });
   });
-  await page.goto(`http://127.0.0.1:8691/${examen}/`);
+  await page.goto(`http://127.0.0.1:8691/${materia}/`);
   await page.getByText(/^Tipo test \(/).click();
   return page;
 }
@@ -146,10 +146,10 @@ async function navegar(page: Page, nombre: string) {
 }
 
 async function desarrollar(nombre: string, width: number, height: number) {
-  const examen = `desarrollo-${nombre}`;
+  const materia = `desarrollo-${nombre}`;
   const page = await navegador.newPage({ viewport: { width, height } });
   await page.route("**/paginas/**", (r) => r.fulfill({ contentType: "image/png", body: hoja }));
-  await page.goto(`http://127.0.0.1:8691/${examen}/`);
+  await page.goto(`http://127.0.0.1:8691/${materia}/`);
   const boton = page.locator("button.desarrollo");
   await boton.getByText("Desarrollo (2)").waitFor();
   const sesion = (await page.getByText(/^Tipo test \(/).boundingBox())!;
@@ -193,23 +193,23 @@ async function desarrollar(nombre: string, width: number, height: number) {
   await page.getByText("1 respuesta sin corregir").waitFor();
   assert(await page.getByText(/^Tipo test \(/).isEnabled(), "el aviso de respuestas sin corregir no bloquea empezar");
   await page.screenshot({ path: `capturas/${nombre}-sin-corregir.png`, fullPage: true });
-  await hasta(() => lineasDe(examen, "desarrollo.jsonl").length >= 3);
-  const lineas = readFileSync(join(raiz, examen, "desarrollo.jsonl"), "utf8").trim().split("\n");
+  await hasta(() => lineasDe(materia, "desarrollo.jsonl").length >= 3);
+  const lineas = readFileSync(join(raiz, materia, "desarrollo.jsonl"), "utf8").trim().split("\n");
   assert.equal(lineas.length, 3, "las 2 respuestas y la corrección de la primera llegan a desarrollo.jsonl");
-  assert.equal(lineasDe(examen, "desarrollo.jsonl").filter((l) => "nota" in l).length, 1, "«Corregir luego» guarda la respuesta sin corrección");
-  assert(!existsSync(join(raiz, examen, "respuestas.jsonl")), "una nota de desarrollo no toca el historial de test");
+  assert.equal(lineasDe(materia, "desarrollo.jsonl").filter((l) => "nota" in l).length, 1, "«Corregir luego» guarda la respuesta sin corrección");
+  assert(!existsSync(join(raiz, materia, "respuestas.jsonl")), "una nota de desarrollo no toca el historial de test");
   await page.close();
 }
 
-async function mixto(examen: string, width: number, height: number) {
+async function mixto(materia: string, width: number, height: number) {
   const page = await navegador.newPage({ viewport: { width, height } });
-  await page.goto(`http://127.0.0.1:8691/${examen}/`);
+  await page.goto(`http://127.0.0.1:8691/${materia}/`);
   await page.getByText("Simulacro (2 de desarrollo y 20 de test)").click();
   await page.locator(".desarrollo-del-simulacro").getByText(/ · desarrollo$/).waitFor();
   assert.equal(await page.locator(".modelo, .puntos").count(), 0, "el desarrollo del simulacro solo enseña el enunciado y el cuadro");
   const borrador = guardadoEn(page, "/api/ronda", "Mi desarrollo");
   await page.locator(".respuesta").fill("Mi desarrollo");
-  await page.screenshot({ path: `capturas/${examen}-desarrollo.png` });
+  await page.screenshot({ path: `capturas/${materia}-desarrollo.png` });
   await borrador;
   await page.reload();
   assert.equal(await page.locator(".respuesta").inputValue(), "Mi desarrollo", "el texto del simulacro vuelve al recargar");
@@ -228,21 +228,21 @@ async function mixto(examen: string, width: number, height: number) {
   await page.locator(".nota-del-simulacro").getByText("desarrollo sin corregir").waitFor();
   assert.equal(await page.locator(".cuadricula button").count(), 20, "la cuadrícula del final es del test");
   assert.equal(await page.locator(".cuadricula button.outline-2").count(), 0, "el final no marca ninguna pregunta como actual");
-  await page.screenshot({ path: `capturas/${examen}-final.png`, fullPage: true });
+  await page.screenshot({ path: `capturas/${materia}-final.png`, fullPage: true });
   await page.locator(".correccion").nth(1).getByText("No la sabía").waitFor();
-  await hasta(() => lineasDe(examen, "desarrollo.jsonl").length >= 2);
-  assert.deepEqual(lineasDe(examen, "desarrollo.jsonl").map((l) => "nota" in l), [false, true], "sin un clic, la respuesta con texto queda sin corregir");
+  await hasta(() => lineasDe(materia, "desarrollo.jsonl").length >= 2);
+  assert.deepEqual(lineasDe(materia, "desarrollo.jsonl").map((l) => "nota" in l), [false, true], "sin un clic, la respuesta con texto queda sin corregir");
   await page.locator(".correccion").first().getByRole("button", { name: "La sabía", exact: true }).click();
   await page.locator(".nota-del-simulacro").getByText(/Nota: .+ sobre 10/).waitFor();
-  await hasta(() => lineasDe(examen, "desarrollo.jsonl").length >= 3);
-  const lineas = readFileSync(join(raiz, examen, "desarrollo.jsonl"), "utf8").trim().split("\n");
+  await hasta(() => lineasDe(materia, "desarrollo.jsonl").length >= 3);
+  const lineas = readFileSync(join(raiz, materia, "desarrollo.jsonl"), "utf8").trim().split("\n");
   assert.equal(lineas.length, 3, "la respuesta con texto, el Again del vacío y la corrección llegan a desarrollo.jsonl");
   await page.close();
 }
 
 const siguiente = (page: Page) => page.getByRole("button", { name: /^Siguiente/ }).filter({ visible: true }).last().click();
-const lineasDe = (examen: string, archivo: string) => {
-  const ruta = join(raiz, examen, archivo);
+const lineasDe = (materia: string, archivo: string) => {
+  const ruta = join(raiz, materia, archivo);
   return existsSync(ruta) ? readFileSync(ruta, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
 };
 const guardado = (page: Page, clave: string) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null"), clave);
@@ -373,10 +373,10 @@ async function abandonarMixto() {
 async function listar(nombre: string, width: number, height: number) {
   const lista = await navegador.newPage({ viewport: { width, height } });
   await lista.goto("http://127.0.0.1:8691/");
-  await lista.locator(".examen").first().waitFor();
-  assert.equal(await lista.locator(".examen").count(), examenes.length + examenesMixtos.length, "la lista lleva cada examen de la raíz");
+  await lista.locator(".materia").first().waitFor();
+  assert.equal(await lista.locator(".materia").count(), materias.length + materiasMixtas.length, "la lista lleva cada materia de la raíz");
   await lista.screenshot({ path: `capturas/${nombre}-lista.png` });
-  await lista.locator(`.examen[href="/lista-${nombre}/"]`).click();
+  await lista.locator(`.materia[href="/lista-${nombre}/"]`).click();
   await lista.getByText(/^Tipo test \(/).waitFor();
 
   const temas = lista.locator(".tema input");
@@ -409,11 +409,11 @@ async function listar(nombre: string, width: number, height: number) {
   await lista.screenshot({ path: `capturas/${nombre}-temas-plegados.png` });
   await lista.locator(".plegar-temas").click();
   await lista.locator(".volver").click();
-  await lista.locator(".examen").first().waitFor();
+  await lista.locator(".materia").first().waitFor();
   assert.equal(new URL(lista.url()).pathname, "/", "el enlace del inicio vuelve a la lista");
-  await lista.route("**/api/examenes", (r) => r.fulfill({ json: [] }));
+  await lista.route("**/api/materias", (r) => r.fulfill({ json: [] }));
   await lista.reload();
-  await lista.getByText("No hay exámenes").waitFor();
+  await lista.getByText("No hay materias").waitFor();
   await lista.close();
 }
 

@@ -43,7 +43,7 @@
 <main class="flex h-dvh flex-col">
   <div class="min-h-0 flex-1 overflow-auto">
     <div class="mx-auto max-w-[560px] p-4">
-      <p class="flex items-center gap-3 text-[13px] text-tenue"><a class="volver mr-auto" href="/">← Exámenes</a><Pomodoro /></p>
+      <p class="flex items-center gap-3 text-[13px] text-tenue"><a class="volver mr-auto" href="/">← Materias</a><Pomodoro /></p>
       {#if inicio}
         <h1 class="mt-2 mb-1 text-[24px] font-bold">{inicio.titulo}</h1>
         {#if inicio.estado === "BancoVacio"}

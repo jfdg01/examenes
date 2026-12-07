@@ -1,9 +1,16 @@
 {
   "titulo": "DI",
-  "preguntas": 20,
-  "opciones": 3,
-  "minutos": 60,
-  "penalizacion": 0.3333333333333333,
+  "examen": {
+    "preguntas_test": 20,
+    "preguntas_desarrollo": 0,
+    "opciones": 3,
+    "minutos": 60,
+    "penalizacion": 0.3333333333333333,
+    "pesos": {
+      "test": 10.0,
+      "desarrollo": 0.0
+    }
+  },
   "retencion": 0.9,
   "pdfs": {
     "tema1.pdf": {
