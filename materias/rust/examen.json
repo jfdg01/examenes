@@ -1,0 +1,168 @@
+{
+  "titulo": "Rust",
+  "preguntas": 20,
+  "opciones": 4,
+  "minutos": 60,
+  "penalizacion": 0.0,
+  "retencion": 0.9,
+  "pdfs": {
+    "cap01.pdf": {
+      "nombre": "1. Primeros pasos",
+      "apartados": [
+        "primeros-pasos"
+      ]
+    },
+    "cap02.pdf": {
+      "nombre": "2. El juego de adivinar",
+      "apartados": [
+        "juego-de-adivinar"
+      ]
+    },
+    "cap03.pdf": {
+      "nombre": "3. Conceptos comunes",
+      "apartados": [
+        "conceptos-comunes"
+      ]
+    },
+    "cap04.pdf": {
+      "nombre": "4. Ownership",
+      "apartados": [
+        "ownership"
+      ]
+    },
+    "cap05.pdf": {
+      "nombre": "5. Structs",
+      "apartados": [
+        "structs"
+      ]
+    },
+    "cap06.pdf": {
+      "nombre": "6. Enums y match",
+      "apartados": [
+        "enums"
+      ]
+    },
+    "cap07.pdf": {
+      "nombre": "7. Paquetes, crates y módulos",
+      "apartados": [
+        "modulos"
+      ]
+    },
+    "cap08.pdf": {
+      "nombre": "8. Colecciones",
+      "apartados": [
+        "colecciones"
+      ]
+    },
+    "cap09.pdf": {
+      "nombre": "9. Errores",
+      "apartados": [
+        "errores"
+      ]
+    },
+    "cap10.pdf": {
+      "nombre": "10. Genéricos, traits y lifetimes",
+      "apartados": [
+        "genericos"
+      ]
+    },
+    "cap11.pdf": {
+      "nombre": "11. Tests",
+      "apartados": [
+        "tests"
+      ]
+    },
+    "cap12.pdf": {
+      "nombre": "12. Un programa de línea de comandos",
+      "apartados": [
+        "minigrep"
+      ]
+    },
+    "cap13.pdf": {
+      "nombre": "13. Closures e iteradores",
+      "apartados": [
+        "iteradores"
+      ]
+    },
+    "cap14.pdf": {
+      "nombre": "14. Cargo y crates.io",
+      "apartados": [
+        "cargo"
+      ]
+    },
+    "cap15.pdf": {
+      "nombre": "15. Smart pointers",
+      "apartados": [
+        "smart-pointers"
+      ]
+    },
+    "cap16.pdf": {
+      "nombre": "16. Concurrencia",
+      "apartados": [
+        "concurrencia"
+      ]
+    },
+    "cap17.pdf": {
+      "nombre": "17. Async",
+      "apartados": [
+        "async"
+      ]
+    },
+    "cap18.pdf": {
+      "nombre": "18. Orientación a objetos",
+      "apartados": [
+        "oop"
+      ]
+    },
+    "cap19.pdf": {
+      "nombre": "19. Patterns",
+      "apartados": [
+        "patrones"
+      ]
+    },
+    "cap20.pdf": {
+      "nombre": "20. Funciones avanzadas",
+      "apartados": [
+        "avanzado"
+      ]
+    },
+    "cap21.pdf": {
+      "nombre": "21. Un servidor web multihilo",
+      "apartados": [
+        "servidor-web"
+      ]
+    }
+  },
+  "apartados": {
+    "async": "Async",
+    "avanzado": "Funciones avanzadas",
+    "cargo": "Cargo y crates.io",
+    "colecciones": "Colecciones",
+    "conceptos-comunes": "Conceptos comunes",
+    "concurrencia": "Concurrencia",
+    "enums": "Enums y match",
+    "errores": "Errores",
+    "genericos": "Genéricos, traits y lifetimes",
+    "iteradores": "Closures e iteradores",
+    "juego-de-adivinar": "El juego de adivinar",
+    "minigrep": "Un programa de línea de comandos",
+    "modulos": "Paquetes, crates y módulos",
+    "oop": "Orientación a objetos",
+    "ownership": "Ownership",
+    "patrones": "Patterns",
+    "primeros-pasos": "Primeros pasos",
+    "servidor-web": "Un servidor web multihilo",
+    "smart-pointers": "Smart pointers",
+    "structs": "Structs",
+    "tests": "Tests"
+  },
+  "sin_pregunta": {
+    "cap04.pdf": {
+      "1": "introducción del capítulo; la idea del ownership sin GC está en la página 2",
+      "16": "cierra el listado 4-5 y anuncia las references, que explica la página 17",
+      "27": "explica as_bytes, iter, enumerate y patrones, temas de los capítulos 6 y 13",
+      "34": "resumen del capítulo que repite ideas ya recogidas"
+    }
+  },
+  "congelado": false
+}
