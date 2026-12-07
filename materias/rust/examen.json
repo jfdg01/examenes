@@ -160,8 +160,7 @@
     "cap04.pdf": {
       "1": "introducción del capítulo; la idea del ownership sin GC está en la página 2",
       "16": "cierra el listado 4-5 y anuncia las references, que explica la página 17",
-      "27": "explica as_bytes, iter, enumerate y patrones, temas de los capítulos 6 y 13",
-      "34": "resumen del capítulo que repite ideas ya recogidas"
+      "27": "explica as_bytes, iter, enumerate y patrones, temas de los capítulos 6 y 13"
     }
   },
   "congelado": false

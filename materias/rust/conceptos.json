@@ -11,7 +11,7 @@
   {
     "id": "ownership-sin-coste-en-ejecucion",
     "apartado": "ownership",
-    "idea": "Las comprobaciones del ownership ocurren en compilación, por lo que ninguna de sus características ralentiza el programa mientras se ejecuta.",
+    "idea": "Ninguna de las características del ownership ralentiza el programa mientras se ejecuta, porque el compilador comprueba sus reglas.",
     "fuente": {
       "pdf": "cap04.pdf",
       "pagina": 2
@@ -29,7 +29,7 @@
   {
     "id": "sigla-lifo",
     "apartado": "ownership",
-    "idea": "LIFO (last in, first out) es el orden del stack: guarda los valores en el orden en que llegan y los quita en el orden inverso, como una pila de platos.",
+    "idea": "LIFO (last in, first out) es el orden del stack: guarda los valores en el orden en que llegan (push) y los quita en el orden inverso (pop), como una pila de platos.",
     "fuente": {
       "pdf": "cap04.pdf",
       "pagina": 2
@@ -39,15 +39,6 @@
     "id": "ownership-stack-tamano-fijo",
     "apartado": "ownership",
     "idea": "Todo dato guardado en el stack debe tener un tamaño conocido y fijo; un dato de tamaño desconocido en compilación, o que puede cambiar, va al heap.",
-    "fuente": {
-      "pdf": "cap04.pdf",
-      "pagina": 2
-    }
-  },
-  {
-    "id": "ownership-stack-push-pop",
-    "apartado": "ownership",
-    "idea": "En el stack, añadir un dato se llama push y quitarlo se llama pop.",
     "fuente": {
       "pdf": "cap04.pdf",
       "pagina": 2
@@ -254,7 +245,7 @@
   {
     "id": "ownership-uso-tras-move-error",
     "apartado": "ownership",
-    "idea": "Usar una variable después de que su valor se movió es un error de compilación (E0382, borrow of moved value), porque Rust considera inválida la variable original y evita el double free.",
+    "idea": "Usar una variable después de que su valor se movió es un error de compilación (borrow of moved value), porque Rust considera inválida la variable original y evita el double free.",
     "fuente": {
       "pdf": "cap04.pdf",
       "pagina": 10
@@ -299,7 +290,7 @@
   {
     "id": "ownership-clone-es-visible-y-costoso",
     "apartado": "ownership",
-    "idea": "Una llamada a clone indica que se ejecuta código arbitrario que puede ser costoso, y es un indicador visual de que ocurre algo distinto.",
+    "idea": "Una llamada a clone indica que se ejecuta código arbitrario que puede ser costoso, así que es un indicador visual de que ocurre algo distinto de un move o de una copia simple.",
     "fuente": {
       "pdf": "cap04.pdf",
       "pagina": 13
@@ -335,7 +326,7 @@
   {
     "id": "ownership-tuplas-copy",
     "apartado": "ownership",
-    "idea": "Una tupla implementa Copy solo si todos sus tipos lo implementan: `(i32, i32)` es Copy, pero `(i32, String)` no.",
+    "idea": "Un tuple implementa Copy solo si todos sus tipos lo implementan: `(i32, i32)` es Copy, pero `(i32, String)` no.",
     "fuente": {
       "pdf": "cap04.pdf",
       "pagina": 14
@@ -369,18 +360,9 @@
     }
   },
   {
-    "id": "ownership-patron-de-ownership",
-    "apartado": "ownership",
-    "idea": "Asignar un valor a otra variable lo mueve, y cuando una variable con datos en el heap sale del scope se limpia con drop, salvo que su ownership se haya movido a otra variable.",
-    "fuente": {
-      "pdf": "cap04.pdf",
-      "pagina": 15
-    }
-  },
-  {
     "id": "ownership-devolver-tupla-es-tedioso",
     "apartado": "ownership",
-    "idea": "Tomar y devolver el ownership en cada función es tedioso: lo que se pasa debe devolverse para volver a usarlo, y una tupla permite devolver varios valores, pero es demasiado ceremonial; las references evitan esto.",
+    "idea": "Tomar y devolver el ownership en cada función es tedioso: lo que se pasa debe devolverse para volver a usarlo, y un tuple permite devolver varios valores, pero es demasiado ceremonial; las references evitan esto.",
     "fuente": {
       "pdf": "cap04.pdf",
       "pagina": 15
@@ -407,7 +389,7 @@
   {
     "id": "ownership-dereferencia",
     "apartado": "ownership",
-    "idea": "La operación opuesta a referenciar con `&` es dereferenciar, que se hace con el operador `*`.",
+    "idea": "El dereferencing es la operación opuesta a crear una reference con `&`, y se hace con el operador `*`.",
     "fuente": {
       "pdf": "cap04.pdf",
       "pagina": 18
@@ -434,7 +416,7 @@
   {
     "id": "ownership-reference-inmutable-por-defecto",
     "apartado": "ownership",
-    "idea": "Una reference es inmutable por defecto: no se puede modificar el valor prestado a través de una reference `&` (error E0596, no se puede hacer borrow como mutable tras un `&`).",
+    "idea": "Una reference es inmutable por defecto: no se puede modificar el valor prestado a través de una reference `&`, y el compilador da el error cannot borrow as mutable, as it is behind a `&` reference.",
     "fuente": {
       "pdf": "cap04.pdf",
       "pagina": 19
@@ -452,7 +434,7 @@
   {
     "id": "ownership-una-mutable-reference",
     "apartado": "ownership",
-    "idea": "Si hay una mutable reference a un valor, no puede haber ninguna otra reference a ese valor; dos mutable references simultáneas dan el error E0499 (borrow as mutable more than once).",
+    "idea": "Si hay una mutable reference a un valor, no puede haber ninguna otra reference a ese valor; dos mutable references simultáneas dan el error cannot borrow as mutable more than once at a time.",
     "fuente": {
       "pdf": "cap04.pdf",
       "pagina": 20
@@ -479,7 +461,7 @@
   {
     "id": "ownership-mutable-con-inmutables",
     "apartado": "ownership",
-    "idea": "Rust no permite una mutable reference mientras existe una reference inmutable al mismo valor (error E0502), porque quien lee no espera que el valor cambie; sí permite varias references inmutables a la vez.",
+    "idea": "Rust no permite una mutable reference mientras existe una reference inmutable al mismo valor, porque quien lee no espera que el valor cambie; sí permite varias references inmutables a la vez.",
     "fuente": {
       "pdf": "cap04.pdf",
       "pagina": 22
@@ -495,15 +477,6 @@
     }
   },
   {
-    "id": "ownership-borrow-error-en-compilacion",
-    "apartado": "ownership",
-    "idea": "Los errores de borrowing señalan un bug potencial en compilación y no en runtime, y muestran dónde está el problema.",
-    "fuente": {
-      "pdf": "cap04.pdf",
-      "pagina": 23
-    }
-  },
-  {
     "id": "ownership-dangling-reference",
     "apartado": "ownership",
     "idea": "Una dangling reference es una reference a memoria que puede haberse dado a otro por haberla liberado mientras se conservaba el pointer; el compilador de Rust garantiza que no existan, asegurando que el dato no sale del scope antes que la reference.",
@@ -515,7 +488,7 @@
   {
     "id": "ownership-dangle-error",
     "apartado": "ownership",
-    "idea": "Devolver `&String` de una variable local es un error de compilación (E0106, missing lifetime specifier): la variable se hace drop al terminar la función y la reference apuntaría a un String inválido.",
+    "idea": "Devolver `&String` de una variable local es un error de compilación (missing lifetime specifier): la variable se hace drop al terminar la función y la reference apuntaría a un String inválido.",
     "fuente": {
       "pdf": "cap04.pdf",
       "pagina": 24
@@ -596,7 +569,7 @@
   {
     "id": "ownership-slice-evita-bug",
     "apartado": "ownership",
-    "idea": "Con slices, la reference a una parte de un String sigue activa, así que un `s.clear()` (que necesita una mutable reference) mientras se usa después el slice da un error de compilación (E0502), y se elimina una clase entera de errores.",
+    "idea": "Con slices, la reference a una parte de un String sigue activa, así que un `s.clear()` (que necesita una mutable reference) mientras se usa después el slice da un error de compilación, y se elimina una clase entera de errores.",
     "fuente": {
       "pdf": "cap04.pdf",
       "pagina": 31
@@ -627,6 +600,15 @@
     "fuente": {
       "pdf": "cap04.pdf",
       "pagina": 33
+    }
+  },
+  {
+    "id": "ownership-memory-safety-en-compilacion",
+    "apartado": "ownership",
+    "idea": "En Rust, el ownership, el borrowing y los slices garantizan la memory safety en compilación, y el drop automático del owner libera la memoria sin código de liberación escrito a mano.",
+    "fuente": {
+      "pdf": "cap04.pdf",
+      "pagina": 34
     }
   }
 ]
