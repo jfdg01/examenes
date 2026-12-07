@@ -5,7 +5,7 @@ use wasm_bindgen::prelude::{JsError, wasm_bindgen};
 
 use crate::desarrollo::{CifraDeDesarrollo, DesarrolloAMedias, LineaDeDesarrollo, PreguntaDeDesarrolloDeSesion};
 use crate::{
-    Cierre, Columnas, Correccion, Datos, Edicion, Editada, Examen, Guardado, Inicio, NotaDeFsrs, NotaDelSimulacro, Par,
+    Cierre, Columnas, Correccion, Datos, Edicion, Editada, Guardado, Inicio, Materia, NotaDeFsrs, NotaDelSimulacro, Par,
     PreguntaDeSesion, Respuesta, RondaAMedias, Simulacro, Tirador,
 };
 
@@ -30,8 +30,8 @@ fn de_la_seleccion(datos: Ts<Datos>, seleccion: Option<Vec<Ts<Par>>>) -> Result<
     let d = leer(datos)?;
     let s = pares(seleccion)?;
     Ok(Datos {
-        banco: crate::de_la_seleccion(&d.examen, &d.banco, &d.conceptos, s.as_deref()),
-        desarrollo: crate::desarrollo::desarrollo_de_la_seleccion(&d.examen, &d.desarrollo, &d.conceptos, s.as_deref()),
+        banco: crate::de_la_seleccion(&d.materia, &d.banco, &d.conceptos, s.as_deref()),
+        desarrollo: crate::desarrollo::desarrollo_de_la_seleccion(&d.materia, &d.desarrollo, &d.conceptos, s.as_deref()),
         ..d
     })
 }
@@ -48,7 +48,7 @@ fn azar(ahora: f64) -> crate::Azar {
 pub fn inicio(datos: Ts<Datos>, seleccion: Option<Vec<Ts<Par>>>, objetivo: f64, ahora: f64) -> Js<Inicio> {
     let d = leer(datos)?;
     dar(crate::inicio(
-        &d.examen,
+        &d.materia,
         &d.banco,
         &d.conceptos,
         &d.historial,
@@ -61,7 +61,7 @@ pub fn inicio(datos: Ts<Datos>, seleccion: Option<Vec<Ts<Par>>>, objetivo: f64, 
 #[wasm_bindgen]
 pub fn sesion(datos: Ts<Datos>, seleccion: Option<Vec<Ts<Par>>>, ahora: f64) -> Result<Vec<Ts<PreguntaDeSesion>>, JsError> {
     let d = de_la_seleccion(datos, seleccion)?;
-    crate::sesion(&d.examen, &d.banco, &d.conceptos, &d.historial, en_segundos(ahora), &mut azar(ahora))
+    crate::sesion(&d.materia, &d.banco, &d.conceptos, &d.historial, en_segundos(ahora), &mut azar(ahora))
         .into_iter()
         .map(dar)
         .collect()
@@ -89,8 +89,8 @@ pub fn restante(limite: f64, ahora: f64) -> u32 {
 }
 
 #[wasm_bindgen]
-pub fn nota(cierre: Ts<Cierre>, examen: Ts<Examen>) -> Js<NotaDelSimulacro> {
-    dar(crate::nota_del_simulacro(&leer(cierre)?, &leer(examen)?))
+pub fn nota(cierre: Ts<Cierre>, materia: Ts<Materia>) -> Js<NotaDelSimulacro> {
+    dar(crate::nota_del_simulacro(&leer(cierre)?, &leer(materia)?))
 }
 
 #[wasm_bindgen]
@@ -118,7 +118,7 @@ pub fn cifra_de_desarrollo(
 ) -> Result<Option<Ts<CifraDeDesarrollo>>, JsError> {
     let d = leer(datos)?;
     crate::desarrollo::cifra_de_desarrollo(
-        &d.examen,
+        &d.materia,
         &d.desarrollo,
         &d.conceptos,
         &d.historial_de_desarrollo,
@@ -137,9 +137,9 @@ pub fn sesion_de_desarrollo(
 ) -> Result<Vec<Ts<PreguntaDeDesarrolloDeSesion>>, JsError> {
     let d = leer(datos)?;
     let elegidas =
-        crate::desarrollo::desarrollo_de_la_seleccion(&d.examen, &d.desarrollo, &d.conceptos, pares(seleccion)?.as_deref());
+        crate::desarrollo::desarrollo_de_la_seleccion(&d.materia, &d.desarrollo, &d.conceptos, pares(seleccion)?.as_deref());
     crate::desarrollo::sesion_de_desarrollo(
-        &d.examen,
+        &d.materia,
         &elegidas,
         &d.conceptos,
         &d.historial_de_desarrollo,

@@ -1,14 +1,17 @@
 {
   "titulo": "Prueba",
-  "preguntas": 4,
-  "opciones": 4,
-  "minutos": 10,
-  "desarrollo": 1,
-  "pesos": {
-    "test": 5,
-    "desarrollo": 5
+  "examen": {
+    "preguntas_test": 4,
+    "preguntas_desarrollo": 1,
+    "opciones": 4,
+    "minutos": 10,
+    "penalizacion": 0.25,
+    "pesos": {
+      "test": 5,
+      "desarrollo": 5
+    }
   },
-  "penalizacion": 0.25,
+  "retencion": 0.9,
   "pdfs": {
     "1_Redes.pdf": {
       "nombre": "Redes",
@@ -26,5 +29,6 @@
     "1_Redes.pdf": {
       "3": "La bibliografía, sin ideas propias."
     }
-  }
+  },
+  "congelado": false
 }

@@ -1,6 +1,6 @@
 # El modelo de la práctica
 
-El banco de un examen son 3 archivos: `conceptos.json`, `preguntas.json` con las preguntas de test, y `desarrollo.json` con las de desarrollo. Las preguntas salen de los conceptos, por [el ADR 0005](adr/0005-de-donde-salen-las-preguntas.md). La página de una pregunta de test es la de su concepto. Las preguntas de un examen congelado sin `conceptos.json` no tienen página.
+El banco de una materia son 3 archivos: `conceptos.json`, `preguntas.json` con las preguntas de test, y `desarrollo.json` con las de desarrollo. Las preguntas salen de los conceptos, por [el ADR 0005](adr/0005-de-donde-salen-las-preguntas.md). La página de una pregunta de test es la de su concepto. Las preguntas de una materia congelada sin `conceptos.json` no tienen página.
 
 La app tiene 2 máquinas de estados: el estado de una pregunta y la ronda. El estado se calcula desde `respuestas.jsonl` en el test, y desde `desarrollo.jsonl` en el desarrollo. La ronda a medias y la selección se guardan en `ronda.json` y en `localStorage`, y `nucleo` la restaura desde el banco.
 
@@ -10,7 +10,7 @@ Cada pregunta tiene su estado, y una respuesta mueve solo el de su pregunta. El 
 
 - Una pregunta sin respuestas está **sin ver**.
 - El estado de una pregunta vista es su estabilidad, su dificultad y la hora de su última respuesta. De ahí sale su probabilidad de acierto en cada momento.
-- Una pregunta vence cuando su probabilidad de acierto baja de la retención de `examen.json`, 0.9 si falta. Una fallada vence siempre, hasta que la aciertas.
+- Una pregunta vence cuando su probabilidad de acierto baja de la retención de `materia.json`. Una fallada vence siempre, hasta que la aciertas.
 - Cada respuesta mueve el estado, la de una sesión y la de un simulacro.
 - El estado sale del historial unido: el del servidor y las respuestas del dispositivo que aún no llegaron. Una respuesta con el mismo `id` y `ts` cuenta una vez.
 
@@ -19,7 +19,7 @@ Una pregunta vista y no vencida está en **sabes**. La barra del camino, la tarj
 ## La ronda
 
 - Del **inicio**, una ronda empieza como una sesión o como un simulacro.
-- El inicio tiene una casilla por tema, y una por apartado en un tema con varios. La **selección** son los pares (tema, apartado) marcados. La sesión, el simulacro y la tarjeta usan solo sus preguntas, y el inicio dice "Solo se muestran 3 de 5 temas". Sin nada marcado, los botones no empiezan. Cada casilla dice cuántas de sus preguntas sabes, como "30/100 preguntas · 1/3 desarrollo", y cada tema lleva un enlace a su PDF. Una pregunta de desarrollo está en sabes con la misma regla que una de test, y solo cuenta en su línea propia: la tarjeta de la nota es solo del test. Los apartados de un tema empiezan plegados, y la tarjeta de los temas se pliega entera y lo recuerda, porque un examen con muchos apartados llena la pantalla.
+- El inicio tiene una casilla por tema, y una por apartado en un tema con varios. La **selección** son los pares (tema, apartado) marcados. La sesión, el simulacro y la tarjeta usan solo sus preguntas, y el inicio dice "Solo se muestran 3 de 5 temas". Sin nada marcado, los botones no empiezan. Cada casilla dice cuántas de sus preguntas sabes, como "30/100 preguntas · 1/3 desarrollo", y cada tema lleva un enlace a su PDF. Una pregunta de desarrollo está en sabes con la misma regla que una de test, y solo cuenta en su línea propia: la tarjeta de la nota es solo del test. Los apartados de un tema empiezan plegados, y la tarjeta de los temas se pliega entera y lo recuerda, porque una materia con muchos apartados llena la pantalla.
 - Cada pregunta pasa de **sin contestar** a **contestada**, y la pantalla muestra la solución. El botón en blanco da un Again: así una pregunta que no sabes no cuenta como un acierto al azar. En la sesión dice "No la sé", porque "En blanco" parece no puntuar. En el simulacro dice "En blanco", como la regla del examen. El simulacro añade el reloj, y solo marca la opción elegida hasta el final.
 - Una respuesta de la sesión entra en el historial al contestar, y no cambia. Una respuesta del simulacro cambia hasta el final, como en el papel, y entra en el historial al terminar o al abandonar. Así el historial guarda solo la respuesta final.
 - La cuadrícula lleva a cualquier pregunta de la ronda, y una pregunta saltada espera su respuesta.
@@ -48,7 +48,7 @@ Dentro de un grupo, el azar rompe los empates. Las 12 preguntas salen en un orde
 
 El simulacro lleva las preguntas del examen, al azar de la selección, con una pregunta por concepto. Solo rellena con hermanas cuando la selección tiene menos conceptos que preguntas el examen.
 
-Con `desarrollo` en `examen.json`, el simulacro es **mixto**: lleva primero esas preguntas de desarrollo, al azar de la selección, y luego el test, con un solo reloj. La cuadrícula numera las dos partes seguidas.
+Con `preguntas_desarrollo` en el examen de `materia.json`, el simulacro es **mixto**: lleva primero esas preguntas de desarrollo, al azar de la selección, y luego el test, con un solo reloj. La cuadrícula numera las dos partes seguidas.
 
 - Una pregunta de desarrollo lleva solo el enunciado y el cuadro de texto. Un cuadro vacío no bloquea "Terminar", y cuenta como Again.
 - Al terminar, cada respuesta entra en el historial **sin corregir**, y un cuadro vacío entra con su Again. Al abandonar, entran solo las respuestas con texto.

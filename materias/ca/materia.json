@@ -1,0 +1,35 @@
+{
+  "titulo": "CA",
+  "examen": {
+    "preguntas_test": 26,
+    "preguntas_desarrollo": 0,
+    "opciones": 3,
+    "minutos": 30,
+    "penalizacion": 0.3333333333333333,
+    "pesos": {
+      "test": 10.0,
+      "desarrollo": 0.0
+    }
+  },
+  "retencion": 0.9,
+  "pdfs": {
+    "2.1.Cifrados_Bloques_p.pdf": {
+      "nombre": "2. Cifrados de bloques",
+      "apartados": [
+        "bloques"
+      ]
+    },
+    "3.1.Cifrados_Flujo_p.pdf": {
+      "nombre": "3. Cifrados de flujo",
+      "apartados": [
+        "flujo"
+      ]
+    }
+  },
+  "apartados": {
+    "bloques": "Cifrados de bloques",
+    "flujo": "Cifrados de flujo"
+  },
+  "sin_pregunta": {},
+  "congelado": true
+}

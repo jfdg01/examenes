@@ -1,14 +1,14 @@
-# ¿Dónde corre la lógica del examen?
+# ¿Dónde corre la lógica de la app?
 
-La app corrige, guarda y calcula sin red. Una ronda empieza con la página cargada, y la red se puede ir en mitad de la ronda. ¿Dónde corre cada regla del examen, en el navegador, en el servidor o en los dos, y qué guarda el historial de cada respuesta?
+La app corrige, guarda y calcula sin red. Una ronda empieza con la página cargada, y la red se puede ir en mitad de la ronda. ¿Dónde corre cada regla de la app, en el navegador, en el servidor o en los dos, y qué guarda el historial de cada respuesta?
 
 La respuesta: todo `nucleo` corre en WASM, en el navegador y en el servidor.
 
 ## Las decisiones
 
-- **Todo `nucleo` compila a WebAssembly (WASM).** La interfaz llama a `nucleo` para corregir una respuesta, elegir la sesión y el simulacro, contar el límite, cerrar el simulacro, calcular la nota y la tarjeta, unir 2 historiales y elegir la ronda que gana. La interfaz no decide nada del examen: cada regla, como el estado tras una respuesta o su aviso, vive solo en `nucleo`. La interfaz decide en TypeScript solo cómo se ve, como las marcas ✓ y ✗, el reloj en m:ss y el ancho de una barra, porque un cambio visual no debe pasar por Rust.
+- **Todo `nucleo` compila a WebAssembly (WASM).** La interfaz llama a `nucleo` para corregir una respuesta, elegir la sesión y el simulacro, contar el límite, cerrar el simulacro, calcular la nota y la tarjeta, unir 2 historiales y elegir la ronda que gana. La interfaz no decide nada: cada regla, como el estado tras una respuesta o su aviso, vive solo en `nucleo`. La interfaz decide en TypeScript solo cómo se ve, como las marcas ✓ y ✗, el reloj en m:ss y el ancho de una barra, porque un cambio visual no debe pasar por Rust.
 - **El navegador guarda en `localStorage` las respuestas que no llegaron al servidor.** Una respuesta sin red espera ahí, y sale al servidor cuando vuelve la red. Después el navegador lee otra vez el historial, y `nucleo` lo une con las respuestas que esperan. El banco no va a `localStorage`: sin service worker, una recarga sin red no carga la página, y la ronda ya tiene el banco en memoria.
-- **El servidor guarda y sirve archivos**, sin una regla del examen. El servidor usa `nucleo` para validar lo que recibe, y comprime con gzip.
+- **El servidor guarda y sirve archivos**, sin una regla de la app. El servidor usa `nucleo` para validar lo que recibe, y comprime con gzip.
 - **La build usa `wasm-bindgen-cli`.** `cargo build --target wasm32-unknown-unknown` y `wasm-bindgen --target web` corren en el `prebuild` de `npm run build`. La versión de `wasm-bindgen-cli` es igual a la del crate `wasm-bindgen` de `Cargo.lock`.
 - **Los tipos de TypeScript salen de `tsify`.** `tsify` escribe los tipos de los datos y de las firmas en el `.d.ts` de `wasm-bindgen`. Un cambio de una firma en Rust rompe la build de la interfaz, y no la app en el móvil.
 - **`respuestas.jsonl` guarda el resultado de cada respuesta**: `{"id", "ts", "resultado"}`, con `resultado` igual a `Acierto`, `Fallo` o `Blanco`. Con un campo `acierto`, una pregunta en blanco y un fallo se guardan igual, y la nota no sale del historial.

@@ -14,5 +14,5 @@ for h in pdfinfo pdftoppm pdftotext ffmpeg; do
   command -v "$h" >/dev/null || falta="$falta $h"
 done
 if [ -n "$falta" ]; then
-  echo "Para crear un examen faltan:$falta. Instala poppler y ffmpeg con el gestor de paquetes de tu sistema."
+  echo "Para crear una materia faltan:$falta. Instala poppler y ffmpeg con el gestor de paquetes de tu sistema."
 fi

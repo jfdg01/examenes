@@ -12,4 +12,4 @@ La respuesta: como texto, como cada clave de un objeto de JSON.
 ## Las alternativas
 
 - **`BTreeMap<u32, String>`.** `serde_json` lo lee en nativo, pero falla en el WASM del navegador, que es donde corre la interfaz.
-- **Una lista de `{pagina, razon}`.** Cambia el formato de cada `examen.json` por un fallo que el texto evita.
+- **Una lista de `{pagina, razon}`.** Cambia el formato de cada `materia.json` por un fallo que el texto evita.

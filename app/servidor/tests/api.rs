@@ -6,12 +6,26 @@ use tempfile::TempDir;
 
 const BANCO_LN: &str = include_str!("datos/ln-preguntas.json");
 
-fn crear_examen(raiz: &Path, carpeta: &str, titulo: &str, banco: Option<&str>) {
+fn crear_materia(raiz: &Path, carpeta: &str, titulo: &str, banco: Option<&str>) {
     let dir = raiz.join(carpeta);
     fs::create_dir(&dir).unwrap();
     fs::write(
-        dir.join("examen.json"),
-        json!({ "titulo": titulo, "preguntas": 20, "opciones": 4, "minutos": 25, "penalizacion": 0.25, "pdfs": {}, "apartados": {} }).to_string(),
+        dir.join("materia.json"),
+        json!({
+            "titulo": titulo,
+            "examen": {
+                "preguntas_test": 20,
+                "preguntas_desarrollo": 0,
+                "opciones": 4,
+                "minutos": 25,
+                "penalizacion": 0.25,
+                "pesos": { "test": 10.0, "desarrollo": 0.0 }
+            },
+            "retencion": 0.9,
+            "pdfs": {},
+            "apartados": {}
+        })
+        .to_string(),
     )
     .unwrap();
     if let Some(banco) = banco {
@@ -36,11 +50,11 @@ async fn inicio(url: &str, carpeta: &str) -> Value {
 #[tokio::test]
 async fn el_inicio_da_las_cifras_el_banco_y_el_historial() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
 
     let inicio = inicio(&url, "ln").await;
-    assert_eq!((&inicio["examen"]["titulo"], &inicio["examen"]["penalizacion"]), (&json!("LN"), &json!(0.25)));
+    assert_eq!((&inicio["materia"]["titulo"], &inicio["materia"]["examen"]["penalizacion"]), (&json!("LN"), &json!(0.25)));
     assert_eq!(inicio["banco"].as_array().unwrap().len(), 6);
     assert_eq!(inicio["historial"], json!([]));
 }
@@ -48,7 +62,7 @@ async fn el_inicio_da_las_cifras_el_banco_y_el_historial() {
 #[tokio::test]
 async fn el_inicio_va_con_gzip() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
 
     let respuesta =
@@ -57,10 +71,10 @@ async fn el_inicio_va_con_gzip() {
 }
 
 #[tokio::test]
-async fn un_examen_sin_preguntas_tiene_el_banco_vacio() {
+async fn una_materia_sin_preguntas_tiene_el_banco_vacio() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "asn", "ASN", None);
-    crear_examen(raiz.path(), "ps", "PS", Some("[]"));
+    crear_materia(raiz.path(), "asn", "ASN", None);
+    crear_materia(raiz.path(), "ps", "PS", Some("[]"));
     let url = arrancar(raiz.path()).await;
 
     assert_eq!(inicio(&url, "asn").await["banco"], json!([]));
@@ -68,33 +82,33 @@ async fn un_examen_sin_preguntas_tiene_el_banco_vacio() {
 }
 
 #[tokio::test]
-async fn un_examen_nuevo_aparece_al_crear_su_carpeta() {
+async fn una_materia_nueva_aparece_al_crear_su_carpeta() {
     let raiz = TempDir::new().unwrap();
     let url = arrancar(raiz.path()).await;
     let ruta = format!("{url}/nuevo/api/inicio");
     assert_eq!(reqwest::get(&ruta).await.unwrap().status(), 404);
 
-    crear_examen(raiz.path(), "nuevo", "Nuevo", None);
+    crear_materia(raiz.path(), "nuevo", "Nuevo", None);
 
-    assert_eq!(inicio(&url, "nuevo").await["examen"]["titulo"], "Nuevo");
+    assert_eq!(inicio(&url, "nuevo").await["materia"]["titulo"], "Nuevo");
 }
 
 #[tokio::test]
-async fn una_carpeta_sin_examen_json_no_es_un_examen() {
+async fn una_carpeta_sin_materia_json_no_es_una_materia() {
     let raiz = TempDir::new().unwrap();
     fs::create_dir(raiz.path().join("docs")).unwrap();
     let url = arrancar(raiz.path()).await;
 
-    crear_examen(raiz.path(), "ln", "LN", None);
+    crear_materia(raiz.path(), "ln", "LN", None);
     for ruta in ["docs/api/inicio", "docs/", "../api/inicio", "docs%2F..%2Fln/api/inicio"] {
         assert_eq!(reqwest::get(format!("{url}/{ruta}")).await.unwrap().status(), 404, "{ruta}");
     }
 }
 
 #[tokio::test]
-async fn la_ruta_del_examen_sirve_la_pagina() {
+async fn la_ruta_de_la_materia_sirve_la_pagina() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", None);
+    crear_materia(raiz.path(), "ln", "LN", None);
     let url = arrancar(raiz.path()).await;
 
     let respuesta = reqwest::get(format!("{url}/ln")).await.unwrap();
@@ -110,7 +124,7 @@ async fn responder(url: &str, carpeta: &str, cuerpo: &Value) -> reqwest::StatusC
 #[tokio::test]
 async fn una_respuesta_entra_en_el_historial_una_sola_vez() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
     let respuesta = json!({ "id": "rgpd-001", "ts": "2026-11-04T12:41:22Z", "resultado": "Blanco" });
 
@@ -125,7 +139,7 @@ async fn una_respuesta_entra_en_el_historial_una_sola_vez() {
 #[tokio::test]
 async fn una_respuesta_mal_formada_no_entra_en_el_historial() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
 
     for mala in [
@@ -141,24 +155,46 @@ async fn una_respuesta_mal_formada_no_entra_en_el_historial() {
 }
 
 #[tokio::test]
-async fn un_campo_de_mas_en_el_examen_o_en_el_banco_da_un_error_que_lo_nombra() {
+async fn un_campo_de_mas_en_la_materia_o_en_el_banco_da_un_error_que_lo_nombra() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
     let error = || async { reqwest::get(format!("{url}/ln/api/inicio")).await.unwrap().text().await.unwrap() };
 
-    let examen = raiz.path().join("ln/examen.json");
-    let mut e: Value = serde_json::from_str(&fs::read_to_string(&examen).unwrap()).unwrap();
+    let materia = raiz.path().join("ln/materia.json");
+    let mut e: Value = serde_json::from_str(&fs::read_to_string(&materia).unwrap()).unwrap();
     e["puerto"] = json!(8601);
-    fs::write(&examen, e.to_string()).unwrap();
+    fs::write(&materia, e.to_string()).unwrap();
     assert!(error().await.contains("unknown field `puerto`"));
 
-    crear_examen(raiz.path(), "ps", "PS", None);
+    crear_materia(raiz.path(), "ps", "PS", None);
     let mut banco: Value = serde_json::from_str(BANCO_LN).unwrap();
     banco[0]["dificultad"] = json!(3);
     fs::write(raiz.path().join("ps/preguntas.json"), banco.to_string()).unwrap();
     let texto = reqwest::get(format!("{url}/ps/api/inicio")).await.unwrap().text().await.unwrap();
     assert!(texto.contains("unknown field `dificultad`"), "{texto}");
+}
+
+#[tokio::test]
+async fn un_campo_que_falta_en_el_examen_o_en_la_materia_da_un_error_que_lo_nombra() {
+    let raiz = TempDir::new().unwrap();
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    let url = arrancar(raiz.path()).await;
+    let materia = raiz.path().join("ln/materia.json");
+    let original: Value = serde_json::from_str(&fs::read_to_string(&materia).unwrap()).unwrap();
+
+    for (quitar, campo) in [
+        (&["examen", "pesos"][..], "pesos"),
+        (&["examen", "preguntas_desarrollo"][..], "preguntas_desarrollo"),
+        (&["retencion"][..], "retencion"),
+    ] {
+        let mut m = original.clone();
+        let (ultimo, padres) = quitar.split_last().unwrap();
+        padres.iter().fold(&mut m, |v, p| &mut v[*p]).as_object_mut().unwrap().remove(*ultimo);
+        fs::write(&materia, m.to_string()).unwrap();
+        let texto = reqwest::get(format!("{url}/ln/api/inicio")).await.unwrap().text().await.unwrap();
+        assert!(texto.contains(&format!("missing field `{campo}`")), "{texto}");
+    }
 }
 
 async fn ronda(url: &str) -> Value {
@@ -172,7 +208,7 @@ async fn guardar_ronda(url: &str, cuerpo: &Value) -> reqwest::StatusCode {
 #[tokio::test]
 async fn la_ronda_guardada_vuelve_igual() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
     assert_eq!(ronda(&url).await, json!({ "guardada": "1970-01-01T00:00:00Z", "ronda": null }));
 
@@ -187,7 +223,7 @@ async fn la_ronda_guardada_vuelve_igual() {
 #[tokio::test]
 async fn la_ronda_de_un_simulacro_mixto_vuelve_con_el_texto_de_cada_pregunta_de_desarrollo() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
     let g = json!({ "guardada": "2026-11-21T10:51:16.012Z", "ronda": {
         "ids": ["rgpd-001"], "resultados": [], "respuestas": [], "simulacro": true, "limite": 1_795_185_376_012_u64,
@@ -199,7 +235,7 @@ async fn la_ronda_de_un_simulacro_mixto_vuelve_con_el_texto_de_cada_pregunta_de_
 #[tokio::test]
 async fn una_ronda_mal_formada_no_se_guarda() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
 
     for mala in [
@@ -216,7 +252,7 @@ async fn una_ronda_mal_formada_no_se_guarda() {
 #[tokio::test]
 async fn un_guardado_mas_viejo_no_pisa_la_ronda() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
     let nuevo = json!({ "guardada": "2026-11-21T10:51:17Z", "ronda": null });
 
@@ -227,10 +263,10 @@ async fn un_guardado_mas_viejo_no_pisa_la_ronda() {
 }
 
 #[tokio::test]
-async fn la_ronda_de_un_examen_no_sale_en_otro() {
+async fn la_ronda_de_una_materia_no_sale_en_otra() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
-    crear_examen(raiz.path(), "pc", "PC", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "pc", "PC", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
     let g = json!({ "guardada": "2026-11-21T10:51:17Z", "ronda": { "ids": ["rgpd-001"], "resultados": [], "respuestas": [], "simulacro": false, "limite": null } });
 
@@ -242,9 +278,9 @@ async fn la_ronda_de_un_examen_no_sale_en_otro() {
 }
 
 #[tokio::test]
-async fn el_examen_sirve_las_imagenes_de_las_paginas_y_los_pdfs() {
+async fn la_materia_sirve_las_imagenes_de_las_paginas_y_los_pdfs() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let ln = raiz.path().join("ln");
     fs::create_dir(ln.join("paginas")).unwrap();
     fs::create_dir(ln.join("pdfs")).unwrap();
@@ -259,7 +295,7 @@ async fn el_examen_sirve_las_imagenes_de_las_paginas_y_los_pdfs() {
         assert_eq!(r.headers()["content-type"], tipo);
         assert_eq!(r.text().await.unwrap(), cuerpo);
     }
-    for ruta in ["paginas/no-esta.webp", "paginas/..%2Fexamen.json", "otra/examen.json"] {
+    for ruta in ["paginas/no-esta.webp", "paginas/..%2Fmateria.json", "otra/materia.json"] {
         assert_eq!(reqwest::get(format!("{url}/ln/{ruta}")).await.unwrap().status(), 404, "{ruta}");
     }
 }
@@ -275,7 +311,7 @@ async fn anotar(url: &str, cuerpo: &Value) -> reqwest::StatusCode {
 #[tokio::test]
 async fn una_nota_se_guarda_en_notas_json_y_vuelve() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
     assert_eq!(notas(&url).await, json!({}));
 
@@ -291,7 +327,7 @@ async fn una_nota_se_guarda_en_notas_json_y_vuelve() {
 #[tokio::test]
 async fn una_nota_en_blanco_se_borra() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
 
     assert_eq!(anotar(&url, &json!({ "id": "rgpd-001", "texto": "El art. 6" })).await, 204);
@@ -302,7 +338,7 @@ async fn una_nota_en_blanco_se_borra() {
 #[tokio::test]
 async fn una_nota_mal_formada_no_se_guarda() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
 
     for mala in [
@@ -317,40 +353,40 @@ async fn una_nota_mal_formada_no_se_guarda() {
 }
 
 #[tokio::test]
-async fn la_lista_da_cada_examen_por_su_titulo() {
+async fn la_lista_da_cada_materia_por_su_titulo() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ps", "PS", None);
-    crear_examen(raiz.path(), "ln", "LN", None);
+    crear_materia(raiz.path(), "ps", "PS", None);
+    crear_materia(raiz.path(), "ln", "LN", None);
     fs::create_dir(raiz.path().join("docs")).unwrap();
     let url = arrancar(raiz.path()).await;
-    let lista = || async { reqwest::get(format!("{url}/api/examenes")).await.unwrap().json::<Value>().await.unwrap() };
+    let lista = || async { reqwest::get(format!("{url}/api/materias")).await.unwrap().json::<Value>().await.unwrap() };
 
     assert_eq!(lista().await, json!([{ "carpeta": "ln", "titulo": "LN" }, { "carpeta": "ps", "titulo": "PS" }]));
-    crear_examen(raiz.path(), "asn", "ASN", None);
+    crear_materia(raiz.path(), "asn", "ASN", None);
     assert_eq!(lista().await[0], json!({ "carpeta": "asn", "titulo": "ASN" }));
 }
 
 #[tokio::test]
-async fn la_lista_deja_fuera_un_examen_congelado() {
+async fn la_lista_deja_fuera_una_materia_congelada() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ps", "PS", None);
-    crear_examen(raiz.path(), "asn", "ASN", None);
-    let examen = raiz.path().join("asn/examen.json");
-    let mut json: Value = serde_json::from_str(&fs::read_to_string(&examen).unwrap()).unwrap();
+    crear_materia(raiz.path(), "ps", "PS", None);
+    crear_materia(raiz.path(), "asn", "ASN", None);
+    let materia = raiz.path().join("asn/materia.json");
+    let mut json: Value = serde_json::from_str(&fs::read_to_string(&materia).unwrap()).unwrap();
     json["congelado"] = json!(true);
-    fs::write(&examen, json.to_string()).unwrap();
+    fs::write(&materia, json.to_string()).unwrap();
     let url = arrancar(raiz.path()).await;
 
-    let lista: Value = reqwest::get(format!("{url}/api/examenes")).await.unwrap().json().await.unwrap();
+    let lista: Value = reqwest::get(format!("{url}/api/materias")).await.unwrap().json().await.unwrap();
     assert_eq!(lista, json!([{ "carpeta": "ps", "titulo": "PS" }]));
 }
 
 #[tokio::test]
-async fn una_raiz_sin_examenes_sirve_la_interfaz_y_la_lista_vacia() {
+async fn una_raiz_sin_materias_sirve_la_interfaz_y_la_lista_vacia() {
     let raiz = TempDir::new().unwrap();
     let url = arrancar(raiz.path()).await;
 
-    assert_eq!(reqwest::get(format!("{url}/api/examenes")).await.unwrap().json::<Value>().await.unwrap(), json!([]));
+    assert_eq!(reqwest::get(format!("{url}/api/materias")).await.unwrap().json::<Value>().await.unwrap(), json!([]));
     assert_eq!(reqwest::get(format!("{url}/")).await.unwrap().text().await.unwrap(), "<div id=\"app\"></div>");
 }
 
@@ -358,11 +394,11 @@ async fn una_raiz_sin_examenes_sirve_la_interfaz_y_la_lista_vacia() {
 async fn la_lista_va_en_orden_alfabetico_sin_tildes_ni_mayusculas() {
     let raiz = TempDir::new().unwrap();
     for (carpeta, titulo) in [("z", "Zeta"), ("b", "bases"), ("o", "Óptica"), ("a", "Álgebra"), ("n", "Nubes")] {
-        crear_examen(raiz.path(), carpeta, titulo, None);
+        crear_materia(raiz.path(), carpeta, titulo, None);
     }
     let url = arrancar(raiz.path()).await;
 
-    let lista: Value = reqwest::get(format!("{url}/api/examenes")).await.unwrap().json().await.unwrap();
+    let lista: Value = reqwest::get(format!("{url}/api/materias")).await.unwrap().json().await.unwrap();
     let titulos: Vec<_> = lista.as_array().unwrap().iter().map(|e| e["titulo"].as_str().unwrap()).collect();
     assert_eq!(titulos, ["Álgebra", "bases", "Nubes", "Óptica", "Zeta"]);
 }
@@ -374,7 +410,7 @@ async fn editar(url: &str, cuerpo: &Value) -> reqwest::StatusCode {
 #[tokio::test]
 async fn una_pregunta_editada_entra_en_preguntas_json_con_su_id() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
 
     let mut q = inicio(&url, "ln").await["banco"][2].clone();
@@ -396,7 +432,7 @@ async fn una_pregunta_editada_entra_en_preguntas_json_con_su_id() {
 #[tokio::test]
 async fn una_edicion_mal_formada_no_toca_preguntas_json() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
 
     let q = inicio(&url, "ln").await["banco"][0].clone();
@@ -429,7 +465,7 @@ fn crear_prueba(raiz: &Path) -> std::path::PathBuf {
     let origen = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/datos/prueba");
     let dir = raiz.join("prueba");
     fs::create_dir(&dir).unwrap();
-    for archivo in ["examen.json", "conceptos.json", "preguntas.json", "desarrollo.json"] {
+    for archivo in ["materia.json", "conceptos.json", "preguntas.json", "desarrollo.json"] {
         fs::copy(origen.join(archivo), dir.join(archivo)).unwrap();
     }
     dir
@@ -445,15 +481,15 @@ async fn el_inicio_da_los_conceptos_y_el_desarrollo() {
     assert_eq!(inicio["conceptos"].as_array().unwrap().len(), 6);
     assert_eq!(inicio["desarrollo"][0]["forma"], "proceso");
     assert_eq!(
-        (&inicio["examen"]["desarrollo"], &inicio["examen"]["pesos"]),
+        (&inicio["materia"]["examen"]["preguntas_desarrollo"], &inicio["materia"]["examen"]["pesos"]),
         (&json!(1), &json!({ "test": 5.0, "desarrollo": 5.0 }))
     );
 }
 
 #[tokio::test]
-async fn un_examen_sin_conceptos_da_las_listas_vacias() {
+async fn una_materia_sin_conceptos_da_las_listas_vacias() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
 
     let inicio = inicio(&url, "ln").await;
@@ -461,7 +497,7 @@ async fn un_examen_sin_conceptos_da_las_listas_vacias() {
 }
 
 #[tokio::test]
-async fn una_pregunta_editada_de_un_examen_con_conceptos_queda_en_preguntas_json() {
+async fn una_pregunta_editada_de_una_materia_con_conceptos_queda_en_preguntas_json() {
     let raiz = TempDir::new().unwrap();
     let dir = crear_prueba(raiz.path());
     let url = arrancar(raiz.path()).await;
@@ -478,7 +514,7 @@ async fn una_pregunta_editada_de_un_examen_con_conceptos_queda_en_preguntas_json
 #[tokio::test]
 async fn un_temporal_a_medio_escribir_deja_el_archivo_viejo_entero() {
     let raiz = TempDir::new().unwrap();
-    crear_examen(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let url = arrancar(raiz.path()).await;
     let g = |hora: &str| json!({ "guardada": hora, "ronda": null });
     assert_eq!(guardar_ronda(&url, &g("2026-11-21T10:00:00Z")).await, 204);

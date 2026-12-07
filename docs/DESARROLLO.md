@@ -1,6 +1,6 @@
 # Las preguntas de desarrollo: `desarrollo.json`
 
-Las preguntas de desarrollo de un examen son una lista en JSON, en `<examen>/desarrollo.json`. Cada una junta de 4 a 8 conceptos de [`CONCEPTOS.md`](CONCEPTOS.md), sus puntos, por [el ADR 0005](adr/0005-de-donde-salen-las-preguntas.md). `<examen>` es la carpeta del examen, como `materias/ps`.
+Las preguntas de desarrollo de una materia son una lista en JSON, en `<materia>/desarrollo.json`. Cada una junta de 4 a 8 conceptos de [`CONCEPTOS.md`](CONCEPTOS.md), sus puntos, por [el ADR 0005](adr/0005-de-donde-salen-las-preguntas.md). `<materia>` es la carpeta de la materia, como `materias/ps`.
 
 ```json
 {
@@ -35,14 +35,14 @@ Una pregunta que no encaja en ninguna forma no entra, y va a las dudas del cread
 
 ## La elección de las candidatas
 
-Una candidata es un tema de una pregunta posible: una sección del índice del PDF, o un punto que marcó el profesor en el `README.md` del examen. El creador lista todas las candidatas de su apartado y las ordena así:
+Una candidata es un tema de una pregunta posible: una sección del índice del PDF, o un punto que marcó el profesor en el `README.md` de la materia. El creador lista todas las candidatas de su apartado y las ordena así:
 
 1. Lo que marcó el profesor, en el orden del `README.md`.
 2. Las secciones del índice del PDF, de las de más páginas a las de menos. Un PDF sin índice usa los títulos de sus diapositivas.
 
 El corte es una guía: una candidata entra si junta 4 conceptos o más que ninguna candidata anterior usa, y si no, queda fuera. Una candidata con menos conceptos libres entra si el creador da su razón en `candidatas.md`. Un concepto puede quedar sin pregunta de desarrollo, porque el test lo cubre.
 
-El creador deja la lista en `<examen>/trabajo/<apartado>/candidatas.md`, en su orden, con una línea por candidata:
+El creador deja la lista en `<materia>/trabajo/<apartado>/candidatas.md`, en su orden, con una línea por candidata:
 
 ```
 - dentro aplicacion-d003 · marcado: «El handshake de SSH» · proceso · 6 puntos
@@ -88,7 +88,7 @@ Una forma desconocida o un bloque sin enunciado, sin modelo o sin puntos da un e
 
 ## La corrección
 
-Una respuesta sin corregir sale de "Corregir luego" o de un simulacro mixto. El agente la corrige cuando el dueño lo pide: `banco pendientes <examen>` lista cada una, y `banco corregir` guarda su nota.
+Una respuesta sin corregir sale de "Corregir luego" o de un simulacro mixto. El agente la corrige cuando el dueño lo pide: `banco pendientes <materia>` lista cada una, y `banco corregir` guarda su nota.
 
 - **Good:** la respuesta cubre todos los puntos, sin nada falso.
 - **Hard:** la respuesta cubre la mitad de los puntos o más, sin nada falso.
@@ -102,7 +102,7 @@ El agente dice en el chat, por cada respuesta, la nota y cada punto que faltó. 
 
 ## El creador
 
-El creador escribe las preguntas de un apartado en su carpeta de trabajo, `<examen>/trabajo/<apartado>/`. La carpeta tiene una copia de `examen.json` y de `conceptos.json`, su propio `desarrollo.json`, un `preguntas.json` vacío y un enlace `pdfs` a los PDFs del examen. Así `banco importar` y `banco comprobar` corren sin tocar el banco del examen.
+El creador escribe las preguntas de un apartado en su carpeta de trabajo, `<materia>/trabajo/<apartado>/`. La carpeta tiene una copia de `materia.json` y de `conceptos.json`, su propio `desarrollo.json`, un `preguntas.json` vacío y un enlace `pdfs` a los PDFs de la materia. Así `banco importar` y `banco comprobar` corren sin tocar el banco de la materia.
 
 1. El creador lee los conceptos de su apartado, el índice de su PDF y lo que marcó el profesor.
 2. El creador escribe `candidatas.md`, con las candidatas en su orden y el corte.
@@ -123,7 +123,7 @@ Un agente que no escribió las preguntas revisa el apartado entero. El revisor a
 - **Cada pregunta:** cada punto está en el modelo (regla 4), el modelo no dice nada fuera de sus puntos (regla 5), y el modelo es cierto según la página de cada punto.
 - **El corte:** el orden de las candidatas sigue «La elección de las candidatas», y ninguna candidata fuera pesa más que una dentro. Una candidata fuera pesa más si el profesor la marcó, o si su sección tiene más páginas. Una candidata dentro con menos de 4 conceptos libres tiene una razón que convence.
 
-El revisor deja el banco como está, y escribe un informe en JSON con una lista de fallos, en `<examen>/trabajo/revision-<apartado>.json`. Al acabar, devuelve en pocas líneas el número de fallos graves y leves, y los 3 fallos más importantes.
+El revisor deja el banco como está, y escribe un informe en JSON con una lista de fallos, en `<materia>/trabajo/revision-<apartado>.json`. Al acabar, devuelve en pocas líneas el número de fallos graves y leves, y los 3 fallos más importantes.
 
 ```json
 {
@@ -140,4 +140,4 @@ El revisor deja el banco como está, y escribe un informe en JSON con una lista 
 - `gravedad` es `grave` para un modelo falso según una página y para un punto que el modelo no cubre, y `leve` para el resto, también para un fallo del corte.
 - `arreglo` da los campos nuevos de la pregunta, o `null` para un fallo sin arreglo claro. Un arreglo cambia solo `forma`, `enunciado`, `modelo` y `puntos`.
 
-`banco revision <examen> desarrollo <informe>...` aplica los arreglos y lista los fallos sin aplicar con `A mano:`.
+`banco revision <materia> desarrollo <informe>...` aplica los arreglos y lista los fallos sin aplicar con `A mano:`.

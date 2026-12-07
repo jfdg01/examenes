@@ -1,12 +1,17 @@
 {
-  "titulo": "PS",
-  "preguntas": 20,
-  "opciones": 3,
-  "minutos": 60,
-  "penalizacion": 0.3333333333333333,
-  "congelado": true,
-  "desarrollo": 5,
-  "pesos": {"test": 5, "desarrollo": 5},
+  "titulo": "PS esencial",
+  "examen": {
+    "preguntas_test": 20,
+    "preguntas_desarrollo": 5,
+    "opciones": 3,
+    "minutos": 60,
+    "penalizacion": 0.3333333333333333,
+    "pesos": {
+      "test": 5,
+      "desarrollo": 5
+    }
+  },
+  "retencion": 0.9,
   "pdfs": {
     "1_Introduccion.pdf": {
       "nombre": "1. Introducción",
@@ -156,5 +161,6 @@
       "131": "portada, presentación, objetivo, cronología, cierre y referencias",
       "68": "tabla de requisitos de BREACH; la idea está en las páginas 66 y 68"
     }
-  }
+  },
+  "congelado": true
 }

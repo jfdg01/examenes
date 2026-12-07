@@ -11,8 +11,8 @@ La respuesta: FSRS, y la probabilidad de acierto es la única medida.
 - **En el test, un fallo y una pregunta en blanco son Again, y un acierto es Good.** El test no da Hard: una respuesta de test no dice cuánto te costó. Desarrollo sí da Hard, por el [ADR 0006](0006-donde-vive-el-desarrollo.md).
 - **Una pregunta sin ver acertada es Good, y no Easy.** Easy la manda a unos 8 días, y en ese tiempo un acierto con suerte no vuelve a probarse.
 - **Una fallada vence en el acto, aunque FSRS le dé unas horas.** La sesión siguiente la saca primero, hasta que la aciertas. Acertar otra vez una fallada en la misma racha de estudio fija el recuerdo ("successive relearning", Rawson y Dunlosky).
-- **La retención va en `examen.json`, con 0.9 si falta.** Subirla al 0.95 pide cerca del doble de repasos. Ese precio sale a cuenta en los días antes de un examen, y no en todo el curso.
-- **Los parámetros son los de por defecto de FSRS.** El optimizador necesita cientos de respuestas por examen.
+- **La retención va en `materia.json`.** Subirla al 0.95 pide cerca del doble de repasos. Ese precio sale a cuenta en los días antes de un examen, y no en todo el curso.
+- **Los parámetros son los de por defecto de FSRS.** El optimizador necesita cientos de respuestas por materia.
 
 ## Las alternativas
 

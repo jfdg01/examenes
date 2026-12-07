@@ -7,13 +7,9 @@ pub mod wasm;
 
 #[derive(Deserialize, Serialize, Tsify, Clone)]
 #[serde(deny_unknown_fields)]
-pub struct Examen {
+pub struct Materia {
     pub titulo: String,
-    pub preguntas: u32,
-    pub opciones: u32,
-    pub minutos: u32,
-    pub penalizacion: f64,
-    #[serde(default = "retencion")]
+    pub examen: Examen,
     pub retencion: f64,
     pub pdfs: std::collections::BTreeMap<String, Tema>,
     pub apartados: std::collections::BTreeMap<String, String>,
@@ -23,18 +19,17 @@ pub struct Examen {
     // ADR-0009
     #[serde(default)]
     pub congelado: bool,
-    #[serde(default, skip_serializing_if = "es_cero")]
-    pub desarrollo: u32,
-    #[serde(default, skip_serializing_if = "Pesos::por_defecto")]
+}
+
+#[derive(Deserialize, Serialize, Tsify, Clone, Copy, PartialEq, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct Examen {
+    pub preguntas_test: u32,
+    pub preguntas_desarrollo: u32,
+    pub opciones: u32,
+    pub minutos: u32,
+    pub penalizacion: f64,
     pub pesos: Pesos,
-}
-
-fn retencion() -> f64 {
-    0.9
-}
-
-fn es_cero(n: &u32) -> bool {
-    *n == 0
 }
 
 #[derive(Deserialize, Serialize, Tsify, Clone, Copy, PartialEq, Debug)]
@@ -42,18 +37,6 @@ fn es_cero(n: &u32) -> bool {
 pub struct Pesos {
     pub test: f64,
     pub desarrollo: f64,
-}
-
-impl Default for Pesos {
-    fn default() -> Pesos {
-        Pesos { test: 10.0, desarrollo: 0.0 }
-    }
-}
-
-impl Pesos {
-    fn por_defecto(&self) -> bool {
-        *self == Pesos::default()
-    }
 }
 
 #[derive(Deserialize, Serialize, Tsify, Clone)]
@@ -64,7 +47,7 @@ pub struct Tema {
 }
 
 #[derive(Serialize, Tsify)]
-pub struct ExamenDeLaLista {
+pub struct MateriaDeLaLista {
     pub carpeta: String,
     pub titulo: String,
 }
@@ -122,13 +105,13 @@ pub struct PreguntaDeDesarrollo {
 }
 
 struct Paginas<'a> {
-    examen: &'a Examen,
+    materia: &'a Materia,
     de: std::collections::HashMap<&'a str, &'a Fuente>,
 }
 
 impl<'a> Paginas<'a> {
-    fn new(examen: &'a Examen, conceptos: &'a [Concepto]) -> Paginas<'a> {
-        Paginas { examen, de: conceptos.iter().map(|c| (c.id.as_str(), &c.fuente)).collect() }
+    fn new(materia: &'a Materia, conceptos: &'a [Concepto]) -> Paginas<'a> {
+        Paginas { materia, de: conceptos.iter().map(|c| (c.id.as_str(), &c.fuente)).collect() }
     }
 
     fn de(&self, q: &Pregunta) -> Option<&'a Fuente> {
@@ -136,14 +119,14 @@ impl<'a> Paginas<'a> {
     }
 
     fn en_el_tema(&self, q: &Pregunta, pdf: &str) -> bool {
-        self.examen.pdfs.get(pdf).is_some_and(|t| t.apartados.iter().any(|a| self.en(q, pdf, a)))
+        self.materia.pdfs.get(pdf).is_some_and(|t| t.apartados.iter().any(|a| self.en(q, pdf, a)))
     }
 
     fn en(&self, q: &Pregunta, pdf: &str, apartado: &str) -> bool {
         q.apartado == apartado
             && match self.de(q) {
                 Some(f) => f.pdf == pdf,
-                None => self.examen.pdfs.get(pdf).is_some_and(|t| t.apartados.iter().any(|a| a == apartado)),
+                None => self.materia.pdfs.get(pdf).is_some_and(|t| t.apartados.iter().any(|a| a == apartado)),
             }
     }
 }
@@ -173,7 +156,7 @@ pub struct Nota {
 
 #[derive(Deserialize, Serialize, Tsify)]
 pub struct Datos {
-    pub examen: Examen,
+    pub materia: Materia,
     pub banco: Vec<Pregunta>,
     pub conceptos: Vec<Concepto>,
     pub desarrollo: Vec<PreguntaDeDesarrollo>,
@@ -339,8 +322,13 @@ pub struct ApartadoDelInicio {
     pub marcado: bool,
 }
 
-pub fn de_la_seleccion(examen: &Examen, banco: &[Pregunta], conceptos: &[Concepto], seleccion: Option<&[Par]>) -> Vec<Pregunta> {
-    let paginas = Paginas::new(examen, conceptos);
+pub fn de_la_seleccion(
+    materia: &Materia,
+    banco: &[Pregunta],
+    conceptos: &[Concepto],
+    seleccion: Option<&[Par]>,
+) -> Vec<Pregunta> {
+    let paginas = Paginas::new(materia, conceptos);
     banco.iter().filter(|q| seleccion.is_none_or(|s| s.iter().any(|p| paginas.en(q, &p.pdf, &p.apartado)))).cloned().collect()
 }
 
@@ -361,7 +349,7 @@ pub enum Ronda {
 }
 
 pub fn inicio(
-    examen: &Examen,
+    materia: &Materia,
     banco: &[Pregunta],
     conceptos: &[Concepto],
     historial: &[Respuesta],
@@ -369,14 +357,14 @@ pub fn inicio(
     objetivo: f64,
     ahora: i64,
 ) -> Inicio {
-    let titulo = examen.titulo.clone();
+    let titulo = materia.titulo.clone();
     if banco.is_empty() {
         return Inicio::BancoVacio { titulo };
     }
     let estado = estados(banco, historial);
-    let sabe = |q: &&Pregunta| estado.get(q.id.as_str()).is_some_and(|e| !e.vencida(ahora, examen.retencion));
-    let paginas = Paginas::new(examen, conceptos);
-    let temas: Vec<TemaDelInicio> = examen
+    let sabe = |q: &&Pregunta| estado.get(q.id.as_str()).is_some_and(|e| !e.vencida(ahora, materia.retencion));
+    let paginas = Paginas::new(materia, conceptos);
+    let temas: Vec<TemaDelInicio> = materia
         .pdfs
         .iter()
         .map(|(pdf, tema)| TemaDelInicio {
@@ -389,7 +377,7 @@ pub fn inicio(
                 .iter()
                 .map(|a| ApartadoDelInicio {
                     apartado: a.clone(),
-                    nombre: examen.apartados.get(a).unwrap_or(a).clone(),
+                    nombre: materia.apartados.get(a).unwrap_or(a).clone(),
                     preguntas: banco.iter().filter(|q| paginas.en(q, pdf, a)).count() as u32,
                     sabes: banco.iter().filter(|q| paginas.en(q, pdf, a)).filter(sabe).count() as u32,
                     marcado: marcado(seleccion, pdf, a),
@@ -402,10 +390,10 @@ pub fn inicio(
         .iter()
         .any(|t| t.apartados.iter().any(|a| !a.marcado))
         .then(|| format!("Solo se muestran {con} de {} temas", temas.len()));
-    let banco = de_la_seleccion(examen, banco, conceptos, seleccion);
-    let tarjeta = tarjeta(examen, &banco, historial, objetivo, ahora);
+    let banco = de_la_seleccion(materia, banco, conceptos, seleccion);
+    let tarjeta = tarjeta(materia, &banco, historial, objetivo, ahora);
     let sesion = distintos(&banco).min(TAMANO_SESION as u32);
-    let simulacro = examen.preguntas.min(banco.len() as u32);
+    let simulacro = materia.examen.preguntas_test.min(banco.len() as u32);
     Inicio::Listo { titulo, sesion, simulacro, tarjeta, temas, parte }
 }
 
@@ -469,7 +457,7 @@ impl Pagina {
 }
 
 pub fn sesion(
-    examen: &Examen,
+    materia: &Materia,
     banco: &[Pregunta],
     conceptos: &[Concepto],
     historial: &[Respuesta],
@@ -483,7 +471,7 @@ pub fn sesion(
     azar.barajar(&mut orden);
     let clave = |q: &Pregunta| match estado.get(q.id.as_str()) {
         Some(e) if e.fallada => (0, e.ultima as f64),
-        Some(e) if e.vencida(ahora, examen.retencion) => (1, e.probabilidad(ahora)),
+        Some(e) if e.vencida(ahora, materia.retencion) => (1, e.probabilidad(ahora)),
         None if vistos.contains(q.concepto.as_str()) => (2, 0.0),
         None => (3, 0.0),
         Some(e) => (4, e.probabilidad(ahora)),
@@ -494,12 +482,12 @@ pub fn sesion(
     let mut elegidas: Vec<&Pregunta> =
         orden.into_iter().map(|(_, q)| q).filter(|q| usados.insert(q.concepto.as_str())).take(TAMANO_SESION).collect();
     azar.barajar(&mut elegidas);
-    let paginas = Paginas::new(examen, conceptos);
-    elegidas.into_iter().map(|q| de_la_ronda(examen, &paginas, q, &estado, ahora, azar)).collect()
+    let paginas = Paginas::new(materia, conceptos);
+    elegidas.into_iter().map(|q| de_la_ronda(materia, &paginas, q, &estado, ahora, azar)).collect()
 }
 
 fn de_la_ronda(
-    examen: &Examen,
+    materia: &Materia,
     paginas: &Paginas,
     q: &Pregunta,
     estado: &Estados,
@@ -507,19 +495,19 @@ fn de_la_ronda(
     azar: &mut Azar,
 ) -> PreguntaDeSesion {
     let antes = estado.get(q.id.as_str()).copied();
-    let vuelve_tras = |resultado| Estado::tras(antes, nota_de(resultado), ahora).vuelve(ahora, examen.retencion);
+    let vuelve_tras = |resultado| Estado::tras(antes, nota_de(resultado), ahora).vuelve(ahora, materia.retencion);
     let mut opciones: Vec<Opcion> = std::iter::once(&q.correcta).chain(&q.distractores).cloned().collect();
     azar.barajar(&mut opciones);
     PreguntaDeSesion {
         id: q.id.clone(),
-        apartado: examen.apartados.get(&q.apartado).unwrap_or(&q.apartado).clone(),
+        apartado: materia.apartados.get(&q.apartado).unwrap_or(&q.apartado).clone(),
         concepto: q.concepto.clone(),
         pregunta: q.pregunta.clone(),
         correcta: opciones.iter().position(|o| *o == q.correcta).unwrap() as u32,
         copiar: para_copiar(&q.pregunta, &opciones),
         opciones,
         probabilidad: en_porcentaje(antes.as_ref(), ahora),
-        vuelve: antes.map_or(OTRA_SESION.into(), |e| e.vuelve(ahora, examen.retencion)),
+        vuelve: antes.map_or(OTRA_SESION.into(), |e| e.vuelve(ahora, materia.retencion)),
         vuelve_tras_acierto: vuelve_tras(Resultado::Acierto),
         vuelve_tras_fallo: vuelve_tras(Resultado::Fallo),
         pagina: paginas.de(q).map(Pagina::new),
@@ -575,13 +563,13 @@ pub struct Simulacro {
 }
 
 pub fn simulacro(d: &Datos, ahora: i64, azar: &mut Azar) -> Simulacro {
-    let examen = &d.examen;
+    let materia = &d.materia;
     let desarrollo = desarrollo::al_azar(
-        examen,
+        materia,
         &d.desarrollo,
         &d.conceptos,
         &d.historial_de_desarrollo,
-        examen.desarrollo as usize,
+        materia.examen.preguntas_desarrollo as usize,
         ahora,
         azar,
     );
@@ -592,13 +580,13 @@ pub fn simulacro(d: &Datos, ahora: i64, azar: &mut Azar) -> Simulacro {
     let (mut elegidas, hermanas): (Vec<&Pregunta>, Vec<&Pregunta>) =
         barajado.into_iter().partition(|q| usados.insert(q.concepto.as_str()));
     elegidas.extend(hermanas);
-    elegidas.truncate(examen.preguntas as usize);
+    elegidas.truncate(materia.examen.preguntas_test as usize);
     azar.barajar(&mut elegidas);
-    let paginas = Paginas::new(examen, &d.conceptos);
+    let paginas = Paginas::new(materia, &d.conceptos);
     Simulacro {
-        segundos: examen.minutos.saturating_mul(60),
+        segundos: materia.examen.minutos.saturating_mul(60),
         desarrollo,
-        preguntas: elegidas.into_iter().map(|q| de_la_ronda(examen, &paginas, q, &estado, ahora, azar)).collect(),
+        preguntas: elegidas.into_iter().map(|q| de_la_ronda(materia, &paginas, q, &estado, ahora, azar)).collect(),
     }
 }
 
@@ -652,11 +640,11 @@ pub fn restaurar(d: &Datos, guardado: &Guardado, ahora: i64, azar: &mut Azar) ->
         return None;
     }
     let estado = estados(&d.banco, &d.historial);
-    let paginas = Paginas::new(&d.examen, &d.conceptos);
+    let paginas = Paginas::new(&d.materia, &d.conceptos);
     let preguntas: Vec<_> = r
         .ids
         .iter()
-        .map(|id| Some(de_la_ronda(&d.examen, &paginas, d.banco.iter().find(|q| q.id == *id)?, &estado, ahora, azar)))
+        .map(|id| Some(de_la_ronda(&d.materia, &paginas, d.banco.iter().find(|q| q.id == *id)?, &estado, ahora, azar)))
         .collect::<Option<_>>()?;
     if r.resultados.len() > preguntas.len() {
         return None;
@@ -714,14 +702,17 @@ fn decimal(x: f64) -> String {
     x.trim_end_matches('0').trim_end_matches('.').replace('.', ",")
 }
 
-pub fn nota_del_simulacro(cierre: &Cierre, examen: &Examen) -> NotaDelSimulacro {
+pub fn nota_del_simulacro(cierre: &Cierre, materia: &Materia) -> NotaDelSimulacro {
     let cuenta = |r| cierre.resultados.iter().filter(|&&x| x == r).count() as u32;
     let (aciertos, fallos) = (cuenta(Resultado::Acierto), cuenta(Resultado::Fallo));
-    let peso_del_test =
-        if cierre.desarrollo.is_empty() { examen.pesos.test + examen.pesos.desarrollo } else { examen.pesos.test };
-    let test = (aciertos as f64 - examen.penalizacion * fallos as f64) / cierre.preguntas.max(1) as f64 * peso_del_test;
+    let peso_del_test = if cierre.desarrollo.is_empty() {
+        materia.examen.pesos.test + materia.examen.pesos.desarrollo
+    } else {
+        materia.examen.pesos.test
+    };
+    let test = (aciertos as f64 - materia.examen.penalizacion * fallos as f64) / cierre.preguntas.max(1) as f64 * peso_del_test;
     let desarrollo = (!cierre.desarrollo.is_empty()).then(|| {
-        let por_pregunta = examen.pesos.desarrollo / cierre.desarrollo.len() as f64;
+        let por_pregunta = materia.examen.pesos.desarrollo / cierre.desarrollo.len() as f64;
         cierre
             .desarrollo
             .iter()
@@ -739,9 +730,11 @@ pub fn nota_del_simulacro(cierre: &Cierre, examen: &Examen) -> NotaDelSimulacro 
         fallos,
         en_blanco: cierre.preguntas.saturating_sub(aciertos + fallos),
         test: Parte { nota: Some(decimal(test)), sobre: decimal(peso_del_test) },
-        desarrollo: desarrollo.map(|d| Parte { nota: d.map(decimal), sobre: decimal(examen.pesos.desarrollo) }),
-        total: desarrollo
-            .map(|d| Parte { nota: d.map(|d| decimal(test + d)), sobre: decimal(examen.pesos.test + examen.pesos.desarrollo) }),
+        desarrollo: desarrollo.map(|d| Parte { nota: d.map(decimal), sobre: decimal(materia.examen.pesos.desarrollo) }),
+        total: desarrollo.map(|d| Parte {
+            nota: d.map(|d| decimal(test + d)),
+            sobre: decimal(materia.examen.pesos.test + materia.examen.pesos.desarrollo),
+        }),
     }
 }
 
@@ -755,12 +748,12 @@ pub struct Tarjeta {
     pub sesiones: String,
 }
 
-pub fn tarjeta(examen: &Examen, banco: &[Pregunta], historial: &[Respuesta], objetivo: f64, ahora: i64) -> Tarjeta {
-    let (sabes, no_sabes, sin_ver) = cuenta(examen, banco, historial, ahora);
+pub fn tarjeta(materia: &Materia, banco: &[Pregunta], historial: &[Respuesta], objetivo: f64, ahora: i64) -> Tarjeta {
+    let (sabes, no_sabes, sin_ver) = cuenta(materia, banco, historial, ahora);
     let n = sabes + no_sabes + sin_ver;
     let total = n.max(1) as f64;
-    let tasa = acierto_en_lo_que_no_sabes(examen, banco, historial, no_sabes, sin_ver);
-    let p = |s: u32, acierto| probabilidad(s as f64 / total, acierto, objetivo, examen);
+    let tasa = acierto_en_lo_que_no_sabes(materia, banco, historial, no_sabes, sin_ver);
+    let p = |s: u32, acierto| probabilidad(s as f64 / total, acierto, objetivo, materia);
     let mut meta = sabes;
     while meta < n && p(meta, None).max(p(meta, Some(tasa))) < META {
         meta += 1;
@@ -768,7 +761,7 @@ pub fn tarjeta(examen: &Examen, banco: &[Pregunta], historial: &[Respuesta], obj
     let faltan = meta - sabes;
     let mut ordenado = historial.to_vec();
     ordenado.sort_by_key(|r| r.ts);
-    let antes = cuenta(examen, banco, &ordenado[..ordenado.len().saturating_sub(VENTANA)], ahora).0;
+    let antes = cuenta(materia, banco, &ordenado[..ordenado.len().saturating_sub(VENTANA)], ahora).0;
     let sesiones_de_la_ventana =
         if historial.is_empty() { 1.0 } else { historial.len().min(VENTANA) as f64 / TAMANO_SESION as f64 };
     let ritmo = (sabes as f64 - antes as f64) / sesiones_de_la_ventana;
@@ -793,11 +786,17 @@ pub fn tarjeta(examen: &Examen, banco: &[Pregunta], historial: &[Respuesta], obj
 }
 
 // ADR-0008
-fn acierto_en_lo_que_no_sabes(examen: &Examen, banco: &[Pregunta], historial: &[Respuesta], no_sabes: u32, sin_ver: u32) -> f64 {
-    let a_ciegas = 1.0 / examen.opciones as f64;
+fn acierto_en_lo_que_no_sabes(
+    materia: &Materia,
+    banco: &[Pregunta],
+    historial: &[Respuesta],
+    no_sabes: u32,
+    sin_ver: u32,
+) -> f64 {
+    let a_ciegas = 1.0 / materia.examen.opciones as f64;
     let (mut vencidas, mut aciertos) = (0, 0);
     recorrer(banco, historial, |antes, r| {
-        if r.resultado != Resultado::Blanco && antes.is_some_and(|e| e.vencida(r.ts.as_second(), examen.retencion)) {
+        if r.resultado != Resultado::Blanco && antes.is_some_and(|e| e.vencida(r.ts.as_second(), materia.retencion)) {
             vencidas += 1;
             aciertos += (r.resultado == Resultado::Acierto) as u32;
         }
@@ -809,9 +808,9 @@ fn acierto_en_lo_que_no_sabes(examen: &Examen, banco: &[Pregunta], historial: &[
 const META: f64 = 0.95;
 const VENTANA: usize = 60;
 
-fn cuenta(examen: &Examen, banco: &[Pregunta], historial: &[Respuesta], ahora: i64) -> (u32, u32, u32) {
+fn cuenta(materia: &Materia, banco: &[Pregunta], historial: &[Respuesta], ahora: i64) -> (u32, u32, u32) {
     let estado = estados(banco, historial);
-    let sabes = estado.values().filter(|e| !e.vencida(ahora, examen.retencion)).count();
+    let sabes = estado.values().filter(|e| !e.vencida(ahora, materia.retencion)).count();
     (sabes as u32, (estado.len() - sabes) as u32, (banco.len() - estado.len()) as u32)
 }
 
@@ -820,8 +819,8 @@ fn binomial(n: u32, k: u32, p: f64) -> f64 {
     c * p.powi(k as i32) * (1.0 - p).powi((n - k) as i32)
 }
 
-fn probabilidad(sabes: f64, acierto: Option<f64>, objetivo: f64, examen: &Examen) -> f64 {
-    let n = examen.preguntas;
+fn probabilidad(sabes: f64, acierto: Option<f64>, objetivo: f64, materia: &Materia) -> f64 {
+    let n = materia.examen.preguntas_test;
     let netos = objetivo * n as f64 / 10.0;
     let mut total = 0.0;
     for k in 0..=n {
@@ -831,7 +830,7 @@ fn probabilidad(sabes: f64, acierto: Option<f64>, objetivo: f64, examen: &Examen
             None => {}
             Some(p) => {
                 for a in 0..=resto {
-                    if (k + a) as f64 - examen.penalizacion * (resto - a) as f64 >= netos {
+                    if (k + a) as f64 - materia.examen.penalizacion * (resto - a) as f64 >= netos {
                         total += binomial(n, k, sabes) * binomial(resto, a, p);
                     }
                 }
@@ -875,19 +874,21 @@ pub fn mover(c: Columnas, tirador: Tirador, x: f64) -> Columnas {
 mod tests {
     use super::*;
 
-    const LN: Examen = Examen {
+    const LN: Materia = Materia {
         titulo: String::new(),
-        preguntas: 20,
-        opciones: 4,
-        minutos: 25,
-        penalizacion: 0.25,
+        examen: Examen {
+            preguntas_test: 20,
+            preguntas_desarrollo: 0,
+            opciones: 4,
+            minutos: 25,
+            penalizacion: 0.25,
+            pesos: Pesos { test: 10.0, desarrollo: 0.0 },
+        },
         retencion: 0.9,
         pdfs: std::collections::BTreeMap::new(),
         sin_pregunta: std::collections::BTreeMap::new(),
         apartados: std::collections::BTreeMap::new(),
         congelado: false,
-        desarrollo: 0,
-        pesos: Pesos { test: 10.0, desarrollo: 0.0 },
     };
 
     fn banco_de(n: usize) -> Vec<Pregunta> {
@@ -986,7 +987,8 @@ mod tests {
 
     #[test]
     fn una_duda_sin_historial_acierta_a_ciegas_con_las_opciones_del_examen() {
-        let asn = Examen { preguntas: 35, opciones: 3, minutos: 45, penalizacion: 0.0, ..LN };
+        let asn =
+            Materia { examen: Examen { preguntas_test: 35, opciones: 3, minutos: 45, penalizacion: 0.0, ..LN.examen }, ..LN };
         cerca(acierto_en_lo_que_no_sabes(&asn, &[], &[], 0, 20), 1.0 / 3.0);
     }
 
@@ -999,7 +1001,7 @@ mod tests {
 
     pub(crate) fn datos(banco: &[Pregunta], historial: &[Respuesta]) -> Datos {
         Datos {
-            examen: LN,
+            materia: LN,
             banco: banco.to_vec(),
             conceptos: vec![],
             desarrollo: vec![],
@@ -1012,8 +1014,8 @@ mod tests {
         Cierre { preguntas, resultados: resultados.to_vec(), desarrollo: vec![] }
     }
 
-    fn con_penalizacion(penalizacion: f64) -> Examen {
-        Examen { penalizacion, ..LN }
+    fn con_penalizacion(penalizacion: f64) -> Materia {
+        Materia { examen: Examen { penalizacion, ..LN.examen }, ..LN }
     }
 
     #[test]
@@ -1036,7 +1038,7 @@ mod tests {
     #[test]
     fn la_nota_de_un_simulacro_mixto_escala_el_test_a_su_peso_y_suma_el_desarrollo() {
         use NotaDeFsrs::*;
-        let ps = Examen { penalizacion: 0.5, pesos: Pesos { test: 5.0, desarrollo: 5.0 }, ..LN };
+        let ps = Materia { examen: Examen { penalizacion: 0.5, pesos: Pesos { test: 5.0, desarrollo: 5.0 }, ..LN.examen }, ..LN };
         let mixto = |desarrollo: Vec<Option<NotaDeFsrs>>| Cierre {
             preguntas: 4,
             resultados: vec![Resultado::Acierto, Resultado::Acierto, Resultado::Acierto, Resultado::Fallo],
@@ -1231,24 +1233,24 @@ mod tests {
     #[test]
     fn el_inicio_da_el_titulo_y_las_preguntas_de_la_sesion() {
         let banco = [pregunta("a1", "a"), pregunta("a2", "a"), pregunta("b1", "b")];
-        let examen = Examen { titulo: "LN".into(), ..LN };
-        let Inicio::Listo { titulo, sesion, simulacro, .. } = inicio(&examen, &banco, &[], &[], None, 5.0, TRAS) else {
+        let materia = Materia { titulo: "LN".into(), ..LN };
+        let Inicio::Listo { titulo, sesion, simulacro, .. } = inicio(&materia, &banco, &[], &[], None, 5.0, TRAS) else {
             panic!()
         };
         assert_eq!((titulo.as_str(), sesion, simulacro), ("LN", 2, 3));
-        assert_eq!(inicio(&examen, &[], &[], &[], None, 5.0, TRAS), Inicio::BancoVacio { titulo: "LN".into() });
+        assert_eq!(inicio(&materia, &[], &[], &[], None, 5.0, TRAS), Inicio::BancoVacio { titulo: "LN".into() });
     }
 
     fn par(pdf: &str, apartado: &str) -> Par {
         Par { pdf: pdf.into(), apartado: apartado.into() }
     }
 
-    fn temario() -> (Examen, Vec<Pregunta>, Vec<Concepto>) {
+    fn temario() -> (Materia, Vec<Pregunta>, Vec<Concepto>) {
         let tema = |nombre: &str, apartados: &[&str]| Tema {
             nombre: nombre.into(),
             apartados: apartados.iter().map(|a| a.to_string()).collect(),
         };
-        let examen = Examen {
+        let materia = Materia {
             pdfs: [("1.pdf".into(), tema("Uno", &["rgpd"])), ("2.pdf".into(), tema("Dos", &["ens", "riesgos"]))].into(),
             apartados: [("rgpd", "RGPD"), ("ens", "ENS"), ("riesgos", "Riesgos")].map(|(a, n)| (a.into(), n.into())).into(),
             ..LN
@@ -1257,13 +1259,13 @@ mod tests {
         let banco = vec![q("a1", "a", "rgpd"), q("b1", "b", "ens"), q("b2", "b", "ens"), q("c1", "c", "riesgos")];
         let c = |id: &str, pdf: &str, apartado: &str| Concepto { apartado: apartado.into(), ..concepto(id, pdf, 1) };
         let conceptos = vec![c("a", "1.pdf", "rgpd"), c("b", "2.pdf", "ens"), c("c", "2.pdf", "riesgos")];
-        (examen, banco, conceptos)
+        (materia, banco, conceptos)
     }
 
     #[test]
     fn sin_seleccion_todo_esta_marcado() {
-        let (examen, banco, conceptos) = temario();
-        let Inicio::Listo { sesion, temas, parte, .. } = inicio(&examen, &banco, &conceptos, &[], None, 5.0, TRAS) else {
+        let (materia, banco, conceptos) = temario();
+        let Inicio::Listo { sesion, temas, parte, .. } = inicio(&materia, &banco, &conceptos, &[], None, 5.0, TRAS) else {
             panic!()
         };
         assert_eq!((sesion, parte), (3, None));
@@ -1278,19 +1280,19 @@ mod tests {
 
     #[test]
     fn cada_tema_y_cada_apartado_cuentan_las_preguntas_que_sabes() {
-        let (examen, banco, conceptos) = temario();
+        let (materia, banco, conceptos) = temario();
         let historial = [respuesta("b1", "2026-01-01T00:00:00Z", true), respuesta("c1", "2026-01-01T00:00:00Z", false)];
-        let Inicio::Listo { temas, .. } = inicio(&examen, &banco, &conceptos, &historial, None, 5.0, TRAS) else { panic!() };
+        let Inicio::Listo { temas, .. } = inicio(&materia, &banco, &conceptos, &historial, None, 5.0, TRAS) else { panic!() };
         assert_eq!(temas.iter().map(|t| (t.sabes, t.preguntas)).collect::<Vec<_>>(), [(0, 1), (1, 3)]);
         assert_eq!(temas[1].apartados.iter().map(|a| (a.sabes, a.preguntas)).collect::<Vec<_>>(), [(1, 2), (0, 1)]);
     }
 
     #[test]
     fn la_seleccion_marca_sus_pares_y_las_rondas_salen_de_ella() {
-        let (examen, banco, conceptos) = temario();
+        let (materia, banco, conceptos) = temario();
         let seleccion = [par("2.pdf", "ens"), par("9.pdf", "viejo")];
         let Inicio::Listo { sesion, simulacro, tarjeta, temas, parte, .. } =
-            inicio(&examen, &banco, &conceptos, &[], Some(&seleccion), 5.0, TRAS)
+            inicio(&materia, &banco, &conceptos, &[], Some(&seleccion), 5.0, TRAS)
         else {
             panic!()
         };
@@ -1298,20 +1300,20 @@ mod tests {
         assert_eq!(parte.as_deref(), Some("Solo se muestran 1 de 2 temas"));
         assert_eq!(temas[1].apartados.iter().map(|a| a.marcado).collect::<Vec<_>>(), [true, false]);
         assert!(!temas[0].apartados[0].marcado);
-        let ids: Vec<_> = de_la_seleccion(&examen, &banco, &conceptos, Some(&seleccion)).into_iter().map(|q| q.id).collect();
+        let ids: Vec<_> = de_la_seleccion(&materia, &banco, &conceptos, Some(&seleccion)).into_iter().map(|q| q.id).collect();
         assert_eq!(ids, ["b1", "b2"]);
     }
 
     #[test]
     fn la_pregunta_de_la_ronda_lleva_el_nombre_del_apartado() {
-        let (examen, banco, conceptos) = temario();
-        assert_eq!(sesion(&examen, &banco[..1], &conceptos, &[], 0, &mut Azar::new(1))[0].apartado, "RGPD");
+        let (materia, banco, conceptos) = temario();
+        assert_eq!(sesion(&materia, &banco[..1], &conceptos, &[], 0, &mut Azar::new(1))[0].apartado, "RGPD");
     }
 
     #[test]
     fn una_seleccion_vacia_da_rondas_de_0_preguntas() {
-        let (examen, banco, conceptos) = temario();
-        let Inicio::Listo { sesion, simulacro, parte, .. } = inicio(&examen, &banco, &conceptos, &[], Some(&[]), 5.0, TRAS)
+        let (materia, banco, conceptos) = temario();
+        let Inicio::Listo { sesion, simulacro, parte, .. } = inicio(&materia, &banco, &conceptos, &[], Some(&[]), 5.0, TRAS)
         else {
             panic!()
         };
@@ -1320,17 +1322,17 @@ mod tests {
 
     #[test]
     fn con_un_apartado_en_2_temas_la_pagina_del_concepto_dice_el_tema() {
-        let (examen, _, _) = temario();
-        let mut examen = examen;
-        examen.pdfs.get_mut("1.pdf").unwrap().apartados.push("ens".into());
+        let (materia, _, _) = temario();
+        let mut materia = materia;
+        materia.pdfs.get_mut("1.pdf").unwrap().apartados.push("ens".into());
         let banco = [Pregunta { apartado: "ens".into(), ..pregunta("b1", "b") }];
         let conceptos = [Concepto { apartado: "ens".into(), ..concepto("b", "2.pdf", 1) }];
-        let Inicio::Listo { temas, .. } = inicio(&examen, &banco, &conceptos, &[], None, 5.0, TRAS) else { panic!() };
+        let Inicio::Listo { temas, .. } = inicio(&materia, &banco, &conceptos, &[], None, 5.0, TRAS) else { panic!() };
         assert_eq!(temas.iter().map(|t| t.preguntas).collect::<Vec<_>>(), [0, 1]);
-        assert!(de_la_seleccion(&examen, &banco, &conceptos, Some(&[par("1.pdf", "ens")])).is_empty());
-        let Inicio::Listo { temas, .. } = inicio(&examen, &banco, &[], &[], None, 5.0, TRAS) else { panic!() };
+        assert!(de_la_seleccion(&materia, &banco, &conceptos, Some(&[par("1.pdf", "ens")])).is_empty());
+        let Inicio::Listo { temas, .. } = inicio(&materia, &banco, &[], &[], None, 5.0, TRAS) else { panic!() };
         assert_eq!(temas.iter().map(|t| t.preguntas).collect::<Vec<_>>(), [1, 1]);
-        assert_eq!(de_la_seleccion(&examen, &banco, &[], Some(&[par("1.pdf", "ens")])).len(), 1);
+        assert_eq!(de_la_seleccion(&materia, &banco, &[], Some(&[par("1.pdf", "ens")])).len(), 1);
     }
 
     fn la_pregunta(banco: &[Pregunta], historial: &[Respuesta], ahora: &str) -> PreguntaDeSesion {
