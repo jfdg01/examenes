@@ -6,7 +6,7 @@ La respuesta: el desarrollo es un banco aparte, con su historial y su estado.
 
 ## Las decisiones
 
-- **Cada pregunta de desarrollo tiene su estado de FSRS**, con la misma retención de `examen.json`. Una corrección no mueve el estado de ninguna pregunta de test, ni al revés.
+- **Cada pregunta de desarrollo tiene su estado de FSRS**, con la misma retención de `materia.json`. Una corrección no mueve el estado de ninguna pregunta de test, ni al revés.
 - **El banco va en `desarrollo.json`, y el historial en `desarrollo.jsonl`.** Un formato por archivo, y ningún lector del test filtra respuestas de desarrollo.
 - **La nota es la de FSRS: Again, Hard o Good.** Sin Easy, como en el [ADR 0004](0004-que-planificador-usa-la-app.md).
 - **La corrección la pone una persona o un agente, fuera del motor de la app.** La app no llama a un LLM: pide una clave, red y un coste por respuesta, y un error del modelo enseña algo falso. Un agente corrige con `banco pendientes` y `banco corregir`.

@@ -1,6 +1,6 @@
 # Las preguntas de test: `preguntas.json`
 
-Las preguntas de test de un examen son una lista en JSON, en `<examen>/preguntas.json`. Cada una pone a prueba un concepto de [`CONCEPTOS.md`](CONCEPTOS.md). `<examen>` es la carpeta del examen, como `materias/ps`.
+Las preguntas de test de una materia son una lista en JSON, en `<materia>/preguntas.json`. Cada una pone a prueba un concepto de [`CONCEPTOS.md`](CONCEPTOS.md). `<materia>` es la carpeta de la materia, como `materias/ps`.
 
 ```json
 {
@@ -27,7 +27,7 @@ Las preguntas de test de un examen son una lista en JSON, en `<examen>/preguntas
 
 - `id` es la clave del historial, y no cambia nunca. Empieza por el `apartado`: `transporte-007`, y `transporte-s03` para una sigla.
 - `concepto` es un `id` de `conceptos.json`. La página de la pregunta es la `fuente` de su concepto.
-- `apartado` es el de su concepto. En un examen congelado sin `conceptos.json`, es un apartado de un tema de `examen.json`. Su nombre está en el campo `apartados` de `examen.json`, y la cabecera de la pregunta lo muestra.
+- `apartado` es el de su concepto. En una materia congelada sin `conceptos.json`, es un apartado de un tema de `materia.json`. Su nombre está en el campo `apartados` de `materia.json`, y la cabecera de la pregunta lo muestra.
 - `distractores` tiene `opciones` − 1 opciones. La interfaz baraja la correcta con los distractores.
 
 ## Las reglas
@@ -78,13 +78,13 @@ app/target/debug/banco importar materias/ps/trabajo/ciclo-de-vida test ciclo-de-
 - una explicación de la correcta de menos de 8 palabras;
 - dos explicaciones de distractores del mismo apartado con el mismo texto;
 - una respuesta del historial con un `id` fuera del banco;
-- un `concepto` con menos de 3 preguntas o con más de 3, en un examen con `"congelado": true` en `examen.json`. Un banco congelado no sigue esa regla, y no se reescribe.
+- un `concepto` con menos de 3 preguntas o con más de 3, en una materia con `"congelado": true` en `materia.json`. Un banco congelado no sigue esa regla, y no se reescribe.
 
 Un aviso de una pista o de una explicación lo juzga el revisor: un absoluto que no delata al distractor se queda.
 
 ## El creador
 
-El creador escribe las preguntas de un apartado en su carpeta de trabajo, `<examen>/trabajo/<apartado>/`. La carpeta tiene una copia de `examen.json` y de `conceptos.json`, su propio `preguntas.json` y un enlace `pdfs` a los PDFs del examen. Así `banco importar` y `banco comprobar` corren sin tocar el banco del examen.
+El creador escribe las preguntas de un apartado en su carpeta de trabajo, `<materia>/trabajo/<apartado>/`. La carpeta tiene una copia de `materia.json` y de `conceptos.json`, su propio `preguntas.json` y un enlace `pdfs` a los PDFs de la materia. Así `banco importar` y `banco comprobar` corren sin tocar el banco de la materia.
 
 1. El creador escribe una tanda de unas 10 preguntas en un borrador de su carpeta. Una tanda lleva conceptos enteros, porque `banco importar` no añade preguntas a un concepto con preguntas.
 2. El creador revisa su tanda: compara cada pregunta con la página de su concepto y con las reglas.
@@ -101,7 +101,7 @@ Al acabar, el creador devuelve en pocas líneas el número de preguntas, cada av
 
 Un agente que no escribió las preguntas revisa el apartado entero: compara cada pregunta con la página de su concepto y con las reglas. El revisor acaba cuando juzgó cada pregunta del apartado. Un fallo señala la página o la regla que rompe la pregunta.
 
-El revisor deja el banco como está, y escribe un informe en JSON con una lista de fallos, en `<examen>/trabajo/revision-<apartado>.json`. Al acabar, devuelve en pocas líneas el número de fallos graves y leves, y los 3 fallos más importantes.
+El revisor deja el banco como está, y escribe un informe en JSON con una lista de fallos, en `<materia>/trabajo/revision-<apartado>.json`. Al acabar, devuelve en pocas líneas el número de fallos graves y leves, y los 3 fallos más importantes.
 
 ```json
 {
@@ -118,4 +118,4 @@ El revisor deja el banco como está, y escribe un informe en JSON con una lista 
 - `gravedad` es `grave` para un fallo de la regla 2, y `leve` para el resto.
 - `arreglo` da los campos nuevos de la pregunta, o `null` para un fallo sin arreglo claro. Un arreglo cambia solo `pregunta`, `correcta` y `distractores`. Cada opción da su `texto` y su `explicacion`, que sigue la regla 7.
 
-`banco revision <examen> test <informe>...` aplica los arreglos y lista los fallos sin aplicar con `A mano:`.
+`banco revision <materia> test <informe>...` aplica los arreglos y lista los fallos sin aplicar con `A mano:`.
