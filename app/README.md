@@ -1,6 +1,6 @@
 # La app de práctica
 
-Un servidor de Rust y una interfaz de Svelte 5. Las decisiones del stack están en [el ADR 0001](../docs/adr/0001-en-que-lenguajes-va-la-app.md), y dónde corre la lógica está en [el ADR 0002](../docs/adr/0002-donde-corre-la-logica-del-examen.md). Los diagramas están en PlantUML, en [`docs/diagramas/`](../docs/diagramas/README.md), con el modelo C4.
+Un servidor de Rust y una interfaz de Svelte 5. Las decisiones del stack están en [el ADR 0001](../docs/adr/0001-en-que-lenguajes-va-la-app.md), y dónde corre la lógica está en [el ADR 0002](../docs/adr/0002-donde-corre-la-logica-del-examen.md).
 
 - `nucleo/`: toda la lógica, sin leer archivos ni la red. Corre en el navegador como WASM, y el servidor usa sus tipos para validar.
 - `servidor/`: el servidor de `axum`. Guarda y sirve los archivos de cada examen, con gzip.
