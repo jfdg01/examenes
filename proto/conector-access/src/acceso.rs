@@ -23,25 +23,13 @@ pub struct Acceso {
 
 impl Acceso {
     pub fn new(equipo: String, aud: String) -> Self {
-        Self {
-            equipo,
-            aud,
-            claves: RwLock::new(JwkSet { keys: vec![] }),
-            http: reqwest::Client::new(),
-        }
+        Self { equipo, aud, claves: RwLock::new(JwkSet { keys: vec![] }), http: reqwest::Client::new() }
     }
 
     async fn pedir_claves(&self) -> Result<(), String> {
         let url = format!("{}/cdn-cgi/access/certs", self.equipo);
-        let set: JwkSet = self
-            .http
-            .get(&url)
-            .send()
-            .await
-            .map_err(|e| format!("JWKS: {e}"))?
-            .json()
-            .await
-            .map_err(|e| format!("JWKS: {e}"))?;
+        let set: JwkSet =
+            self.http.get(&url).send().await.map_err(|e| format!("JWKS: {e}"))?.json().await.map_err(|e| format!("JWKS: {e}"))?;
         *self.claves.write().await = set;
         Ok(())
     }
@@ -64,8 +52,6 @@ impl Acceso {
         validacion.set_audience(&[&self.aud]);
         validacion.set_issuer(&[&self.equipo]);
         validacion.set_required_spec_claims(&["exp", "iss", "aud"]);
-        decode::<Claims>(token, &clave, &validacion)
-            .map(|datos| datos.claims)
-            .map_err(|e| e.to_string())
+        decode::<Claims>(token, &clave, &validacion).map(|datos| datos.claims).map_err(|e| e.to_string())
     }
 }

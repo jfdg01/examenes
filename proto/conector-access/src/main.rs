@@ -25,10 +25,8 @@ struct Conector;
 impl Conector {
     #[tool(description = "Devuelve el email del estudiante que llama, según Cloudflare Access.")]
     async fn quien_soy(&self, ExtensionMcp(partes): ExtensionMcp<axum::http::request::Parts>) -> String {
-        match partes.extensions.get::<Email>() {
-            Some(Email(email)) => email.clone(),
-            None => "sin email".into(),
-        }
+        let Email(email) = partes.extensions.get::<Email>().unwrap();
+        email.clone()
     }
 }
 
@@ -36,12 +34,7 @@ async fn identidad(State(estado): State<Arc<Estado>>, mut peticion: Request, sig
     let ruta = peticion.uri().path().to_owned();
     let metodo = peticion.method().clone();
     let tiene_bearer = peticion.headers().contains_key("authorization");
-    let Some(token) = peticion
-        .headers()
-        .get("cf-access-jwt-assertion")
-        .and_then(|v| v.to_str().ok())
-        .map(str::to_owned)
-    else {
+    let Some(token) = peticion.headers().get("cf-access-jwt-assertion").and_then(|v| v.to_str().ok()).map(str::to_owned) else {
         println!("{metodo} {ruta} sin Cf-Access-Jwt-Assertion (authorization: {tiene_bearer})");
         return (StatusCode::UNAUTHORIZED, "sin JWT de Access").into_response();
     };
@@ -81,9 +74,7 @@ async fn main() {
     let mcp = StreamableHttpService::new(
         || Ok(Conector),
         Arc::new(NeverSessionManager::default()),
-        StreamableHttpServerConfig::default()
-            .with_legacy_session_mode(false)
-            .with_allowed_hosts([host]),
+        StreamableHttpServerConfig::default().with_legacy_session_mode(false).with_allowed_hosts([host]),
     );
     let app = Router::new()
         .route("/", get(inicio))
