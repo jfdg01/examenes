@@ -8,7 +8,7 @@ Una app para practicar exámenes, con un banco de preguntas de test y de desarro
 
 **Banco**: Las preguntas de una materia, de test y de desarrollo.
 
-**Estudiante**: Una persona con su lista de materias y un historial por materia. Los estudiantes de una materia comparten su banco. _Evita_: usuario
+**Estudiante**: Una persona con sus materias. Cada materia es de un solo estudiante, con su banco y su historial. _Evita_: usuario
 
 **Pregunta**: Una pregunta de test o una pregunta de desarrollo. El estado de una pregunta vale para las dos.
 
