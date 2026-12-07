@@ -1,12 +1,12 @@
 # Los exámenes
 
-Una app para practicar exámenes, con un banco de preguntas de test y de desarrollo por examen.
+Una app para practicar exámenes, con un banco de preguntas de test y de desarrollo por materia.
 
-## El examen y su banco
+## La materia y su banco
 
-**Examen**: Una asignatura con su formato: el número de preguntas de test y de desarrollo, de opciones y de minutos, la penalización de un fallo y el peso de cada parte en la nota. _Evita_: test, asignatura
+**Materia**: Una asignatura con el formato de su examen: el número de preguntas de test y de desarrollo, de opciones y de minutos, la penalización de un fallo y el peso de cada parte en la nota. _Evita_: examen (es la prueba del día), asignatura, test
 
-**Banco**: Las preguntas de un examen, de test y de desarrollo.
+**Banco**: Las preguntas de una materia, de test y de desarrollo.
 
 **Pregunta**: Una pregunta de test o una pregunta de desarrollo. El estado de una pregunta vale para las dos.
 
@@ -30,7 +30,7 @@ Una app para practicar exámenes, con un banco de preguntas de test y de desarro
 
 **Hermana**: Otra pregunta de test del mismo concepto.
 
-**Historial**: Todas las respuestas de un examen, en orden de hora. Una respuesta de test es un acierto, un fallo o una pregunta en blanco. Una respuesta de desarrollo lleva su corrección, o está sin corregir.
+**Historial**: Todas las respuestas de una materia, en orden de hora. Una respuesta de test es un acierto, un fallo o una pregunta en blanco. Una respuesta de desarrollo lleva su corrección, o está sin corregir.
 
 ## La respuesta
 
@@ -64,6 +64,6 @@ Una app para practicar exámenes, con un banco de preguntas de test y de desarro
 
 **Sesión de desarrollo**: Una ronda de 4 preguntas de desarrollo de la selección: primero las falladas, y después las vencidas.
 
-**Simulacro**: Una ronda con el formato del examen: sus preguntas de test y de desarrollo al azar de la selección, y su tiempo.
+**Simulacro**: Una ronda con el formato del examen de su materia: sus preguntas de test y de desarrollo al azar de la selección, y su tiempo.
 
 **Selección**: Los apartados de cada tema que marcas en el inicio. Las rondas y la tarjeta de la nota usan solo sus preguntas. Sin nada marcado antes, la selección es el banco entero. _Evita_: filtro
