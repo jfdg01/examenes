@@ -1,0 +1,22 @@
+#!/bin/sh
+set -e
+. "$(dirname "$0")/copia.sh"
+cero=0000000000000000000000000000000000000000
+while read -r _ local _ remoto; do
+  [ "$local" = "$cero" ] && continue
+  if [ "$remoto" = "$cero" ]; then
+    commits=$(git rev-list --reverse "$local" --not --remotes)
+  else
+    commits=$(git rev-list --reverse "$remoto..$local")
+  fi
+  for c in $commits; do
+    git diff-tree --no-commit-id --name-only -r --root -m --first-parent "$c" | grep -v '\.md$' | grep -qE '^app/(interfaz|servidor|nucleo)/' || continue
+    copiar_commit "$copias/$c" "$c"
+    echo "comprobar en $(git log -1 --format='%h %s' "$c")" >&2
+    (cd "$copias/$c/app/interfaz" && node comprobar.ts </dev/null >"$copias/$c.log" 2>&1) || {
+      cat "$copias/$c.log" >&2
+      echo "comprobar falla en $c" >&2
+      exit 1
+    }
+  done
+done

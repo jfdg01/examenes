@@ -1,9 +1,20 @@
 #!/bin/sh
 set -e
 claude-setup comentarios
+. "$(dirname "$0")/copia.sh"
 cambios=$(git diff --cached --name-status | awk -F'\t' '$1 != "R100" { print $NF }')
-if echo "$cambios" | grep -v '\.md$' | grep -q '^app/'; then
+codigo=$(echo "$cambios" | grep -v '\.md$' || true)
+copia="$copias/stage"
+copiar_index "$copia"
+cd "$copia"
+if echo "$codigo" | grep -q '^app/'; then
   cargo test -q --manifest-path app/Cargo.toml
+fi
+if echo "$codigo" | grep -qE '^app/(interfaz|servidor|nucleo)/'; then
+  (cd app/interfaz && npm run -s build >"$copias/build.log" 2>&1) || {
+    cat "$copias/build.log" >&2
+    exit 1
+  }
 fi
 for ex in $(echo "$cambios" | grep -E '^materias/[^/]+/(preguntas|examen)\.json$' | cut -d/ -f1-2 | sort -u); do
   cargo run -q --manifest-path app/Cargo.toml -p banco -- comprobar "$ex" >/dev/null || {
