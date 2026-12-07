@@ -134,12 +134,12 @@
         "explicacion": "No hay pausas de liberación como en un garbage collector."
       },
       {
-        "texto": "Al enlazar, cuando se unen las bibliotecas externas",
-        "explicacion": "El enlazado no comprueba reglas de ownership."
+        "texto": "Al ejecutar, con una comprobación de ownership antes de cada acceso a memoria",
+        "explicacion": "Las comprobaciones se hacen antes de ejecutar, y no cuestan tiempo en runtime."
       },
       {
-        "texto": "Al instalar, cuando el gestor descarga las dependencias",
-        "explicacion": "La instalación de dependencias no comprueba el ownership."
+        "texto": "Al liberar, cuando el allocator devuelve la memoria al sistema",
+        "explicacion": "Liberar no comprueba reglas: el drop ya va fijado al compilar."
       }
     ]
   },
@@ -230,12 +230,12 @@
         "explicacion": "Es FIFO, el orden de una cola, y no el de un stack."
       },
       {
-        "texto": "Last in, fixed order: el último valor que entra queda en una posición fija",
-        "explicacion": "No existe ese orden: LIFO describe la extracción, y no una posición fija."
+        "texto": "Largest in, first out: sale primero el valor más grande",
+        "explicacion": "El stack no ordena por tamaño, sino por orden de entrada."
       },
       {
-        "texto": "Linear input, first output: las entradas se ordenan en una línea",
-        "explicacion": "No es un desarrollo real de la sigla."
+        "texto": "Latest in, final out: el valor más reciente sale el último",
+        "explicacion": "Es lo contrario: el valor más reciente sale el primero."
       }
     ]
   },
@@ -269,8 +269,8 @@
     "apartado": "ownership",
     "pregunta": "¿Dónde guarda Rust un dato cuyo tamaño se desconoce al compilar, o que puede cambiar?",
     "correcta": {
-      "texto": "En el heap",
-      "explicacion": "El heap admite datos de tamaño variable, porque el allocator busca un hueco del tamaño pedido en runtime."
+      "texto": "En el heap, donde el allocator busca un hueco del tamaño pedido",
+      "explicacion": "El heap admite datos de tamaño variable, y el stack exige un tamaño fijo y conocido."
     },
     "distractores": [
       {
@@ -435,23 +435,23 @@
     "id": "ownership-018",
     "concepto": "ownership-puntero-del-heap-en-el-stack",
     "apartado": "ownership",
-    "pregunta": "¿Qué dato de un valor del `heap` tiene un tamaño fijo y conocido?",
+    "pregunta": "¿Qué ocurre con el tamaño del pointer si el dato del `heap` al que apunta crece?",
     "correcta": {
-      "texto": "El pointer que apunta a él",
-      "explicacion": "Cada dirección ocupa lo mismo, sea cual sea el tamaño del dato al que se refiere."
+      "texto": "No cambia: una dirección ocupa siempre lo mismo",
+      "explicacion": "El dato crece en el heap, y el pointer del stack sigue guardando una sola dirección."
     },
     "distractores": [
       {
-        "texto": "El contenido que crece con cada ampliación",
-        "explicacion": "El contenido del heap es el dato de tamaño variable."
+        "texto": "Crece con el dato, y el stack lo recoloca",
+        "explicacion": "El stack no recoloca el pointer: la dirección mide lo mismo con un dato grande o pequeño."
       },
       {
-        "texto": "El hueco que el allocator marca como en uso",
-        "explicacion": "El hueco se ajusta al dato y su tamaño depende de él."
+        "texto": "Se reduce, porque el heap asume parte de la dirección",
+        "explicacion": "La dirección completa sigue en el stack."
       },
       {
-        "texto": "La capacidad total que el heap reserva para el programa",
-        "explicacion": "No hay un tamaño fijo del heap con ese papel."
+        "texto": "Pasa al heap cuando supera un tamaño límite",
+        "explicacion": "Un pointer no cambia de zona por el tamaño del dato."
       }
     ]
   },
@@ -461,17 +461,17 @@
     "apartado": "ownership",
     "pregunta": "¿Por qué hacer push al `stack` es más rápido que asignar en el `heap`?",
     "correcta": {
-      "texto": "Porque el dato va siempre arriba del todo y no hay que buscar dónde guardarlo",
+      "texto": "Porque el dato va arriba del todo y no hay que buscar hueco",
       "explicacion": "El allocator del heap debe buscar un hueco y hacer anotaciones, y el stack evita ambos pasos."
     },
     "distractores": [
       {
-        "texto": "Porque el stack está en un procesador distinto del de la memoria principal del programa",
-        "explicacion": "Ambos se guardan en la misma memoria principal del programa."
+        "texto": "Porque el compilador optimiza mejor el código que usa el stack",
+        "explicacion": "La diferencia está en buscar hueco, y no en las optimizaciones."
       },
       {
-        "texto": "Porque el stack guarda menos datos y gasta menos energía",
-        "explicacion": "La cantidad de datos no explica la diferencia de velocidad."
+        "texto": "Porque el stack reutiliza los huecos libres que dejan otros datos",
+        "explicacion": "El stack no busca huecos: el dato entra siempre arriba."
       },
       {
         "texto": "Porque el heap comprime los datos al guardarlos",
@@ -490,16 +490,16 @@
     },
     "distractores": [
       {
-        "texto": "Calcular el tamaño del dato en compilación",
-        "explicacion": "El tamaño se conoce o se calcula igual en ambos casos, y no es lo que distingue el coste."
+        "texto": "Comprobar en runtime que el dato cumple las reglas de ownership",
+        "explicacion": "El ownership se comprueba al compilar, y no en cada asignación."
       },
       {
-        "texto": "Copiar el dato al binario para conservarlo",
-        "explicacion": "El binario no interviene en la asignación del heap."
+        "texto": "Sacar de encima los valores del stack con pop",
+        "explicacion": "El pop es una operación del stack, y no del heap."
       },
       {
-        "texto": "Esperar a que termine la función anterior",
-        "explicacion": "La asignación del heap no depende de que otras funciones terminen."
+        "texto": "Ordenar el heap para que los datos queden contiguos",
+        "explicacion": "El allocator no reordena los datos existentes al asignar."
       }
     ]
   },
@@ -579,23 +579,23 @@
     "id": "ownership-024",
     "concepto": "ownership-acceso-heap-mas-lento",
     "apartado": "ownership",
-    "pregunta": "Un programa lee un dato del `stack` y otro del `heap`. ¿Cuál lectura es más lenta y qué paso explica la diferencia?",
+    "pregunta": "¿Por qué leer un dato del `heap` es más lento que leer uno del `stack`?",
     "correcta": {
-      "texto": "La del heap, porque exige seguir un pointer hasta el dato",
+      "texto": "Porque hay que seguir un pointer hasta el dato",
       "explicacion": "El stack tiene el dato a mano, y el heap añade el paso intermedio del pointer."
     },
     "distractores": [
       {
-        "texto": "La del stack, porque debe quitar los valores de encima con pop",
-        "explicacion": "Leer del stack no exige quitar valores."
+        "texto": "Porque leer del heap exige quitar antes los valores de encima con pop",
+        "explicacion": "Leer del stack tampoco exige quitar valores, y el pop no es del heap."
       },
       {
-        "texto": "La del heap, porque debe asignar de nuevo el dato en cada lectura",
+        "texto": "Porque cada lectura del heap vuelve a asignar el dato",
         "explicacion": "La asignación ocurre una vez, y la lectura no la repite."
       },
       {
-        "texto": "Ambas igual, porque los dos usan la misma memoria principal",
-        "explicacion": "Comparten memoria, pero el acceso por pointer añade un salto."
+        "texto": "Porque el heap está en una memoria distinta de la del stack",
+        "explicacion": "Ambos comparten la memoria principal: el salto del pointer es la diferencia."
       }
     ]
   },
@@ -618,8 +618,8 @@
         "explicacion": "Los datos del heap permanecen en el heap, y el stack guarda sus pointers."
       },
       {
-        "texto": "Las variables de otras funciones que no han sido llamadas",
-        "explicacion": "Solo entran los valores de la llamada en curso."
+        "texto": "Los string literals de la función, copiados en cada llamada",
+        "explicacion": "Los literales viven en el binario, y no se copian al stack."
       }
     ]
   },
@@ -666,8 +666,8 @@
         "explicacion": "El binario guarda el código, y no los argumentos de cada llamada."
       },
       {
-        "texto": "En ninguna parte, porque el pointer se consume al llamar",
-        "explicacion": "El pointer sigue existiendo mientras la función lo usa."
+        "texto": "En un registro, porque es un argumento y no una variable local",
+        "explicacion": "Los argumentos de la llamada van al stack con las variables locales."
       }
     ]
   },
@@ -773,8 +773,8 @@
     "apartado": "ownership",
     "pregunta": "¿Cuántos `owner` puede tener un valor de Rust en un momento dado?",
     "correcta": {
-      "texto": "Uno",
-      "explicacion": "La regla es de owner único, lo que evita que dos variables liberen el mismo valor."
+      "texto": "Uno, que lo libera al salir de su scope",
+      "explicacion": "Con un owner único, nadie más libera el mismo valor."
     },
     "distractores": [
       {
@@ -987,23 +987,23 @@
     "id": "ownership-041",
     "concepto": "ownership-literal-en-el-binario",
     "apartado": "ownership",
-    "pregunta": "¿Por qué un string literal es rápido y eficiente?",
+    "pregunta": "¿Qué ventaja da guardar un string literal en el binario?",
     "correcta": {
-      "texto": "Porque su contenido se conoce al compilar y es inmutable",
-      "explicacion": "Un contenido fijo y conocido se incrusta en el ejecutable y no necesita memoria pedida al ejecutar."
+      "texto": "No hace falta pedir memoria al allocator al ejecutar",
+      "explicacion": "El contenido ya está en el ejecutable, así que no hay petición en runtime."
     },
     "distractores": [
       {
-        "texto": "Porque el garbage collector lo libera antes que otros datos",
-        "explicacion": "La velocidad del literal no viene de un garbage collector, que Rust no tiene."
+        "texto": "Puede crecer sin pedir más memoria",
+        "explicacion": "Un literal es inmutable y no crece."
       },
       {
-        "texto": "Porque el allocator le reserva un hueco preferente en el heap",
-        "explicacion": "Los literales no pasan por el allocator."
+        "texto": "Se libera antes que los datos del heap",
+        "explicacion": "Un literal no se libera: vive en el binario."
       },
       {
-        "texto": "Porque el compilador lo convierte en un número entero",
-        "explicacion": "No se convierte en un entero."
+        "texto": "Puede modificarse sin cambiar el binario",
+        "explicacion": "Un literal es inmutable, y modificarlo cambiaría el ejecutable."
       }
     ]
   },
@@ -1070,12 +1070,12 @@
         "explicacion": "El compilador solo conoce el contenido de un literal, no el de un String."
       },
       {
-        "texto": "Al enlazar el programa con las bibliotecas",
-        "explicacion": "El enlazado no pide memoria del heap."
+        "texto": "Al iniciar el programa, antes de ejecutar `main`",
+        "explicacion": "Un String pide su memoria al ejecutar la línea que lo crea."
       },
       {
-        "texto": "Al terminar el programa, antes de salir",
-        "explicacion": "Al terminar no se pide memoria, sino que se devuelve."
+        "texto": "Al salir de su scope, cuando se hace drop",
+        "explicacion": "Al salir del scope no se pide memoria, sino que se devuelve."
       }
     ]
   },
@@ -1190,12 +1190,12 @@
         "explicacion": "Una caché guarda datos usados con frecuencia, y no limpia memoria."
       },
       {
-        "texto": "Garbage counter",
-        "explicacion": "No existe un mecanismo con ese nombre en la gestión de memoria."
+        "texto": "Generated cleanup",
+        "explicacion": "Rust genera llamadas a drop al compilar, pero eso no es GC: GC sigue la pista de la memoria en runtime."
       },
       {
-        "texto": "Generic collection",
-        "explicacion": "Una colección genérica es un tipo de datos, y no un mecanismo de limpieza."
+        "texto": "Garbage compiler",
+        "explicacion": "No existe un mecanismo con ese nombre: el compilador no recoge memoria en runtime."
       }
     ]
   },
@@ -1282,16 +1282,16 @@
     },
     "distractores": [
       {
-        "texto": "Reference Allocation Is Immutable",
-        "explicacion": "Esa sigla no existe, y las references no se asignan."
+        "texto": "Resource Acquisition Is Immutable",
+        "explicacion": "La sigla habla de inicialización, y no de inmutabilidad."
       },
       {
-        "texto": "Resource Allocation In Iteration",
-        "explicacion": "No existe ese desarrollo, y el patrón no trata de iteraciones."
+        "texto": "Resource Allocation Is Initialization",
+        "explicacion": "La palabra es Acquisition: el recurso se adquiere al inicializar."
       },
       {
-        "texto": "Runtime Access Is Inferred",
-        "explicacion": "El acceso en runtime no sigue ese patrón."
+        "texto": "Release Acquisition Is Initialization",
+        "explicacion": "El patrón empieza por Resource, y no por Release."
       }
     ]
   },
@@ -1338,8 +1338,8 @@
         "explicacion": "La asignación no compara valores."
       },
       {
-        "texto": "Porque un garbage collector gestiona los enteros por separado",
-        "explicacion": "Los enteros no pasan por un garbage collector, y se copian porque son Copy."
+        "texto": "Porque el compilador los guarda en el heap y los copia al asignar",
+        "explicacion": "Los enteros viven en el stack."
       }
     ]
   },
@@ -1434,8 +1434,8 @@
         "explicacion": "La capacidad es la memoria total recibida del allocator, y no una dirección."
       },
       {
-        "texto": "El scope",
-        "explicacion": "El scope es un rango de código, y no una parte del String."
+        "texto": "El primer carácter del texto",
+        "explicacion": "El contenido está en el heap: el String guarda dónde empieza, y no su primer carácter."
       }
     ]
   },
@@ -1515,23 +1515,23 @@
     "id": "ownership-061",
     "concepto": "ownership-asignar-string-copia-stack",
     "apartado": "ownership",
-    "pregunta": "¿Qué se copia al ejecutar `let s2 = s1;` con `s1` un `String`?",
+    "pregunta": "¿Por qué `let s2 = s1;` es barata aunque `s1` sea un `String` muy grande?",
     "correcta": {
-      "texto": "El pointer, la longitud y la capacidad del stack, pero no los datos del heap",
-      "explicacion": "Las tres partes son de tamaño fijo y baratas de copiar, y el contenido del heap se queda donde está."
+      "texto": "Porque solo copia tres valores de tamaño fijo, sin tocar el heap",
+      "explicacion": "El pointer, la longitud y la capacidad son baratos de copiar."
     },
     "distractores": [
       {
-        "texto": "El pointer, la longitud, la capacidad y también el contenido del heap",
-        "explicacion": "Copiar el heap sería costoso, y Rust no lo hace en una asignación."
+        "texto": "Porque el compilador guarda `s2` en el binario",
+        "explicacion": "Un String no entra en el binario: solo lo hace un literal."
       },
       {
-        "texto": "El contenido del heap, pero no el pointer ni la longitud",
-        "explicacion": "El contenido no se copia en una asignación."
+        "texto": "Porque el contenido pasa al stack y se copia allí",
+        "explicacion": "El contenido se queda en el heap."
       },
       {
-        "texto": "Nada: `s2` pasa a ser otro nombre de `s1`",
-        "explicacion": "Se copian las tres partes del stack, y `s2` es una variable distinta."
+        "texto": "Porque Rust retrasa la copia hasta que `s2` se modifica",
+        "explicacion": "Rust no copia de forma diferida: no copia el contenido en una asignación."
       }
     ]
   },
@@ -1731,23 +1731,23 @@
     "id": "ownership-070",
     "concepto": "ownership-move",
     "apartado": "ownership",
-    "pregunta": "¿Qué es un `move` en Rust?",
+    "pregunta": "¿Por qué Rust invalida la variable original en un `move`?",
     "correcta": {
-      "texto": "Copiar el pointer, la longitud y la capacidad de una variable a otra e invalidar la primera",
-      "explicacion": "Es parecido a una shallow copy, pero se llama move porque la variable original deja de ser válida."
+      "texto": "Para que un solo owner libere el heap y no haya double free",
+      "explicacion": "Con dos variables válidas sobre el mismo heap, ambas harían drop."
     },
     "distractores": [
       {
-        "texto": "Copiar todo el contenido del heap a otro hueco",
-        "explicacion": "Eso es una deep copy, y la hace clone."
+        "texto": "Para ahorrar memoria en el stack",
+        "explicacion": "El stack guarda las tres partes de cada variable igualmente."
       },
       {
-        "texto": "Copiar el pointer, la longitud y la capacidad y mantener válidas ambas variables",
-        "explicacion": "Eso sería una shallow copy sin invalidar, que causaría un double free."
+        "texto": "Para que el compilador no tenga que copiar el pointer",
+        "explicacion": "El pointer, la longitud y la capacidad sí se copian."
       },
       {
-        "texto": "Trasladar el contenido del heap al stack",
-        "explicacion": "El contenido no cambia de lugar en un move."
+        "texto": "Para que un garbage collector pueda recoger la original",
+        "explicacion": "Rust no tiene garbage collector."
       }
     ]
   },
@@ -1803,7 +1803,7 @@
     "id": "ownership-073",
     "concepto": "ownership-uso-tras-move-error",
     "apartado": "ownership",
-    "pregunta": "¿Qué ocurre al compilar un programa que usa una variable después de que su valor se movió?",
+    "pregunta": "¿Qué ocurre al compilar un programa que mueve un `String` a otra variable y luego imprime la original con `println!`?",
     "correcta": {
       "texto": "Da un error de compilación, borrow of moved value",
       "explicacion": "La variable original es inválida tras el move, y el compilador rechaza su uso."
@@ -1866,8 +1866,8 @@
         "explicacion": "El error se da antes, al compilar."
       },
       {
-        "texto": "Ninguna vez, si el valor es un String",
-        "explicacion": "Un String movido sí se detecta."
+        "texto": "Al arrancar el programa, antes de ejecutar main",
+        "explicacion": "Antes de ejecutar nada no hay todavía un valor movido que detectar."
       }
     ]
   },
@@ -2030,8 +2030,8 @@
         "explicacion": "Se libera de inmediato, sin esperar."
       },
       {
-        "texto": "Mueve el valor original a otra variable invisible",
-        "explicacion": "No hay variables invisibles."
+        "texto": "Avisa en compilación y conserva ambos valores hasta el final",
+        "explicacion": "Reasignar es válido y no avisa: el valor original se libera de inmediato."
       },
       {
         "texto": "Copia el valor nuevo sobre el hueco del original, sin liberar nada del valor",
@@ -2058,8 +2058,8 @@
         "explicacion": "Sin garbage collector, el valor viejo se libera al reasignar, y no cuando se detecte."
       },
       {
-        "texto": "Ninguna vez, porque queda una fuga",
-        "explicacion": "Rust libera el valor sin esperar."
+        "texto": "Al terminar el programa, con el resto del heap",
+        "explicacion": "Rust libera el valor en la asignación, sin esperar al final."
       }
     ]
   },
@@ -2163,23 +2163,23 @@
     "id": "ownership-088",
     "concepto": "ownership-clone-es-visible-y-costoso",
     "apartado": "ownership",
-    "pregunta": "¿Qué indica una llamada a `clone` al leer el código?",
+    "pregunta": "¿Por qué `clone` sobre un `String` puede ser costoso?",
     "correcta": {
-      "texto": "Que se ejecuta código arbitrario que puede ser costoso",
-      "explicacion": "Es un indicador visual de que ocurre algo distinto de un move o de una copia simple."
+      "texto": "Porque copia todo el contenido del heap a un hueco nuevo",
+      "explicacion": "Duplicar el heap cuesta más que copiar el pointer, la longitud y la capacidad."
     },
     "distractores": [
       {
-        "texto": "Que el valor se mueve a otra variable y la original se invalida",
-        "explicacion": "Un move no lleva llamada a clone."
+        "texto": "Porque invalida la variable original y reasigna su memoria",
+        "explicacion": "clone deja válida la original."
       },
       {
-        "texto": "Que el compilador ha detectado un error de ownership",
-        "explicacion": "clone no es un aviso del compilador."
+        "texto": "Porque recorre todos los owners para buscar el valor",
+        "explicacion": "No hay búsqueda de owners: un valor tiene uno."
       },
       {
-        "texto": "Que el valor es Copy y su duplicado es trivial",
-        "explicacion": "Un tipo Copy no necesita llamar a clone para duplicarse."
+        "texto": "Porque convierte el String en un literal del binario",
+        "explicacion": "clone no cambia el tipo ni lo mueve al binario."
       }
     ]
   },
@@ -2235,23 +2235,23 @@
     "id": "ownership-091",
     "concepto": "ownership-trait-copy",
     "apartado": "ownership",
-    "pregunta": "¿Qué es el trait `Copy`?",
+    "pregunta": "Un tipo implementa `Copy`. ¿Qué pasa con la variable original tras `let b = a;`?",
     "correcta": {
-      "texto": "Una anotación para tipos guardados enteramente en el stack",
-      "explicacion": "Un tipo con Copy se copia trivialmente al asignarse y la variable original sigue siendo válida."
+      "texto": "Sigue siendo válida, porque la copia es trivial",
+      "explicacion": "Un tipo Copy se copia entero en el stack, y no se mueve."
     },
     "distractores": [
       {
-        "texto": "Un método que duplica los datos del heap de un tipo",
-        "explicacion": "Eso es clone, y no el trait Copy."
+        "texto": "Queda inválida, como en un move",
+        "explicacion": "Eso ocurre sin Copy: con Copy la original sigue válida."
       },
       {
-        "texto": "Una anotación para tipos que necesitan liberar memoria",
-        "explicacion": "Esos tipos usan Drop, y son incompatibles con Copy."
+        "texto": "Se libera, y `b` conserva el único valor",
+        "explicacion": "Copy no libera la original."
       },
       {
-        "texto": "Un trait que mueve el valor y deja la variable original inválida",
-        "explicacion": "Copy hace lo contrario: la variable sigue siendo válida."
+        "texto": "Sigue válida, pero apunta a un heap duplicado",
+        "explicacion": "Un tipo Copy no usa el heap."
       }
     ]
   },
@@ -2342,12 +2342,12 @@
         "explicacion": "Copy se aplica a tipos del stack, y no del binario."
       },
       {
-        "texto": "Porque Drop es un método de Copy",
-        "explicacion": "No hay relación jerárquica entre ambos."
+        "texto": "Porque un tipo Copy no puede tener un owner, y Drop lo necesita",
+        "explicacion": "Un tipo Copy tiene owner como cualquier valor."
       },
       {
-        "texto": "Porque Drop es más lento que Copy",
-        "explicacion": "La velocidad no es el criterio."
+        "texto": "Porque Copy mueve el valor, y Drop exige copiarlo",
+        "explicacion": "Copy copia, y no mueve: el choque es el drop duplicado."
       }
     ]
   },
@@ -2355,23 +2355,23 @@
     "id": "ownership-096",
     "concepto": "ownership-copy-incompatible-con-drop",
     "apartado": "ownership",
-    "pregunta": "¿Puede un tipo cuyo campo implementa `Drop` anotarse con `Copy`?",
+    "pregunta": "¿Por qué no puede anotarse con `Copy` un tipo con un campo que implementa `Drop`?",
     "correcta": {
-      "texto": "No, porque Rust lo rechaza si alguna de sus partes implementa Drop",
-      "explicacion": "La restricción alcanza a las partes del tipo, y no solo al tipo en sí."
+      "texto": "Porque duplicar el tipo duplicaría también el drop del campo",
+      "explicacion": "La restricción alcanza a las partes del tipo, y no solo al tipo exterior."
     },
     "distractores": [
       {
-        "texto": "Sí, porque importa el tipo exterior",
-        "explicacion": "También cuentan las partes."
+        "texto": "Porque Copy no admite tipos con campos",
+        "explicacion": "Un tipo con campos enteros sí puede ser Copy."
       },
       {
-        "texto": "Sí, si el campo es un entero",
-        "explicacion": "Un entero no implementa Drop, y la pregunta supone un campo que sí lo hace."
+        "texto": "Porque el campo con Drop se mueve y deja inválido el tipo exterior",
+        "explicacion": "El motivo es el drop duplicado, y no un move del campo."
       },
       {
-        "texto": "Sí, si se llama a clone en cada asignación",
-        "explicacion": "Clone no habilita la anotación Copy."
+        "texto": "Porque Rust exige implementar también Clone a mano",
+        "explicacion": "Clone no condiciona la anotación Copy."
       }
     ]
   },
@@ -2403,23 +2403,23 @@
     "id": "ownership-098",
     "concepto": "ownership-tipos-copy",
     "apartado": "ownership",
-    "pregunta": "¿Qué clase de tipos no puede implementar `Copy`?",
+    "pregunta": "¿Por qué `String` no puede implementar `Copy`?",
     "correcta": {
-      "texto": "Los que requieren allocation o son un recurso",
-      "explicacion": "Duplicarlos trivialmente dejaría dos owner de un mismo recurso."
+      "texto": "Porque requiere allocation y duplicarlo dejaría dos owner",
+      "explicacion": "Dos owner del mismo recurso harían drop dos veces."
     },
     "distractores": [
       {
-        "texto": "Los enteros de tamaño pequeño",
-        "explicacion": "Todos los enteros implementan Copy."
+        "texto": "Porque es un tipo compuesto de varias partes",
+        "explicacion": "Un tuple de enteros es compuesto y puede ser Copy."
       },
       {
-        "texto": "Los de coma flotante",
-        "explicacion": "También los de coma flotante son Copy."
+        "texto": "Porque su contenido puede modificarse",
+        "explicacion": "La mutabilidad no decide: un entero `mut` sigue siendo Copy."
       },
       {
-        "texto": "Los que se usan con `char`",
-        "explicacion": "char es Copy."
+        "texto": "Porque ocupa más bytes en el stack que un entero",
+        "explicacion": "El tamaño no es el criterio de Copy."
       }
     ]
   },
@@ -2427,23 +2427,23 @@
     "id": "ownership-099",
     "concepto": "ownership-tipos-copy",
     "apartado": "ownership",
-    "pregunta": "¿Es `bool` un tipo `Copy`?",
+    "pregunta": "¿Cuál de estos tipos implementa `Copy`?",
     "correcta": {
-      "texto": "Sí, como el resto de los escalares simples",
-      "explicacion": "Es un valor simple guardado enteramente en el stack."
+      "texto": "`bool`, porque es un escalar simple del stack",
+      "explicacion": "Un valor simple guardado entero en el stack se copia sin riesgo."
     },
     "distractores": [
       {
-        "texto": "No, porque ocupa un byte en el heap",
-        "explicacion": "Un bool no usa el heap."
+        "texto": "`String`, porque su pointer es de tamaño fijo",
+        "explicacion": "El pointer es fijo, pero el String requiere allocation."
       },
       {
-        "texto": "Cuando se declara con `mut`",
-        "explicacion": "La mutabilidad no determina Copy."
+        "texto": "`(i32, String)`, porque contiene un entero",
+        "explicacion": "Basta un componente no Copy para que el tuple no lo sea."
       },
       {
-        "texto": "No, porque no es un número",
-        "explicacion": "Copy no se limita a números, e incluye bool y char."
+        "texto": "`&mut String`, porque es una dirección de tamaño fijo",
+        "explicacion": "Duplicar una mutable reference rompería la regla de una sola."
       }
     ]
   },
@@ -2466,8 +2466,8 @@
         "explicacion": "Deben cumplirlo todos los elementos."
       },
       {
-        "texto": "Sí, porque un tuple vive en el stack",
-        "explicacion": "Un tuple con un String no es Copy."
+        "texto": "Cuando vive en el stack, con independencia de su contenido",
+        "explicacion": "Un tuple con un String no es Copy, aunque el tuple viva en el stack."
       }
     ]
   },
@@ -2475,23 +2475,23 @@
     "id": "ownership-101",
     "concepto": "ownership-tuplas-copy",
     "apartado": "ownership",
-    "pregunta": "¿Es `Copy` el tuple `(i32, i32)`?",
+    "pregunta": "Un tuple `(i32, i32)` se asigna a otra variable. ¿Qué ocurre con la original?",
     "correcta": {
-      "texto": "Sí, porque ambos tipos son Copy",
+      "texto": "Sigue siendo válida, porque cada componente es Copy",
       "explicacion": "Cada componente es un escalar guardado en el stack."
     },
     "distractores": [
       {
-        "texto": "No, porque un tuple es de tipo compuesto",
+        "texto": "Queda inválida, porque un tuple es un tipo compuesto",
         "explicacion": "Los tipos compuestos pueden ser Copy si sus partes lo son."
       },
       {
-        "texto": "No, porque no tiene un nombre propio",
+        "texto": "Queda inválida, porque un tuple no tiene nombre propio",
         "explicacion": "El nombre no interviene."
       },
       {
-        "texto": "Sí, porque Rust copia cualquier tuple",
-        "explicacion": "Depende de sus componentes."
+        "texto": "Se libera, y los enteros pasan al heap",
+        "explicacion": "Un entero no pasa al heap al asignarse."
       }
     ]
   },
@@ -2558,12 +2558,12 @@
         "explicacion": "Un i32 es Copy, y no se mueve."
       },
       {
-        "texto": "Se libera al entrar en la función",
-        "explicacion": "No hay liberación de un entero al entrar."
+        "texto": "Se copia, pero el llamador deja de poder usarlo",
+        "explicacion": "La copia deja válido el original."
       },
       {
-        "texto": "Se mueve al heap",
-        "explicacion": "Un entero no pasa al heap."
+        "texto": "Se pasa como reference al original",
+        "explicacion": "Un argumento por valor es una copia, y no una reference."
       }
     ]
   },
@@ -2667,23 +2667,23 @@
     "id": "ownership-109",
     "concepto": "ownership-retorno-transfiere-ownership",
     "apartado": "ownership",
-    "pregunta": "¿Qué ocurre con el `ownership` de un valor que una función devuelve?",
+    "pregunta": "¿Qué permite a un valor sobrevivir al final de la función que lo creó?",
     "correcta": {
-      "texto": "Se transfiere al llamador",
-      "explicacion": "El valor sale de la función con su owner nuevo, y no se hace drop dentro de ella."
+      "texto": "Devolverlo, para que su ownership pase al llamador",
+      "explicacion": "El owner nuevo será quien lo libere al salir de su scope."
     },
     "distractores": [
       {
-        "texto": "Se queda en la función, que lo libera al terminar",
-        "explicacion": "Si se devuelve, no se libera dentro."
+        "texto": "Declararlo con `mut` dentro de la función",
+        "explicacion": "La mutabilidad no cambia cuándo se libera."
       },
       {
-        "texto": "Se comparte entre la función y el llamador",
-        "explicacion": "Compartir el valor exigiría dos owner, y la regla permite uno."
+        "texto": "Guardarlo en el stack en vez del heap",
+        "explicacion": "El destino no cambia el owner."
       },
       {
-        "texto": "Se copia, y el llamador recibe un valor distinto",
-        "explicacion": "No se copia, sino que se mueve."
+        "texto": "Llamar a drop sobre él antes de salir",
+        "explicacion": "drop lo libera, y no lo conserva."
       }
     ]
   },
@@ -2699,15 +2699,15 @@
     "distractores": [
       {
         "texto": "Porque el valor se guarda en el stack",
-        "explicacion": "El destino no cambia el owner."
+        "explicacion": "La zona de memoria no decide el drop: lo decide quién es el owner al salir del scope."
       },
       {
         "texto": "Porque drop se llama al terminar el programa",
         "explicacion": "Se llama al salir del scope del owner."
       },
       {
-        "texto": "Porque el compilador omite el drop de valores devueltos",
-        "explicacion": "La razón es la transferencia de owner."
+        "texto": "Porque los valores devueltos viven en una zona de memoria sin drop",
+        "explicacion": "No existe esa zona: el owner nuevo hace el drop al salir de su scope."
       }
     ]
   },
@@ -2765,21 +2765,21 @@
     "apartado": "ownership",
     "pregunta": "Para volver a usar un valor tras pasarlo a una función, esta debe devolverlo junto a su resultado. ¿Qué tipo agrupa ambos valores en un solo retorno, aunque con demasiada ceremonia?",
     "correcta": {
-      "texto": "Un tuple",
-      "explicacion": "Agrupa varios valores de retorno, pero obliga a deshacerlo en cada llamada y no elimina el problema."
+      "texto": "Un tuple de ambos valores",
+      "explicacion": "Agrupa varios valores de retorno, pero obliga a deshacerlo en cada llamada."
     },
     "distractores": [
       {
-        "texto": "Un slice",
-        "explicacion": "Un slice es una reference a una parte de una colección, y no agrupa valores de retorno heterogéneos."
+        "texto": "Un array, que exige elementos del mismo tipo",
+        "explicacion": "Los dos valores tienen tipos distintos."
       },
       {
-        "texto": "Un string literal",
-        "explicacion": "Un literal es un valor fijo del binario, y no sirve para devolver varios valores."
+        "texto": "Un slice de ambos valores",
+        "explicacion": "Un slice es una reference a una parte de una colección."
       },
       {
-        "texto": "Un trait Copy",
-        "explicacion": "Copy es una anotación de tipos, y no agrupa valores."
+        "texto": "Un `String` que guarde ambos",
+        "explicacion": "Un String guarda texto, y no agrupa valores de tipos distintos."
       }
     ]
   },
@@ -2798,12 +2798,12 @@
         "explicacion": "Permiten devolver varios valores a la vez, pero siguen exigiendo devolver el valor."
       },
       {
-        "texto": "Las capacidades de los String",
-        "explicacion": "La capacidad es la memoria reservada, y no cambia quién posee el valor."
+        "texto": "El trait Copy",
+        "explicacion": "Copy duplica solo tipos simples, y no evita pasar el ownership de un String."
       },
       {
-        "texto": "El trait Drop",
-        "explicacion": "Drop libera un valor al salir del scope, y no evita devolverlo."
+        "texto": "Los scopes con llaves",
+        "explicacion": "Un bloque delimita la vida de una variable, y no evita devolver el valor."
       }
     ]
   },
@@ -2835,7 +2835,7 @@
     "id": "ownership-116",
     "concepto": "ownership-reference",
     "apartado": "ownership",
-    "pregunta": "¿Qué garantiza una `reference` que un pointer no garantiza?",
+    "pregunta": "En Rust, ¿qué garantiza una `reference` que un pointer simple no garantiza?",
     "correcta": {
       "texto": "Apuntar a un valor válido de un tipo concreto mientras viva",
       "explicacion": "Un pointer puede quedar apuntando a memoria inválida, y la reference lo impide."
@@ -2850,8 +2850,8 @@
         "explicacion": "Ninguna de las dos copia el dato al que se refiere."
       },
       {
-        "texto": "Ocupar un tamaño variable según el dato",
-        "explicacion": "Una reference tiene un tamaño fijo, como cualquier dirección."
+        "texto": "Liberar el valor al salir de su scope",
+        "explicacion": "Liberar corresponde al owner, y no a la reference."
       }
     ]
   },
@@ -2955,23 +2955,23 @@
     "id": "ownership-121",
     "concepto": "ownership-dereferencia",
     "apartado": "ownership",
-    "pregunta": "¿Qué es el dereferencing?",
+    "pregunta": "¿Qué símbolo hace dereferencing de una reference?",
     "correcta": {
-      "texto": "La operación opuesta a crear una reference con `&`",
-      "explicacion": "Sigue la dirección de la reference hasta llegar al valor al que apunta."
+      "texto": "`*`, que sigue la reference hasta el valor",
+      "explicacion": "Sigue la dirección hasta llegar al valor al que apunta."
     },
     "distractores": [
       {
-        "texto": "La creación de una reference mutable con `&mut`",
-        "explicacion": "Eso es otro tipo de borrowing, y no la operación opuesta a `&`."
+        "texto": "`&`, que sigue la reference hasta su valor",
+        "explicacion": "`&` crea la reference, y no la sigue."
       },
       {
-        "texto": "El move de un valor a otra variable",
-        "explicacion": "Un move transfiere el ownership, y no sigue una reference."
+        "texto": "`&mut`, que sigue la reference hasta su valor",
+        "explicacion": "`&mut` crea una mutable reference."
       },
       {
-        "texto": "La liberación del valor al que apunta la reference",
-        "explicacion": "Liberar es un drop del owner, y no una operación de la reference."
+        "texto": "`..`, que recorre el valor de la reference",
+        "explicacion": "`..` forma rangos de un slice."
       }
     ]
   },
@@ -3029,8 +3029,8 @@
     "apartado": "ownership",
     "pregunta": "¿Por qué una función que recibe una reference no necesita devolver el valor para devolver el `ownership`?",
     "correcta": {
-      "texto": "Porque nunca lo tuvo",
-      "explicacion": "La función solo usa el valor prestado, y su owner sigue siendo el de la variable original."
+      "texto": "Porque nunca tuvo el ownership, solo lo tomó prestado",
+      "explicacion": "La función usa el valor prestado, y su owner sigue siendo el de la variable original."
     },
     "distractores": [
       {
@@ -3075,23 +3075,23 @@
     "id": "ownership-126",
     "concepto": "ownership-parametro-reference-sin-devolver",
     "apartado": "ownership",
-    "pregunta": "Tras llamar a una función con `&s`, ¿puede el llamador seguir usando `s`?",
+    "pregunta": "Tras llamar a una función con `&s`, ¿por qué `s` sigue siendo válida en el llamador?",
     "correcta": {
-      "texto": "Sí, porque la función solo tomó prestado el valor",
-      "explicacion": "El ownership no salió de `s`, así que la variable sigue siendo válida tras la llamada."
+      "texto": "Porque la función solo tomó prestado el valor, y el ownership sigue en `s`",
+      "explicacion": "La función recibió una reference, así que el ownership nunca salió de `s`."
     },
     "distractores": [
       {
-        "texto": "No, porque la función se quedó con el ownership del valor",
-        "explicacion": "Eso ocurre al pasar `s` por valor, y no con `&s`."
+        "texto": "Porque la función copia el valor y trabaja con la copia",
+        "explicacion": "Una reference no copia el valor."
       },
       {
-        "texto": "No, hasta que la función devuelva una reference",
-        "explicacion": "La función no necesita devolver nada para que `s` siga válida."
+        "texto": "Porque `s` implementa Copy al pasarse con `&`",
+        "explicacion": "`&` no hace Copy un String."
       },
       {
-        "texto": "Sí, pero solo si `s` implementa Copy",
-        "explicacion": "La validez no depende de Copy cuando se pasa una reference."
+        "texto": "Porque la función devuelve el ownership al terminar",
+        "explicacion": "Una función con `&s` nunca lo recibió, y no tiene nada que devolver."
       }
     ]
   },
@@ -3162,8 +3162,8 @@
         "explicacion": "Es al revés: es el move el que la invalida."
       },
       {
-        "texto": "El borrowing funciona con tipos Copy",
-        "explicacion": "Se puede tomar prestado un String."
+        "texto": "El borrowing se usa con tipos Copy, y el move con tipos del heap",
+        "explicacion": "Se puede tomar prestado un String, y los tipos Copy no se mueven."
       }
     ]
   },
@@ -3171,22 +3171,22 @@
     "id": "ownership-130",
     "concepto": "ownership-reference-inmutable-por-defecto",
     "apartado": "ownership",
-    "pregunta": "¿Puede modificarse un valor prestado a través de una reference `&`?",
+    "pregunta": "¿Qué ocurre al intentar modificar un valor prestado a través de una reference `&`?",
     "correcta": {
-      "texto": "No: la reference es inmutable por defecto",
-      "explicacion": "El compilador da un error de tipo cannot borrow as mutable, as it is behind a `&` reference."
+      "texto": "El compilador lo rechaza, porque la reference es inmutable por defecto",
+      "explicacion": "El compilador da el error cannot borrow as mutable, as it is behind a `&` reference."
     },
     "distractores": [
       {
-        "texto": "Sí, si la variable original es `mut`",
+        "texto": "Se modifica, si la variable original es `mut`",
         "explicacion": "La mutabilidad de la variable no cambia la de una reference `&`."
       },
       {
-        "texto": "Sí, con un clone dentro de la función",
-        "explicacion": "clone duplicaría el valor, y no modificaría el original."
+        "texto": "Se modifica una copia, y no el original",
+        "explicacion": "La reference apunta al valor original, así que no existe ninguna copia que modificar."
       },
       {
-        "texto": "No, hasta que se haga dereferencing con `*`",
+        "texto": "Se modifica, tras hacer dereferencing con `*`",
         "explicacion": "Dereferenciar una `&` no la hace mutable."
       }
     ]
@@ -3222,7 +3222,7 @@
     "pregunta": "¿Qué mutabilidad tiene por defecto una reference creada con `&`?",
     "correcta": {
       "texto": "Inmutable",
-      "explicacion": "La reference solo permite leer el valor prestado, aunque el owner pueda modificarlo."
+      "explicacion": "La reference solo permite leer el valor prestado: modificarlo exige `&mut`."
     },
     "distractores": [
       {
@@ -3267,23 +3267,23 @@
     "id": "ownership-134",
     "concepto": "ownership-mutable-reference",
     "apartado": "ownership",
-    "pregunta": "¿Qué hace falta para pasar a una función una mutable reference a un `String`?",
+    "pregunta": "¿Qué debe cumplirse al pasar a una función una mutable reference a un `String`?",
     "correcta": {
-      "texto": "Que la variable sea `mut`, crear la reference con `&mut s` y declarar el parámetro `&mut String`",
-      "explicacion": "Las tres piezas deben coincidir: variable mut, creación con &mut y tipo del parámetro."
+      "texto": "La variable es `mut`, se crea con `&mut s` y el parámetro es `&mut String`",
+      "explicacion": "La variable, la reference y el parámetro deben ser mutables a la vez."
     },
     "distractores": [
       {
-        "texto": "Declarar el parámetro como `&mut String`",
-        "explicacion": "La variable también debe ser `mut`."
-      },
-      {
-        "texto": "Que la variable sea `mut`",
-        "explicacion": "Hay que crear la reference con `&mut` y declarar el parámetro."
-      },
-      {
-        "texto": "Usar `&s` y que la función lo declare `&mut String`",
+        "texto": "La variable es `mut`, se crea con `&s` y el parámetro es `&mut String`",
         "explicacion": "`&s` crea una reference inmutable."
+      },
+      {
+        "texto": "La variable no es `mut`, se crea con `&mut s` y el parámetro es `&mut String`",
+        "explicacion": "No se puede tomar `&mut` de una variable que no es `mut`."
+      },
+      {
+        "texto": "La variable es `mut`, se crea con `&mut s` y el parámetro es `&String`",
+        "explicacion": "Un parámetro `&String` no permite modificar el valor."
       }
     ]
   },
@@ -3299,7 +3299,7 @@
     "distractores": [
       {
         "texto": "La función modifica una copia",
-        "explicacion": "Una reference no copia el valor."
+        "explicacion": "`&mut s` apunta al original, y el compilador rechaza el código antes de ejecutarlo."
       },
       {
         "texto": "Compila y la mutabilidad se activa en la función",
@@ -3315,23 +3315,23 @@
     "id": "ownership-136",
     "concepto": "ownership-una-mutable-reference",
     "apartado": "ownership",
-    "pregunta": "Si existe una `mutable reference` a un valor, ¿qué otras references a ese valor puede haber mientras viva?",
+    "pregunta": "Se crean dos `&mut s` a la vez sobre el mismo `String`. ¿Qué error da el compilador?",
     "correcta": {
-      "texto": "Ninguna",
-      "explicacion": "La mutable reference excluye a cualquier otra, sea mutable o inmutable, mientras exista."
+      "texto": "cannot borrow `s` as mutable more than once at a time",
+      "explicacion": "Es el error de dos mutable references simultáneas."
     },
     "distractores": [
       {
-        "texto": "Otras mutable references, pero no inmutables",
-        "explicacion": "Dos mutable references simultáneas dan error de compilación."
+        "texto": "cannot borrow `s` as mutable because it is also borrowed as immutable",
+        "explicacion": "Ese error aparece al mezclar una `&` con una `&mut`."
       },
       {
-        "texto": "Cualquier número de references inmutables",
-        "explicacion": "Quien lee no espera que el valor cambie, y la mutable reference lo cambiaría."
+        "texto": "borrow of moved value: `s`",
+        "explicacion": "Ese error aparece al usar un valor ya movido."
       },
       {
-        "texto": "Una más, de cualquier tipo, para poder comparar",
-        "explicacion": "Tampoco se admite una segunda reference, de ningún tipo."
+        "texto": "missing lifetime specifier",
+        "explicacion": "Ese error aparece al devolver una reference sin origen claro."
       }
     ]
   },
@@ -3423,7 +3423,7 @@
       },
       {
         "texto": "Añade un lock a cada acceso a un dato compartido",
-        "explicacion": "Las reglas del compilador sustituyen a esos locks."
+        "explicacion": "Rust no inserta locks por su cuenta: rechaza antes el código con acceso simultáneo."
       },
       {
         "texto": "Copia el dato para cada hilo que lo consulta",
@@ -3442,8 +3442,8 @@
     },
     "distractores": [
       {
-        "texto": "Un error claro de compilación en cualquier lenguaje",
-        "explicacion": "En Rust se evita compilando, pero otros lenguajes la permiten."
+        "texto": "Un error de compilación en C y en C++",
+        "explicacion": "Esos lenguajes la permiten y el programa compila."
       },
       {
         "texto": "Un aviso del compilador sin más efecto",
@@ -3518,8 +3518,8 @@
         "explicacion": "No coexisten: una termina antes de que empiece la otra."
       },
       {
-        "texto": "Compila con un aviso del compilador",
-        "explicacion": "No hay aviso, porque no se rompe ninguna regla."
+        "texto": "Compila, y la segunda reference invalida a la primera al ejecutarse",
+        "explicacion": "Las references no se invalidan en runtime: la regla se comprueba al compilar."
       },
       {
         "texto": "Compila, y el valor se mueve al bloque",
@@ -3531,23 +3531,23 @@
     "id": "ownership-145",
     "concepto": "ownership-mutable-con-inmutables",
     "apartado": "ownership",
-    "pregunta": "¿Permite Rust una `mutable reference` mientras existe una reference inmutable al mismo valor?",
+    "pregunta": "¿Por qué Rust no permite una `mutable reference` mientras existe una reference inmutable al mismo valor?",
     "correcta": {
-      "texto": "No, porque quien lee no espera que el valor cambie",
+      "texto": "Porque quien lee no espera que el valor cambie",
       "explicacion": "La mutable reference modificaría el valor mientras otro lo está leyendo."
     },
     "distractores": [
       {
-        "texto": "Sí, porque las dos son references independientes entre sí",
-        "explicacion": "No son independientes: ambas apuntan al mismo valor, y una lo modifica."
-      },
-      {
-        "texto": "Sí, si la inmutable se declaró primero",
+        "texto": "Porque la reference declarada primero tiene prioridad sobre la otra",
         "explicacion": "El orden de declaración no cambia la regla."
       },
       {
-        "texto": "Sí, si el valor es un String",
-        "explicacion": "El tipo del valor no cambia la regla."
+        "texto": "Porque la inmutable sería la owner del valor mientras viva",
+        "explicacion": "Una reference no posee el valor."
+      },
+      {
+        "texto": "Porque un String admite una sola reference de cualquier tipo",
+        "explicacion": "Admite varias references inmutables a la vez."
       }
     ]
   },
@@ -3557,12 +3557,12 @@
     "apartado": "ownership",
     "pregunta": "¿Cuántas references inmutables puede haber a la vez a un mismo valor?",
     "correcta": {
-      "texto": "Varias",
-      "explicacion": "Ninguna modifica el valor, de modo que los lectores no se afectan entre sí."
+      "texto": "Varias, porque ninguna modifica el valor",
+      "explicacion": "Leer a la vez no causa data races, así que el compilador permite varias."
     },
     "distractores": [
       {
-        "texto": "Exactamente una, para que el valor tenga un lector único",
+        "texto": "Una, para que el valor tenga un lector único",
         "explicacion": "Se permiten varias a la vez."
       },
       {
@@ -3570,8 +3570,8 @@
         "explicacion": "No hay un máximo."
       },
       {
-        "texto": "Ninguna, si el valor tiene un owner",
-        "explicacion": "Un owner no impide leer con references."
+        "texto": "Una por cada owner que tenga el valor",
+        "explicacion": "Un valor tiene un owner, y puede tener varias references inmutables."
       }
     ]
   },
@@ -3653,7 +3653,7 @@
     "apartado": "ownership",
     "pregunta": "¿Dónde empieza el `scope` de una reference?",
     "correcta": {
-      "texto": "Donde se introduce",
+      "texto": "En el punto donde se introduce",
       "explicacion": "El scope de la reference continúa desde ahí hasta su último uso."
     },
     "distractores": [
@@ -3662,8 +3662,8 @@
         "explicacion": "Una reference no existe antes de crearse."
       },
       {
-        "texto": "En el principio del bloque, como una variable",
-        "explicacion": "El scope de una reference se mide desde su introducción."
+        "texto": "En el momento en que el owner se declara con `let`",
+        "explicacion": "El scope de la reference empieza al crearse, y no con el de su owner."
       },
       {
         "texto": "En el último uso de la variable original",
@@ -3675,23 +3675,23 @@
     "id": "ownership-151",
     "concepto": "ownership-dangling-reference",
     "apartado": "ownership",
-    "pregunta": "¿Qué es una `dangling reference`?",
+    "pregunta": "En Rust, ¿qué garantiza el compilador sobre el dato al que apunta una reference?",
     "correcta": {
-      "texto": "Una reference a memoria que puede haberse dado a otro tras liberarla, mientras se conservaba el pointer",
-      "explicacion": "La reference queda colgando, y apunta a un lugar que ya no es del dato."
+      "texto": "Que no sale del scope antes que la reference",
+      "explicacion": "Así la reference nunca queda colgando, apuntando a memoria ya liberada."
     },
     "distractores": [
       {
-        "texto": "Una reference mutable que coexiste con otra",
-        "explicacion": "Eso rompe la regla de una mutable reference, y no es una dangling reference."
+        "texto": "Que se copia al stack mientras la reference exista",
+        "explicacion": "Una reference no copia el dato."
       },
       {
-        "texto": "Una reference a un valor que no se ha inicializado",
-        "explicacion": "El problema es la memoria liberada, y no la falta de valor inicial."
+        "texto": "Que la reference se convierte en owner del dato",
+        "explicacion": "Una reference no posee el dato."
       },
       {
-        "texto": "Una reference inmutable usada para modificar el valor",
-        "explicacion": "Eso es un error de mutabilidad."
+        "texto": "Que se libera en cuanto se crea la reference",
+        "explicacion": "Se libera cuando su owner sale del scope."
       }
     ]
   },
@@ -3987,23 +3987,23 @@
     "id": "ownership-164",
     "concepto": "ownership-slice",
     "apartado": "ownership",
-    "pregunta": "¿Tiene `ownership` un `slice` sobre los elementos a los que se refiere?",
+    "pregunta": "¿Por qué un `slice` no libera los elementos a los que se refiere?",
     "correcta": {
-      "texto": "No, porque es un tipo de reference",
-      "explicacion": "El owner sigue siendo la colección, y el slice solo los ve."
+      "texto": "Porque es un tipo de reference, y el owner es la colección",
+      "explicacion": "Las references no hacen drop de lo que señalan."
     },
     "distractores": [
       {
-        "texto": "Sí, y por eso el slice libera los elementos",
-        "explicacion": "Las references no hacen drop de lo que señalan."
+        "texto": "Porque comparte el ownership con la colección, y esta lo libera",
+        "explicacion": "Un slice no es owner, ni siquiera compartido."
       },
       {
-        "texto": "Sí, pero compartido con la colección",
-        "explicacion": "Un slice no es owner, ni siquiera compartido con la colección."
+        "texto": "Porque los elementos están en el stack, que no se libera",
+        "explicacion": "El stack también se libera al salir del scope."
       },
       {
-        "texto": "Depende de si la colección está en el heap",
-        "explicacion": "El ownership no depende de eso."
+        "texto": "Porque los libera el compilador al terminar el programa",
+        "explicacion": "El drop corresponde al owner al salir de su scope."
       }
     ]
   },
@@ -4190,8 +4190,8 @@
         "explicacion": "Omitir el final significa llegar hasta el último byte, y no un valor fijo."
       },
       {
-        "texto": "Los puntos del rango: `&s[02]`",
-        "explicacion": "El operador `..` es obligatorio para formar el rango."
+        "texto": "Nada: `&s[0..2]` no tiene forma abreviada",
+        "explicacion": "Los índices 0 y final pueden omitirse en un rango."
       },
       {
         "texto": "Ambos índices, para tomar los dos primeros bytes: `&s[..]`",
@@ -4611,23 +4611,23 @@
     "id": "ownership-190",
     "concepto": "ownership-otros-slices",
     "apartado": "ownership",
-    "pregunta": "¿Existen slices de colecciones que no son strings?",
+    "pregunta": "¿Qué ejemplo es un slice de una colección que no es un string?",
     "correcta": {
-      "texto": "Sí, como el slice de un array",
-      "explicacion": "Por ejemplo, `&a[1..3]` es un slice de un array de enteros."
+      "texto": "`&a[1..3]`, un slice de un array de enteros",
+      "explicacion": "Un array es una colección, y admite slices con un rango de índices."
     },
     "distractores": [
       {
-        "texto": "No, los slices existen para strings",
-        "explicacion": "Rust ofrece slices de otras colecciones."
+        "texto": "`&(1, 2)[0..1]`, un slice de un tuple",
+        "explicacion": "Un tuple no se corta en slices con rangos."
       },
       {
-        "texto": "Sí, pero para tuples",
-        "explicacion": "Un tuple no se corta en slices."
+        "texto": "`&n[1..3]`, un slice de un entero `n`",
+        "explicacion": "Un entero no es una colección."
       },
       {
-        "texto": "No, porque un slice depende de UTF-8",
-        "explicacion": "UTF-8 importa a los strings, y no a todos los slices."
+        "texto": "`&s[..]`, un slice de un `String` entero",
+        "explicacion": "Es un slice de un string, y no de otra colección."
       }
     ]
   },
