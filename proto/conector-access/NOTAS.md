@@ -2,28 +2,20 @@
 
 Las notas de `el-prototipo-del-conector-mcp-con-access` (#80). La rama no entra en `main`.
 
-## Lo que hay en Cloudflare
+## La configuración de Cloudflare
 
-- Túnel `prueba-mcp`, `00a04c12-d725-4607-9ac2-958af0788804`, con ingress `prueba-mcp.dibogomez.com` → `http://127.0.0.1:4291`.
-- DNS `CNAME prueba-mcp`, registro `95894c849dd732ad3f686ad139ffd540` de la zona `0c26f9d8372617352c539a8d226d27d6`.
-- Identity provider One-time PIN, `1428760b-42fb-4c02-91b9-ebfc411b8269`. Se queda en la cuenta: #82 lo usa.
-- App de Access `prueba-mcp`, `a5db876d-3172-4616-bda0-6f6af591bf61`, con `aud` `cd356276a31b898a8e082fc825e64a3400bbca6b7d78f7b5f0afeb11a7b04f8c`:
+El túnel, el DNS y la app de Access ya no existen. El identity provider One-time PIN se queda en la cuenta: #82 lo usa.
+
+- Túnel con ingress `prueba-mcp.dibogomez.com` → `http://127.0.0.1:4291`, y un `CNAME` al túnel.
+- App de Access `prueba-mcp`:
   - `allowed_idps`: solo One-time PIN, con `auto_redirect_to_identity`.
   - `session_duration`: `30m`.
-  - Política `Cuentas del dueño`, `71465bd8-2379-4445-b218-acc4c77f1ffe`, con los emails permitidos.
+  - Una política con `javier.fco.dibo.gomez@gmail.com` (Pro) y `javidibo@gmail.com` (free).
   - `oauth_configuration`: DCR con `https://claude.ai/api/mcp/auth_callback`, `allow_any_on_localhost` y `allow_any_on_loopback`, y `grant.session_duration` `30m`.
 
 ## Arrancar
 
-El token del túnel vive en `~/.local/state/prueba-mcp/token`, fuera del repo.
-
-```
-cd proto/conector-access && cargo build
-nohup env ACCESS_EQUIPO=https://dibogomez.cloudflareaccess.com ACCESS_AUD=cd356276a31b898a8e082fc825e64a3400bbca6b7d78f7b5f0afeb11a7b04f8c PERMITIDOS=<email>,<email> HOST=prueba-mcp.dibogomez.com PUERTO=4291 ./target/debug/conector-access > ~/.local/state/prueba-mcp/servidor.log 2>&1 &
-nohup cloudflared tunnel --no-autoupdate run --token-file ~/.local/state/prueba-mcp/token > ~/.local/state/prueba-mcp/cloudflared.log 2>&1 &
-```
-
-`servidor.log` escribe una línea por petición: la ruta, el email, el `aud` y el `exp` del JWT, y si trae `Authorization`.
+El crate lee `ACCESS_EQUIPO`, `ACCESS_AUD`, `PERMITIDOS` (emails separados por comas), `HOST` y `PUERTO`, y escribe una línea por petición: la ruta, el email, el `aud` y el `exp` del JWT, y si trae `Authorization`. `cloudflared tunnel run --token-file <token>` lo publica.
 
 ## Lo comprobado
 
@@ -34,8 +26,14 @@ nohup cloudflared tunnel --no-autoupdate run --token-file ~/.local/state/prueba-
 
 ## Los resultados por cliente
 
-Cada cliente, con la cuenta Pro y con la free: ¿conecta, devuelve el email correcto, renueva el token a los 15 minutos, y qué pasa al caducar la sesión de 30 minutos?
-
-## Borrar al acabar
-
-El túnel, el registro DNS y la app de Access se borran con el MCP de Cloudflare, por sus ids. Después se borra `~/.local/state/prueba-mcp/`.
+- **Flujo de Claude Code**, con un script de la stdlib: DCR con `http://localhost:8765/callback`, PKCE S256, consentimiento "Allow" de Access, `access_token` de 900 s y `refresh_token`. `quien_soy` devuelve el email. El refresco da un token nuevo y rota el `refresh_token`.
+- **claude.ai web, móvil y Desktop**, con la cuenta Pro: el conector se añade una vez en claude.ai, y las tres apps lo heredan con el mismo token. `quien_soy` devuelve el email Pro.
+- **Cuenta free**: conecta y devuelve `javidibo@gmail.com`, con su propio `sub`.
+- **El `aud`**: cada JWT, del navegador y de Managed OAuth, lleva el `aud` de la app.
+- **El estudiante es el email del login de Access, no la cuenta de Claude**: la cuenta free, en un Chrome con la sesión de Access de la cuenta Pro, recibió el email Pro sin pedir código.
+- **La concesión caducada**: el refresco falla en Access y no llega al crate. claude.ai quita las herramientas sin avisar en el chat; solo un icono tachado con un punto naranja lo muestra. La reconexión pide el código OTP y funciona.
+- **El refresco de claude.ai a los 15 minutos**, dentro de la concesión, queda sin observar. El refresco del script funciona.
+- **`Authorization`**: Access la quita antes del crate.
+- **Error 1010**: un cliente sin `User-Agent` de navegador choca con la Browser Integrity Check.
+- **La página de login de Access** lleva la marca y los textos de Rebusca: la personalización es de la cuenta, no de la app.
+- **Añadir el conector** pasa por Ajustes → Conectores → conector personalizado → la URL. Un conector del directorio de Anthropic se añade con un clic; queda abierto qué pide Anthropic para entrar en él.
