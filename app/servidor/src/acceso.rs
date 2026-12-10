@@ -44,6 +44,14 @@ pub fn leer_estudiantes(texto: &str) -> Result<HashMap<String, String>, String> 
 }
 
 const MINUTO: Duration = Duration::from_secs(60);
+const HORA: Duration = Duration::from_secs(3600);
+
+fn descargar_otra_vez(edad: Option<Duration>, conocida: bool) -> bool {
+    match edad {
+        None => true,
+        Some(edad) => edad >= HORA || (!conocida && edad >= MINUTO),
+    }
+}
 
 impl Access {
     pub fn new(equipo: &str, aud: &str, estudiantes: HashMap<String, String>) -> Self {
@@ -73,13 +81,10 @@ impl Access {
 
     async fn clave(&self, kid: &str) -> Result<Option<DecodingKey>, Response> {
         let mut claves = self.claves.lock().await;
-        let reciente = claves.as_ref().is_some_and(|(cuando, _)| cuando.elapsed() < MINUTO);
         let en = |set: &JwkSet| set.find(kid).and_then(|jwk| DecodingKey::from_jwk(jwk).ok());
-        if let Some(clave) = claves.as_ref().and_then(|(_, set)| en(set)) {
-            return Ok(Some(clave));
-        }
-        if reciente {
-            return Ok(None);
+        let clave = claves.as_ref().and_then(|(_, set)| en(set));
+        if !descargar_otra_vez(claves.as_ref().map(|(cuando, _)| cuando.elapsed()), clave.is_some()) {
+            return Ok(clave);
         }
         let set = self.descargar().await.map_err(|_| StatusCode::SERVICE_UNAVAILABLE.into_response())?;
         let clave = en(&set);
@@ -102,4 +107,20 @@ fn sin_estudiante() -> Response {
         ),
     )
         .into_response()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn el_jwks_se_descarga_sin_lista_con_una_clave_desconocida_tras_un_minuto_y_cada_hora() {
+        let s = Duration::from_secs;
+        assert!(descargar_otra_vez(None, false));
+        assert!(!descargar_otra_vez(Some(s(30)), false));
+        assert!(descargar_otra_vez(Some(s(61)), false));
+        assert!(!descargar_otra_vez(Some(s(61)), true));
+        assert!(!descargar_otra_vez(Some(s(3599)), true));
+        assert!(descargar_otra_vez(Some(s(3600)), true));
+    }
 }
