@@ -11,13 +11,13 @@ Un servidor de Rust y una interfaz de Svelte 5. Las decisiones del stack están 
 
 Los comandos de la instalación y del arranque están en [el README de la raíz](../README.md).
 
-El servidor recibe la raíz de las materias y su dirección. Cada carpeta de la raíz con `materia.json` es una materia en `/<carpeta>/`. El servidor lee la raíz en cada petición, así que una materia nueva aparece sin reiniciar.
+El servidor recibe la raíz de los estudiantes, su dirección y la identidad. `--estudiante <nombre>` sirve a un estudiante fijo, para el PC. `--equipo` y `--aud` validan el JWT de Cloudflare Access, por [el ADR 0016](../docs/adr/0016-como-entra-un-estudiante.md), y leen `<raiz>/estudiantes.toml`, con la forma de `servidor/estudiantes.ejemplo.toml`. Cada carpeta de `<raiz>/<estudiante>/` con `materia.json` es una materia en `/<carpeta>/`. El servidor lee la raíz en cada petición, así que una materia nueva aparece sin reiniciar.
 
 `npm run build` corre antes `npm run wasm`, que deja el módulo de `nucleo` y sus tipos de `tsify` en `interfaz/src/nucleo/`, fuera de git. Un cambio de un tipo en Rust rompe la build de la interfaz.
 
 ## Los tests
 
-`cargo test` corre los tests de `nucleo`, del servidor y de `banco`. Cada test del servidor crea una raíz temporal de materias y le habla por HTTP.
+`cargo test` corre los tests de `nucleo`, del servidor y de `banco`. Cada test del servidor crea una raíz temporal de estudiantes y le habla por HTTP.
 
 El hook `.githooks/pre-commit` prueba una copia del stage: corre `cargo test` en un commit que cambia `app/`, `npm run build` en uno que cambia `interfaz/`, `servidor/` o `nucleo/`, y `banco comprobar` en uno que cambia el banco de una materia. El hook `.githooks/pre-push` corre `npm run comprobar` sobre una copia de cada commit que se sube y cambia esas 3 carpetas. Un clon nuevo los activa con `git config core.hooksPath .githooks`.
 

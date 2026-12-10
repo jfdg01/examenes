@@ -1,6 +1,6 @@
 # Las preguntas de test: `preguntas.json`
 
-Las preguntas de test de una materia son una lista en JSON, en `<materia>/preguntas.json`. Cada una pone a prueba un concepto de [`CONCEPTOS.md`](CONCEPTOS.md). `<materia>` es la carpeta de la materia, como `materias/ps`.
+Las preguntas de test de una materia son una lista en JSON, en `<materia>/preguntas.json`. Cada una pone a prueba un concepto de [`CONCEPTOS.md`](CONCEPTOS.md). `<materia>` es la carpeta de la materia, como `estudiantes/gara/ps`.
 
 ```json
 {
@@ -64,7 +64,7 @@ El creador escribe las preguntas en un borrador en Markdown, y no en el JSON: el
 `banco importar` añade las preguntas del borrador al final de `preguntas.json`. Cada pregunta recibe el siguiente `id` libre del apartado: `ciclo-de-vida-127`, y `ciclo-de-vida-s15` para un concepto de sigla.
 
 ```bash
-app/target/debug/banco importar materias/ps/trabajo/ciclo-de-vida test ciclo-de-vida tanda.md
+app/target/debug/banco importar estudiantes/gara/ps/trabajo/ciclo-de-vida test ciclo-de-vida tanda.md
 ```
 
 `importar` solo añade preguntas. Un concepto del borrador que ya tiene preguntas en el banco da un error. `importar` lista todos los errores del borrador de una pasada, cada uno con su línea, y con un error el banco queda igual. Una edición de una pregunta del banco se hace a mano en el JSON.

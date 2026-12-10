@@ -5,7 +5,7 @@ description: Escribe un banco de una materia por tipo (conceptos, test o desarro
 
 # Un lote
 
-`/lote <materia> <tipo> [apartados]` escribe el banco de un tipo en los apartados dados, o en todos los apartados de los PDFs de `materia.json` sin apartados. `<materia>` es la carpeta, como `materias/ps`. Tú eres el agente principal: lanzas un creador y un revisor por apartado, en paralelo, y solo tú escribes en el banco de la materia.
+`/lote <materia> <tipo> [apartados]` escribe el banco de un tipo en los apartados dados, o en todos los apartados de los PDFs de `materia.json` sin apartados. `<materia>` es la carpeta, como `estudiantes/gara/ps`. Tú eres el agente principal: lanzas un creador y un revisor por apartado, en paralelo, y solo tú escribes en el banco de la materia.
 
 Un lote corre un solo tipo. El formato, las reglas, el creador y la revisión de cada tipo están en su doc:
 
