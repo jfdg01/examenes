@@ -1,6 +1,6 @@
 # Los conceptos: `conceptos.json`
 
-Los conceptos de una materia son una lista en JSON, en `<materia>/conceptos.json`. Las preguntas de test y las de desarrollo salen de ellos, por [el ADR 0005](adr/0005-de-donde-salen-las-preguntas.md). `<materia>` es la carpeta de la materia, como `materias/ps`.
+Los conceptos de una materia son una lista en JSON, en `<materia>/conceptos.json`. Las preguntas de test y las de desarrollo salen de ellos, por [el ADR 0005](adr/0005-de-donde-salen-las-preguntas.md). `<materia>` es la carpeta de la materia, como `estudiantes/gara/ps`.
 
 ```json
 {
@@ -49,7 +49,7 @@ AEAD (Authenticated Encryption with Associated Data) es un cifrado que da a la v
 `banco importar` añade los conceptos del borrador al final de `conceptos.json`:
 
 ```bash
-app/target/debug/banco importar materias/ps/trabajo/transporte conceptos transporte tanda.md
+app/target/debug/banco importar estudiantes/gara/ps/trabajo/transporte conceptos transporte tanda.md
 ```
 
 Un `id` que ya está en el banco da un error, y el banco queda igual. Una edición de un concepto del banco se hace a mano en el JSON.

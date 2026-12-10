@@ -12,7 +12,9 @@ for (const [comando, args] of [["cargo", ["build", "-q", "-p", "servidor"]], ["n
   }
 }
 
-const raiz = mkdtempSync(join(tmpdir(), "materias-"));
+const estudiantes = mkdtempSync(join(tmpdir(), "estudiantes-"));
+const raiz = join(estudiantes, "gara");
+mkdirSync(raiz);
 const base = { ...JSON.parse(readFileSync(join("prueba", "materia.json"), "utf8")), congelado: false };
 const mixtas = { ...base, examen: { ...base.examen, preguntas_desarrollo: 2, pesos: { test: 5, desarrollo: 5 } } };
 const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco"];
@@ -22,7 +24,7 @@ for (const materia of [...materias, ...materiasMixtas]) {
   for (const f of ["preguntas.json", "conceptos.json", "desarrollo.json"]) cpSync(join("prueba", f), join(raiz, materia, f));
   writeFileSync(join(raiz, materia, "materia.json"), JSON.stringify(materiasMixtas.includes(materia) ? mixtas : base));
 }
-const servidor = spawn("../target/debug/servidor", [raiz, "127.0.0.1:8691"], { stdio: "ignore" });
+const servidor = spawn("../target/debug/servidor", [estudiantes, "127.0.0.1:8691", "--estudiante", "gara"], { stdio: "ignore" });
 
 async function hasta(condicion: () => boolean | Promise<boolean>, ms = 5000) {
   const fin = Date.now() + ms;
@@ -572,5 +574,5 @@ try {
 } finally {
   await navegador.close();
   servidor.kill();
-  rmSync(raiz, { recursive: true });
+  rmSync(estudiantes, { recursive: true });
 }

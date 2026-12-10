@@ -1,13 +1,43 @@
+use std::collections::HashMap;
 use std::path::PathBuf;
+
+use servidor::{Access, Identidad};
+
+const USO: &str = "uso: servidor [raiz] [direccion] (--estudiante <nombre> | --equipo <url> --aud <aud>)";
 
 #[tokio::main]
 async fn main() {
-    let mut args = std::env::args().skip(1);
-    let raiz = PathBuf::from(args.next().unwrap_or_else(|| "../materias".into()));
-    let direccion = args.next().unwrap_or_else(|| "127.0.0.1:8602".into());
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let corte = args.iter().position(|a| a.starts_with("--")).unwrap_or(args.len());
+    let (posicionales, opciones) = args.split_at(corte);
+    let opciones: HashMap<&str, &str> = opciones
+        .chunks(2)
+        .map(|par| match par {
+            [clave, valor] => (clave.as_str(), valor.as_str()),
+            _ => salir(USO),
+        })
+        .collect();
+    let raiz = PathBuf::from(posicionales.first().map_or("../estudiantes", String::as_str));
+    let direccion = posicionales.get(1).map_or("127.0.0.1:8602", String::as_str);
     let interfaz = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../interfaz/dist"));
 
-    let oyente = tokio::net::TcpListener::bind(&direccion).await.expect("la dirección está ocupada");
+    let identidad = match (opciones.get("--estudiante"), opciones.get("--equipo"), opciones.get("--aud"), opciones.len()) {
+        (Some(nombre), None, None, 1) => Identidad::Fija(nombre.to_string()),
+        (None, Some(equipo), Some(aud), 2) => {
+            let ruta = raiz.join("estudiantes.toml");
+            let texto = std::fs::read_to_string(&ruta).unwrap_or_else(|e| salir(&format!("{}: {e}", ruta.display())));
+            let estudiantes = servidor::leer_estudiantes(&texto).unwrap_or_else(|e| salir(&format!("{}: {e}", ruta.display())));
+            Identidad::Access(Box::new(Access::new(equipo, aud, estudiantes)))
+        }
+        _ => salir(USO),
+    };
+
+    let oyente = tokio::net::TcpListener::bind(direccion).await.expect("la dirección está ocupada");
     println!("Sirvo {} en http://{direccion}/", raiz.display());
-    axum::serve(oyente, servidor::app(raiz, interfaz)).await.unwrap();
+    axum::serve(oyente, servidor::app(raiz, interfaz, identidad)).await.unwrap();
+}
+
+fn salir(mensaje: &str) -> ! {
+    eprintln!("{mensaje}");
+    std::process::exit(2)
 }
