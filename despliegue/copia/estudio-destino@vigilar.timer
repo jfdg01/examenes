@@ -1,0 +1,8 @@
+[Unit]
+Description=Mira la edad del último snapshot de estudio cada hora
+
+[Timer]
+OnCalendar=hourly
+
+[Install]
+WantedBy=timers.target

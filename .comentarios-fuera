@@ -1,2 +1,4 @@
 app/servidor/tests/datos/clave.pem
 despliegue/52estudio-cloudflared
+despliegue/copia/destinos
+despliegue/copia/versiones

@@ -1,0 +1,16 @@
+[Unit]
+Description=rest-server de la copia de estudio
+Wants=network-online.target
+After=network-online.target tailscaled.service
+StartLimitIntervalSec=0
+
+[Service]
+User=estudio-copia
+EnvironmentFile=/etc/estudio/destino.env
+ExecStartPre=/usr/bin/test -d ${DIR}
+ExecStart=/usr/local/bin/rest-server --path ${DIR} --listen ${ESCUCHA}:8000 --append-only --private-repos --htpasswd-file /etc/estudio/htpasswd
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

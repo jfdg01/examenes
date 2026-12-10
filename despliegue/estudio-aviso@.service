@@ -3,5 +3,6 @@ Description=Avisa de que %i falla
 
 [Service]
 Type=oneshot
-EnvironmentFile=/etc/estudio/servidor.env
+EnvironmentFile=-/etc/estudio/servidor.env
+EnvironmentFile=-/etc/estudio/destino.env
 ExecStart=/usr/local/sbin/estudio-aviso "%i falla"

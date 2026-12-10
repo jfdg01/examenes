@@ -1,0 +1,13 @@
+[Unit]
+Description=Copia de estudio: %i
+OnFailure=estudio-aviso@%p-%i.service
+
+[Service]
+Type=oneshot
+User=estudio-copia
+EnvironmentFile=/etc/estudio/destino.env
+LoadCredential=restic:/etc/estudio/restic
+StateDirectory=estudio-destino
+CacheDirectory=estudio-destino
+Environment=RESTIC_CACHE_DIR=/var/cache/estudio-destino
+ExecStart=/usr/local/sbin/estudio-destino %i

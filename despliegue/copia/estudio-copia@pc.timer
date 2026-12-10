@@ -1,0 +1,8 @@
+[Unit]
+Description=Copia estudiantes al PC cada hora
+
+[Timer]
+OnCalendar=hourly
+
+[Install]
+WantedBy=timers.target

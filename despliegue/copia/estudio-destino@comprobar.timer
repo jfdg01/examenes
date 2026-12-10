@@ -1,0 +1,9 @@
+[Unit]
+Description=Comprueba el 10 % de la copia de estudio cada mes
+
+[Timer]
+OnCalendar=monthly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

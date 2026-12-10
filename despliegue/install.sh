@@ -14,7 +14,9 @@ echo "deb [signed-by=/etc/apt/keyrings/cloudflare.gpg] https://pkg.cloudflare.co
 echo "deb [signed-by=/etc/apt/keyrings/githubcli.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list
 install -m 644 "$here/52estudio-cloudflared" /etc/apt/apt.conf.d/
 apt-get update -q
-apt-get install -yq cloudflared gh jq curl
+apt-get install -yq cloudflared gh jq curl bzip2
+. "$here/copia/binarios.sh"
+instalar_restic
 
 id estudio &>/dev/null || useradd --system --home-dir /var/lib/estudio --no-create-home --shell /usr/sbin/nologin estudio
 install -d -m 755 -o estudio -g estudio /var/lib/estudio "$estudiantes"
@@ -34,6 +36,15 @@ if [ ! -s /etc/estudio/servidor.env ]; then
     install -m 600 /dev/null /etc/estudio/servidor.env
     printf 'OPCIONES=--equipo %s --aud %s\nAVISOS=%s\n' "$equipo" "$aud" "$avisos" > /etc/estudio/servidor.env
 fi
+for destino in pc oracle; do
+    if [ ! -s "/etc/estudio/restic-$destino" ]; then
+        read -rsp "Contraseña de la copia en $destino, guarda una copia en tu gestor de contraseñas: " clave
+        echo
+        install -m 600 /dev/null "/etc/estudio/restic-$destino"
+        printf '%s' "$clave" > "/etc/estudio/restic-$destino"
+    fi
+done
+install -m 644 "$here/copia/destinos" /etc/estudio/copia.env
 if [ ! -e "$estudiantes/estudiantes.toml" ]; then
     read -rp "Email del dueño: " email
     printf '[gara]\nemails = ["%s"]\n' "$email" > "$estudiantes/estudiantes.toml"
@@ -44,10 +55,11 @@ fi
 
 install -m 755 "$here/estudio-update.sh" /usr/local/sbin/estudio-update
 install -m 755 "$here/estudio-aviso.sh" /usr/local/sbin/estudio-aviso
-install -m 644 "$here"/*.service "$here"/*.timer "$here"/*.path /etc/systemd/system/
+install -m 755 "$here/copia/estudio-copia.sh" /usr/local/sbin/estudio-copia
+install -m 644 "$here"/*.service "$here"/*.timer "$here"/*.path "$here"/copia/estudio-copia@* /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable estudio.service estudio-update.timer estudio-estudiantes.path
-systemctl start estudio-update.timer estudio-estudiantes.path
+systemctl enable estudio.service estudio-update.timer estudio-estudiantes.path estudio-copia@pc.timer estudio-copia@oracle.timer
+systemctl start estudio-update.timer estudio-estudiantes.path estudio-copia@pc.timer estudio-copia@oracle.timer
 systemctl start estudio-update.service || true
 if [ -e /var/lib/estudio/releases/actual ]; then
     systemctl restart estudio.service

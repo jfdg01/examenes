@@ -1,0 +1,9 @@
+[Unit]
+Description=Poda la copia de estudio cada día
+
+[Timer]
+OnCalendar=*-*-* 06:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

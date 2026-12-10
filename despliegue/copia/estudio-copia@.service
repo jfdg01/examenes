@@ -1,0 +1,12 @@
+[Unit]
+Description=Copia estudiantes a %i
+Wants=network-online.target
+After=network-online.target tailscaled.service
+OnFailure=estudio-aviso@%p-%i.service
+
+[Service]
+Type=oneshot
+LoadCredential=restic:/etc/estudio/restic-%i
+CacheDirectory=restic
+Environment=RESTIC_CACHE_DIR=/var/cache/restic
+ExecStart=/usr/local/sbin/estudio-copia %i
