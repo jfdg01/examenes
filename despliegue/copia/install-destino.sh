@@ -50,5 +50,5 @@ systemctl restart estudio-rest-server.service
 
 cat <<FIN
 Añade esta regla a la ACL de Tailscale:
-{"action": "accept", "src": ["$garaserver"], "dst": ["${!destino}:8000"]}
+{"action": "accept", "src": ["$garaserver"], "dst": ["${!destino}:8722"]}
 FIN

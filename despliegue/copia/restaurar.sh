@@ -13,7 +13,7 @@ if [ "${3:-}" = --comparar ]; then
     systemctl start "estudio-copia@$destino"
 fi
 
-export RESTIC_REPOSITORY=rest:http://${!destino}:8000/garaserver/
+export RESTIC_REPOSITORY=rest:http://${!destino}:8722/garaserver/
 export RESTIC_PASSWORD_FILE=/etc/estudio/restic-$destino
 export RESTIC_REST_USERNAME=garaserver
 RESTIC_REST_PASSWORD=$(cat "$RESTIC_PASSWORD_FILE")

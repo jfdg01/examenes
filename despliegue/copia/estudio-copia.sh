@@ -16,7 +16,7 @@ if [ "$destino" = pc ]; then
     fi
 fi
 
-export RESTIC_REPOSITORY=rest:http://$host:8000/garaserver/
+export RESTIC_REPOSITORY=rest:http://$host:8722/garaserver/
 export RESTIC_PASSWORD_FILE=$CREDENTIALS_DIRECTORY/restic
 export RESTIC_REST_USERNAME=garaserver
 RESTIC_REST_PASSWORD=$(cat "$RESTIC_PASSWORD_FILE")

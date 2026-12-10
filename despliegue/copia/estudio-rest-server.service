@@ -8,7 +8,7 @@ StartLimitIntervalSec=0
 User=estudio-copia
 EnvironmentFile=/etc/estudio/destino.env
 ExecStartPre=/usr/bin/test -d ${DIR}
-ExecStart=/usr/local/bin/rest-server --path ${DIR} --listen ${ESCUCHA}:8000 --append-only --private-repos --htpasswd-file /etc/estudio/htpasswd
+ExecStart=/usr/local/bin/rest-server --path ${DIR} --listen ${ESCUCHA}:8722 --append-only --private-repos --htpasswd-file /etc/estudio/htpasswd
 Restart=on-failure
 RestartSec=30
 
