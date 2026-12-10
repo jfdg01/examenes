@@ -3,6 +3,11 @@ use std::path::PathBuf;
 
 use servidor::{Access, Identidad};
 
+#[derive(rust_embed::Embed)]
+#[folder = "../interfaz/dist"]
+#[allow_missing = true]
+struct Dist;
+
 const USO: &str = "uso: servidor [raiz] [direccion] (--estudiante <nombre> | --equipo <url> --aud <aud>)";
 
 #[tokio::main]
@@ -19,7 +24,6 @@ async fn main() {
         .collect();
     let raiz = PathBuf::from(posicionales.first().map_or("../estudiantes", String::as_str));
     let direccion = posicionales.get(1).map_or("127.0.0.1:8602", String::as_str);
-    let interfaz = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../interfaz/dist"));
 
     let identidad = match (opciones.get("--estudiante"), opciones.get("--equipo"), opciones.get("--aud"), opciones.len()) {
         (Some(nombre), None, None, 1) => Identidad::Fija(nombre.to_string()),
@@ -34,7 +38,13 @@ async fn main() {
 
     let oyente = tokio::net::TcpListener::bind(direccion).await.expect("la dirección está ocupada");
     println!("Sirvo {} en http://{direccion}/", raiz.display());
-    axum::serve(oyente, servidor::app(raiz, interfaz, identidad)).await.unwrap();
+    let mut terminar = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()).unwrap();
+    axum::serve(oyente, servidor::app(raiz, Dist::get, identidad))
+        .with_graceful_shutdown(async move {
+            terminar.recv().await;
+        })
+        .await
+        .unwrap();
 }
 
 fn salir(mensaje: &str) -> ! {

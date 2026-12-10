@@ -35,18 +35,19 @@ async fn equipo(lento: bool) -> Equipo {
     Equipo { url, descargas }
 }
 
+#[derive(rust_embed::Embed)]
+#[folder = "tests/datos/interfaz"]
+struct Interfaz;
+
 async fn arrancar(raiz: &TempDir, equipo: &Equipo) -> String {
     let estudiantes = HashMap::from([("gara@example.com".to_owned(), "gara".to_owned())]);
     let identidad = servidor::Identidad::Access(Box::new(servidor::Access::new(&equipo.url, AUD, estudiantes)));
-    let interfaz = raiz.path().join(".interfaz");
-    fs::create_dir(&interfaz).unwrap();
-    fs::write(interfaz.join("index.html"), "<div id=\"app\"></div>").unwrap();
     let gara = raiz.path().join("gara/ln");
     fs::create_dir_all(&gara).unwrap();
     fs::write(gara.join("materia.json"), include_str!("datos/prueba/materia.json")).unwrap();
     let oyente = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", oyente.local_addr().unwrap());
-    tokio::spawn(axum::serve(oyente, servidor::app(raiz.path().to_path_buf(), interfaz, identidad)).into_future());
+    tokio::spawn(axum::serve(oyente, servidor::app(raiz.path().to_path_buf(), Interfaz::get, identidad)).into_future());
     url
 }
 
@@ -190,4 +191,12 @@ fn un_email_repetido_o_un_nombre_que_no_es_carpeta_no_se_carga() {
         let texto = format!("[{nombre}]\nemails = [\"x@example.com\"]\n");
         assert!(servidor::leer_estudiantes(&texto).is_err(), "{nombre}");
     }
+}
+
+#[tokio::test]
+async fn la_salud_responde_sin_jwt() {
+    let (raiz, equipo) = (TempDir::new().unwrap(), equipo(false).await);
+    let url = arrancar(&raiz, &equipo).await;
+
+    assert_eq!(reqwest::get(format!("{url}/salud")).await.unwrap().status(), 200);
 }

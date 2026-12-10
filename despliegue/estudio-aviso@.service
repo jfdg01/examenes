@@ -1,0 +1,7 @@
+[Unit]
+Description=Avisa de que %i falla
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/estudio/servidor.env
+ExecStart=/usr/local/sbin/estudio-aviso "%i falla"

@@ -1,0 +1,6 @@
+tunnel: estudio
+credentials-file: /etc/cloudflared/estudio.json
+ingress:
+  - hostname: estudio.dibogomez.com
+    service: http://127.0.0.1:8602
+  - service: http_status:404

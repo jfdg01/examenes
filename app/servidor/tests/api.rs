@@ -51,16 +51,17 @@ fn crear_materia(raiz: &Path, carpeta: &str, titulo: &str, banco: Option<&str>) 
     }
 }
 
+#[derive(rust_embed::Embed)]
+#[folder = "tests/datos/interfaz"]
+struct Interfaz;
+
 async fn arrancar(raiz: &Path) -> String {
-    let interfaz = raiz.join(".interfaz");
-    fs::create_dir(&interfaz).unwrap();
-    fs::write(interfaz.join("index.html"), "<div id=\"app\"></div>").unwrap();
     let oyente = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", oyente.local_addr().unwrap());
     tokio::spawn(
         axum::serve(
             oyente,
-            servidor::app(raiz.parent().unwrap().to_path_buf(), interfaz, servidor::Identidad::Fija("gara".into())),
+            servidor::app(raiz.parent().unwrap().to_path_buf(), Interfaz::get, servidor::Identidad::Fija("gara".into())),
         )
         .into_future(),
     );
@@ -426,6 +427,16 @@ async fn una_raiz_sin_materias_sirve_la_interfaz_y_la_lista_vacia() {
 
     assert_eq!(reqwest::get(format!("{url}/api/materias")).await.unwrap().json::<Value>().await.unwrap(), json!([]));
     assert_eq!(reqwest::get(format!("{url}/")).await.unwrap().text().await.unwrap(), "<div id=\"app\"></div>");
+}
+
+#[tokio::test]
+async fn un_asset_sale_con_su_tipo_y_uno_que_falta_da_404() {
+    let raiz = Raiz::new();
+    let url = arrancar(raiz.path()).await;
+
+    let js = reqwest::get(format!("{url}/assets/indice.js")).await.unwrap();
+    assert_eq!(js.headers()["content-type"], "text/javascript");
+    assert_eq!(reqwest::get(format!("{url}/assets/nada.js")).await.unwrap().status(), 404);
 }
 
 #[tokio::test]

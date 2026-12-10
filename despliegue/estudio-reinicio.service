@@ -1,0 +1,6 @@
+[Unit]
+Description=Reinicia estudio
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl restart estudio.service

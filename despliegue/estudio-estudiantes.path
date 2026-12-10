@@ -1,0 +1,9 @@
+[Unit]
+Description=Reinicia estudio cuando cambia estudiantes.toml
+
+[Path]
+PathModified=/var/lib/estudio/estudiantes/estudiantes.toml
+Unit=estudio-reinicio.service
+
+[Install]
+WantedBy=multi-user.target

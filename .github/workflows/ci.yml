@@ -1,0 +1,60 @@
+name: CI
+
+on: push
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CC_x86_64_unknown_linux_musl: musl-gcc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: sudo apt-get install -y musl-tools
+      - run: rustup toolchain install && rustup component add rustfmt clippy && rustup target add x86_64-unknown-linux-musl
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app
+      - run: echo "version=$(grep -A1 '^name = "wasm-bindgen"$' app/Cargo.lock | sed -n 's/^version = "\(.*\)"$/\1/p')" >> "$GITHUB_OUTPUT"
+        id: wasm
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.wasm.outputs.version }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/interfaz/package-lock.json
+      - run: npm ci && npm run build
+        working-directory: app/interfaz
+      - run: cargo fmt --check
+        working-directory: app
+      - run: cargo clippy --all-targets -- -D warnings
+        working-directory: app
+      - run: cargo test
+        working-directory: app
+      - id: cambio
+        if: github.ref == 'refs/heads/main'
+        run: |
+          antes=${{ github.event.before }}
+          if ! git cat-file -e "$antes^{commit}" 2>/dev/null || ! git diff --quiet "$antes" HEAD -- app rust-toolchain.toml despliegue; then
+            echo "publicar=1" >> "$GITHUB_OUTPUT"
+          fi
+      - run: cargo build --release -p servidor --target x86_64-unknown-linux-musl
+        working-directory: app
+      - run: |
+          mkdir dist && cp app/target/x86_64-unknown-linux-musl/release/servidor dist/
+          cd dist && jq -n --arg tag "v$GITHUB_RUN_NUMBER" --arg servidor "$(sha256sum servidor | cut -d' ' -f1)" \
+            '{tag: $tag, sha256: {servidor: $servidor}}' > manifest.json
+      - if: steps.cambio.outputs.publicar
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/servidor
+      - if: steps.cambio.outputs.publicar
+        run: gh release create "v$GITHUB_RUN_NUMBER" dist/* --target "$GITHUB_SHA" --title "v$GITHUB_RUN_NUMBER" --notes "$GITHUB_SHA"

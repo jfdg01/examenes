@@ -1,0 +1,9 @@
+[Unit]
+Description=Busca una release nueva de estudio cada minuto
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+
+[Install]
+WantedBy=timers.target

@@ -12,11 +12,12 @@ use axum::routing::get;
 use nucleo::desarrollo::LineaDeDesarrollo;
 use nucleo::{Datos, Guardado, Materia, MateriaDeLaLista, Nota, Pregunta, PreguntaDeDesarrollo, Respuesta};
 use tower_http::compression::CompressionLayer;
-use tower_http::services::ServeDir;
 
 mod acceso;
 
 pub use acceso::{Access, leer_estudiantes};
+
+pub type Interfaz = fn(&str) -> Option<rust_embed::EmbeddedFile>;
 
 pub enum Identidad {
     Fija(String),
@@ -25,7 +26,7 @@ pub enum Identidad {
 
 struct Carpetas {
     raiz: PathBuf,
-    interfaz: PathBuf,
+    interfaz: Interfaz,
     identidad: Identidad,
     cerrojos: std::sync::Mutex<HashMap<PathBuf, Arc<tokio::sync::Mutex<()>>>>,
 }
@@ -55,12 +56,12 @@ impl FromRequestParts<Arc<Carpetas>> for Estudiante {
     }
 }
 
-pub fn app(raiz: PathBuf, interfaz: PathBuf, identidad: Identidad) -> Router {
+pub fn app(raiz: PathBuf, interfaz: Interfaz, identidad: Identidad) -> Router {
     if let Identidad::Fija(nombre) = &identidad {
         assert!(un_nombre(nombre), "`{nombre}` no es un nombre de carpeta");
     }
-    let assets = ServeDir::new(interfaz.join("assets"));
     Router::new()
+        .route("/salud", get(|| async { "ok" }))
         .route("/", get(la_interfaz))
         .route("/api/materias", get(materias))
         .route("/{materia}", get(|Path(materia): Path<String>| async move { Redirect::permanent(&format!("/{materia}/")) }))
@@ -79,7 +80,7 @@ pub fn app(raiz: PathBuf, interfaz: PathBuf, identidad: Identidad) -> Router {
             "/{materia}/pdfs/{archivo}",
             get(|e: Estudiante, Path((materia, archivo))| servir(e, materia, "pdfs", archivo, "application/pdf")),
         )
-        .nest_service("/assets", assets)
+        .route("/assets/{*ruta}", get(asset))
         .with_state(Arc::new(Carpetas { raiz, interfaz, identidad, cerrojos: Default::default() }))
         .layer(CompressionLayer::new().gzip(true))
 }
@@ -141,8 +142,17 @@ async fn materias(dir: Estudiante) -> Result<axum::Json<Vec<MateriaDeLaLista>>, 
 }
 
 async fn la_interfaz(State(carpetas): Estado, _: Estudiante) -> Result<Html<Vec<u8>>, Response> {
-    let html = tokio::fs::read(carpetas.interfaz.join("index.html")).await.map_err(error_interno)?;
-    Ok(Html(html))
+    let html = (carpetas.interfaz)("index.html").ok_or_else(|| error_interno("falta index.html"))?;
+    Ok(Html(html.data.into_owned()))
+}
+
+async fn asset(State(carpetas): Estado, Path(ruta): Path<String>) -> Response {
+    match (carpetas.interfaz)(&format!("assets/{ruta}")) {
+        Some(archivo) => {
+            ([(axum::http::header::CONTENT_TYPE, archivo.metadata.mimetype().to_owned())], archivo.data).into_response()
+        }
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
 }
 
 async fn pagina(e: Estado, dir: Estudiante, Path(materia): Path<String>) -> Result<Html<Vec<u8>>, Response> {
@@ -207,9 +217,7 @@ async fn leer_historial<T: serde::de::DeserializeOwned>(
     archivo: &str,
 ) -> Result<Vec<T>, Response> {
     let texto = leer_si_existe(dir.0.join(materia).join(archivo)).await?;
-    nucleo::lineas_enteras(&texto)
-        .map(|linea| serde_json::from_slice(linea).map_err(error_interno))
-        .collect()
+    nucleo::lineas_enteras(&texto).map(|linea| serde_json::from_slice(linea).map_err(error_interno)).collect()
 }
 
 // ADR-0002

@@ -1,0 +1,10 @@
+[Unit]
+Description=Instala la última release de estudio
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/estudio/servidor.env
+LoadCredential=github-token:/etc/estudio/github-token
+ExecStart=/usr/local/sbin/estudio-update
