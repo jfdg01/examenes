@@ -1,14 +1,14 @@
 {
   "permissions": {
     "deny": [
-      "Edit(materias/asn/**)",
-      "Edit(materias/ca/**)",
-      "Edit(materias/ps/**)",
-      "Edit(materias/ps-esencial/**)",
-      "Edit(materias/*/respuestas.jsonl)",
-      "Edit(materias/*/desarrollo.jsonl)",
-      "Edit(materias/*/ronda.json)",
-      "Edit(materias/*/notas.json)"
+      "Edit(estudiantes/gara/asn/**)",
+      "Edit(estudiantes/gara/ca/**)",
+      "Edit(estudiantes/gara/ps/**)",
+      "Edit(estudiantes/gara/ps-esencial/**)",
+      "Edit(estudiantes/*/*/respuestas.jsonl)",
+      "Edit(estudiantes/*/*/desarrollo.jsonl)",
+      "Edit(estudiantes/*/*/ronda.json)",
+      "Edit(estudiantes/*/*/notas.json)"
     ]
   },
   "hooks": {

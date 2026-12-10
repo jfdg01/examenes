@@ -1,0 +1,5 @@
+[gara]
+emails = ["gara@example.com", "Gara.Movil@example.com"]
+
+[ana]
+emails = ["ana@example.com"]
