@@ -110,8 +110,9 @@ async fn un_jwt_que_falta_o_no_vale_da_401() {
         assert_eq!(pedir(&url, Some(&malo)).await.status(), 401, "{caso}");
     }
     let mut firma_cambiada = jwt(&equipo, json!({}), "prueba", Algorithm::RS256);
-    firma_cambiada.pop();
-    firma_cambiada.push('A');
+    let inicio = firma_cambiada.rfind('.').unwrap() + 1;
+    let otro = if firma_cambiada[inicio..].starts_with('A') { "B" } else { "A" };
+    firma_cambiada.replace_range(inicio..inicio + 1, otro);
     assert_eq!(pedir(&url, Some(&firma_cambiada)).await.status(), 401);
 }
 
