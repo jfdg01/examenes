@@ -7,14 +7,14 @@ export RESTIC_PASSWORD_FILE=$CREDENTIALS_DIRECTORY/restic
 
 case $1 in
 mantener)
-    restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
+    restic forget --retry-lock 30m --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
     bytes=$(du -sb "$REPO" | cut -f1)
     if [ "$bytes" -gt $((LIMITE_GB * 1000 ** 3)) ]; then
-        /usr/local/sbin/estudio-aviso "examenes: la copia en $(hostname) pasa de $LIMITE_GB GB, abre una issue sobre un destino más grande"
+        estudio-aviso "examenes: la copia en $(hostname) pasa de $LIMITE_GB GB, abre una issue sobre un destino más grande"
     fi
     ;;
 comprobar)
-    restic check --read-data-subset=10%
+    restic check --retry-lock 30m --read-data-subset=10%
     ;;
 vigilar)
     estado=$STATE_DIRECTORY
@@ -31,6 +31,6 @@ vigilar)
     [ "$horas" -ge "$MAX_HORAS" ] || exit 0
     [ "$ultimo" != "$(cat "$estado/avisado" 2>/dev/null)" ] || exit 0
     echo "$ultimo" > "$estado/avisado"
-    /usr/local/sbin/estudio-aviso "examenes: el último snapshot en $(hostname) tiene $horas h"
+    estudio-aviso "examenes: el último snapshot en $(hostname) tiene $horas h"
     ;;
 esac

@@ -23,5 +23,5 @@ RESTIC_REST_PASSWORD=$(cat "$RESTIC_PASSWORD_FILE")
 export RESTIC_REST_PASSWORD
 
 restic cat config >/dev/null 2>&1 || restic init
-restic backup --host garaserver /var/lib/estudio/estudiantes
+restic backup --retry-lock 30m --host garaserver /var/lib/estudio/estudiantes
 touch "$marca"

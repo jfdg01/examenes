@@ -39,6 +39,7 @@ jobs:
         working-directory: app
       - run: cargo test
         working-directory: app
+      - run: despliegue/copia/prueba-vigilar.sh
       - id: cambio
         if: github.ref == 'refs/heads/main'
         run: |
