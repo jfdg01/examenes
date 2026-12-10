@@ -20,6 +20,7 @@ if [ -s "$estado/fijada" ]; then
     [ "$tag" = "$actual" ] && exit 0
     url=https://api.github.com/repos/$repo/releases/tags/$tag
     etag=
+    rm -f "$dir/etag"
 else
     url=https://api.github.com/repos/$repo/releases/latest
     etag=$(cat "$dir/etag" 2>/dev/null || true)
@@ -42,7 +43,7 @@ for name in servidor manifest.json; do
 done
 [ "$(jq -r .tag "$work/manifest.json")" = "$tag" ]
 echo "$(jq -er .sha256.servidor "$work/manifest.json")  $work/servidor" | sha256sum -c --quiet
-gh attestation verify "$work/servidor" --repo "$repo" >/dev/null
+gh attestation verify "$work/servidor" --repo "$repo" --signer-workflow "$repo/.github/workflows/ci.yml" --source-ref refs/heads/main >/dev/null
 
 install -d "$dir/$tag"
 install -m 755 "$work/servidor" "$dir/$tag/servidor"

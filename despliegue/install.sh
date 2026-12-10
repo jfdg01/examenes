@@ -49,7 +49,9 @@ systemctl daemon-reload
 systemctl enable estudio.service estudio-update.timer estudio-estudiantes.path
 systemctl start estudio-update.timer estudio-estudiantes.path
 systemctl start estudio-update.service || true
-systemctl start estudio.service
+if [ -e /var/lib/estudio/releases/actual ]; then
+    systemctl restart estudio.service
+fi
 
 install -d -m 755 /etc/cloudflared
 install -m 644 "$here/config.yml" /etc/cloudflared/config.yml

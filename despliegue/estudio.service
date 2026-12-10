@@ -3,6 +3,8 @@ Description=estudio
 Wants=network-online.target
 After=network-online.target
 OnFailure=estudio-aviso@%n.service
+StartLimitIntervalSec=60
+StartLimitBurst=5
 
 [Service]
 User=estudio
