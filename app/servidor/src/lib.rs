@@ -207,9 +207,7 @@ async fn leer_historial<T: serde::de::DeserializeOwned>(
     archivo: &str,
 ) -> Result<Vec<T>, Response> {
     let texto = leer_si_existe(dir.0.join(materia).join(archivo)).await?;
-    texto
-        .split(|&b| b == b'\n')
-        .filter(|linea| !linea.trim_ascii().is_empty())
+    nucleo::lineas_enteras(&texto)
         .map(|linea| serde_json::from_slice(linea).map_err(error_interno))
         .collect()
 }
@@ -274,7 +272,9 @@ async fn anadir<T: serde::Serialize, K: std::hash::Hash + Eq>(
     if !texto.is_empty() {
         use tokio::io::AsyncWriteExt;
         let ruta = dir.0.join(materia).join(archivo);
+        let largo = nucleo::largo_entero(&leer_si_existe(ruta.clone()).await?);
         let mut f = tokio::fs::OpenOptions::new().create(true).append(true).open(ruta).await.map_err(error_interno)?;
+        f.set_len(largo as u64).await.map_err(error_interno)?;
         f.write_all(texto.as_bytes()).await.map_err(error_interno)?;
         f.flush().await.map_err(error_interno)?;
     }

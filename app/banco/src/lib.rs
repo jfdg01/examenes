@@ -227,8 +227,8 @@ fn ids_del_historial(historial: &Path) -> Result<BTreeSet<String>, String> {
         Err(e) => return Err(format!("{}: {e}", historial.display())),
     };
     let mut ids = BTreeSet::new();
-    for linea in texto.lines().filter(|l| !l.trim().is_empty()) {
-        let r: Linea = serde_json::from_str(linea).map_err(|e| format!("{}: {e}", historial.display()))?;
+    for linea in nucleo::lineas_enteras(texto.as_bytes()) {
+        let r: Linea = serde_json::from_slice(linea).map_err(|e| format!("{}: {e}", historial.display()))?;
         ids.insert(r.id);
     }
     Ok(ids)
@@ -836,10 +836,8 @@ fn historial_de_desarrollo(carpeta: &Path) -> Result<Vec<LineaDeDesarrollo>, Str
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(vec![]),
         Err(e) => return Err(format!("{}: {e}", archivo.display())),
     };
-    texto
-        .lines()
-        .filter(|l| !l.trim().is_empty())
-        .map(|l| serde_json::from_str(l).map_err(|e| format!("{}: {e}", archivo.display())))
+    nucleo::lineas_enteras(texto.as_bytes())
+        .map(|l| serde_json::from_slice(l).map_err(|e| format!("{}: {e}", archivo.display())))
         .collect()
 }
 
@@ -879,10 +877,17 @@ pub fn corregir(carpeta: &Path, id: &str, ts: &str, nota: &str, ahora: jiff::Tim
     let linea = serde_json::to_string(&desarrollo::corregir_respuesta(id, ts, nota, ahora)).map_err(|e| e.to_string())? + "\n";
     let archivo = carpeta.join("desarrollo.jsonl");
     use std::io::Write;
+    let texto = fs::read(&archivo).map_err(|e| format!("{}: {e}", archivo.display()))?;
+    let largo = nucleo::largo_entero(&texto);
     fs::OpenOptions::new()
         .append(true)
         .open(&archivo)
-        .and_then(|mut f| f.write_all(linea.as_bytes()))
+        .and_then(|mut f| {
+            if largo < texto.len() {
+                f.set_len(largo as u64)?;
+            }
+            f.write_all(linea.as_bytes())
+        })
         .map_err(|e| format!("{}: {e}", archivo.display()))
 }
 
@@ -1766,7 +1771,7 @@ Compara la LSSI y el RGPD.
         ]
         .concat();
         let texto: String = lineas.iter().map(|l| serde_json::to_string(l).unwrap() + "\n").collect();
-        fs::write(c.join("desarrollo.jsonl"), texto).unwrap();
+        fs::write(c.join("desarrollo.jsonl"), texto + "{\"id\":\"rgpd").unwrap();
         let p = pendientes(c).unwrap();
         assert_eq!(p.matches("## rgpd-d1").count(), 1, "{p}");
         for parte in [

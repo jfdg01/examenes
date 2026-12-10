@@ -161,6 +161,20 @@ async fn una_respuesta_entra_en_el_historial_una_sola_vez() {
 }
 
 #[tokio::test]
+async fn una_linea_cortada_del_historial_no_bloquea_la_materia() {
+    let raiz = Raiz::new();
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    let entera = json!({ "id": "rgpd-001", "ts": "2026-11-04T12:41:22Z", "resultado": "Blanco" });
+    fs::write(raiz.path().join("ln/respuestas.jsonl"), format!("{entera}\n{{\"id\":\"rgpd-0")).unwrap();
+    let url = arrancar(raiz.path()).await;
+    let nueva = json!({ "id": "rgpd-002", "ts": "2026-11-04T12:42:00Z", "resultado": "Blanco" });
+
+    assert_eq!(responder(&url, "ln", &json!([nueva])).await, 204);
+
+    assert_eq!(inicio(&url, "ln").await["historial"], json!([entera, nueva]));
+}
+
+#[tokio::test]
 async fn una_respuesta_mal_formada_no_entra_en_el_historial() {
     let raiz = Raiz::new();
     crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));

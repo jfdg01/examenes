@@ -623,6 +623,14 @@ pub fn unir(a: &[Respuesta], b: &[Respuesta]) -> Vec<Respuesta> {
     u
 }
 
+pub fn largo_entero(texto: &[u8]) -> usize {
+    texto.iter().rposition(|&b| b == b'\n').map_or(0, |i| i + 1)
+}
+
+pub fn lineas_enteras(texto: &[u8]) -> impl Iterator<Item = &[u8]> {
+    texto[..largo_entero(texto)].split(|&b| b == b'\n').filter(|linea| !linea.trim_ascii().is_empty())
+}
+
 #[derive(Serialize, Tsify)]
 pub struct RondaAMedias {
     pub preguntas: Vec<PreguntaDeSesion>,
@@ -873,6 +881,13 @@ pub fn mover(c: Columnas, tirador: Tirador, x: f64) -> Columnas {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lineas_enteras_deja_fuera_el_ultimo_trozo_sin_salto() {
+        let lineas: Vec<&[u8]> = lineas_enteras(b"{\"a\":1}\n\n{\"b\":2}\n{\"c").collect();
+        assert_eq!(lineas, [&b"{\"a\":1}"[..], b"{\"b\":2}"]);
+        assert_eq!(lineas_enteras(b"{\"c").count(), 0);
+    }
 
     const LN: Materia = Materia {
         titulo: String::new(),
