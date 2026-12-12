@@ -46,6 +46,13 @@ fn sigla(concepto: &str) -> bool {
     concepto.starts_with("sigla-")
 }
 
+pub type Paginas = HashMap<String, Result<u32, String>>;
+
+pub fn paginas_de(materia: &Materia, carpeta: &Path) -> Paginas {
+    let pdfs = materia.pdfs.keys().map(|n| (n, carpeta.join("pdfs").join(n))).filter(|(_, pdf)| pdf.is_file());
+    pdfs.map(|(n, pdf)| (n.clone(), paginas(&pdf))).collect()
+}
+
 pub fn paginas(pdf: &Path) -> Result<u32, String> {
     let salida = Command::new("pdfinfo").arg(pdf).output().map_err(|e| format!("pdfinfo: {e}"))?;
     String::from_utf8_lossy(&salida.stdout)
@@ -55,25 +62,16 @@ pub fn paginas(pdf: &Path) -> Result<u32, String> {
         .ok_or_else(|| format!("pdfinfo no lee {}", pdf.display()))
 }
 
-fn comprobar_fuente(
-    id: &str,
-    apartado: &str,
-    fuente: &Fuente,
-    materia: &Materia,
-    carpeta: &Path,
-    paginas_de: &mut HashMap<String, Result<u32, String>>,
-    errores: &mut Vec<String>,
-) {
+fn comprobar_fuente(id: &str, apartado: &str, fuente: &Fuente, materia: &Materia, paginas: &Paginas, errores: &mut Vec<String>) {
     let nombre = fuente.pdf.as_str();
-    let pdf = carpeta.join("pdfs").join(nombre);
-    let Some(tema) = materia.pdfs.get(nombre).filter(|_| pdf.is_file()) else {
+    let (Some(tema), Some(leidas)) = (materia.pdfs.get(nombre), paginas.get(nombre)) else {
         errores.push(format!("{id}: el pdf no está en materia.json o en pdfs/: {nombre}"));
         return;
     };
     if !tema.apartados.iter().any(|a| a == apartado) {
         errores.push(format!("{id}: el apartado {apartado} no es un apartado de {nombre} en materia.json"));
     }
-    match paginas_de.entry(nombre.to_string()).or_insert_with(|| paginas(&pdf)) {
+    match leidas {
         Ok(n) if fuente.pagina == 0 || fuente.pagina > *n => {
             errores.push(format!("{id}: la página {} no está entre las {n} de {nombre}", fuente.pagina))
         }
@@ -82,19 +80,18 @@ fn comprobar_fuente(
     }
 }
 
-pub fn comprobar(preguntas: &[Pregunta], conceptos: Option<&[Concepto]>, materia: &Materia, carpeta: &Path) -> Vec<String> {
+pub fn comprobar(preguntas: &[Pregunta], conceptos: Option<&[Concepto]>, materia: &Materia, paginas: &Paginas) -> Vec<String> {
     let distractores = (materia.examen.opciones as usize).saturating_sub(1);
     let mut errores = Vec::new();
     if conceptos.is_none() && !materia.congelado {
         errores.push("falta conceptos.json, y la materia no está congelada".into());
     }
-    let mut paginas_de = HashMap::new();
     let mut vistos = HashSet::new();
     for c in conceptos.unwrap_or_default() {
         if !vistos.insert(&c.id) {
             errores.push(format!("{}: id repetido", c.id));
         }
-        comprobar_fuente(&c.id, &c.apartado, &c.fuente, materia, carpeta, &mut paginas_de, &mut errores);
+        comprobar_fuente(&c.id, &c.apartado, &c.fuente, materia, paginas, &mut errores);
     }
     let concepto_de: HashMap<&str, &Concepto> = conceptos.unwrap_or_default().iter().map(|c| (c.id.as_str(), c)).collect();
     let mut vistos = HashSet::new();
@@ -102,6 +99,12 @@ pub fn comprobar(preguntas: &[Pregunta], conceptos: Option<&[Concepto]>, materia
         let id = &p.id;
         if !vistos.insert(id) {
             errores.push(format!("{id}: id repetido"));
+        }
+        if p.pregunta.trim().is_empty() {
+            errores.push(format!("{id}: el enunciado va en blanco"));
+        }
+        if std::iter::once(&p.correcta).chain(&p.distractores).any(|o| o.texto.trim().is_empty()) {
+            errores.push(format!("{id}: una opción va en blanco"));
         }
         if p.distractores.len() != distractores {
             errores.push(format!("{id}: {} distractores, y no {distractores}", p.distractores.len()));
@@ -211,12 +214,12 @@ pub fn frases(desarrollo: &[PreguntaDeDesarrollo]) -> Vec<String> {
         .collect()
 }
 
-pub fn huerfanas(preguntas: &[Pregunta], historial: &Path) -> Result<Vec<String>, String> {
+pub fn huerfanas<'a>(preguntas: &[Pregunta], historial: &'a BTreeSet<String>) -> Vec<&'a str> {
     let ids: HashSet<&str> = preguntas.iter().map(|p| p.id.as_str()).collect();
-    Ok(ids_del_historial(historial)?.into_iter().filter(|id| !ids.contains(id.as_str())).collect())
+    historial.iter().map(String::as_str).filter(|id| !ids.contains(id)).collect()
 }
 
-fn ids_del_historial(historial: &Path) -> Result<BTreeSet<String>, String> {
+pub fn ids_del_historial(historial: &Path) -> Result<BTreeSet<String>, String> {
     #[derive(Deserialize)]
     struct Linea {
         id: String,
@@ -289,14 +292,14 @@ pub fn explicaciones(preguntas: &[Pregunta]) -> Vec<String> {
     avisos
 }
 
-pub fn paginas_sin_pregunta(conceptos: &[Concepto], materia: &Materia, carpeta: &Path) -> Vec<String> {
+pub fn paginas_sin_pregunta(conceptos: &[Concepto], materia: &Materia, paginas: &Paginas) -> Vec<String> {
     let mut citadas: BTreeMap<&str, BTreeSet<u32>> = BTreeMap::new();
     for f in conceptos.iter().map(|c| &c.fuente) {
         citadas.entry(&f.pdf).or_default().insert(f.pagina);
     }
     let mut avisos = Vec::new();
     for (pdf, con) in citadas {
-        let Ok(n) = paginas(&carpeta.join("pdfs").join(pdf)) else { continue };
+        let Some(&Ok(n)) = paginas.get(pdf) else { continue };
         // ADR-0010
         let razon = |i: &u32| materia.sin_pregunta.get(pdf).is_some_and(|m| m.contains_key(&i.to_string()));
         let lista = |v: Vec<u32>| v.iter().map(u32::to_string).collect::<Vec<_>>().join(", ");
@@ -312,38 +315,71 @@ pub fn paginas_sin_pregunta(conceptos: &[Concepto], materia: &Materia, carpeta: 
     avisos
 }
 
-pub fn informe(carpeta: &Path) -> Result<bool, String> {
-    let materia: Materia = leer(&carpeta.join("materia.json"))?;
-    let preguntas: Vec<Pregunta> = leer(&carpeta.join("preguntas.json"))?;
-    let conceptos: Option<Vec<Concepto>> = leer_si_existe(&carpeta.join("conceptos.json"))?;
-    let desarrollo: Vec<PreguntaDeDesarrollo> = leer_si_existe(&carpeta.join("desarrollo.json"))?.unwrap_or_default();
+#[derive(serde::Serialize, Debug)]
+pub struct Informe {
+    pub errores: Vec<String>,
+    pub avisos: Vec<String>,
+}
+
+pub struct Banco {
+    pub materia: Materia,
+    pub preguntas: Vec<Pregunta>,
+    pub conceptos: Option<Vec<Concepto>>,
+    pub desarrollo: Vec<PreguntaDeDesarrollo>,
+}
+
+pub fn examinar(banco: &Banco, paginas: &Paginas, historial: &BTreeSet<String>) -> Informe {
+    let Banco { materia, preguntas, conceptos, desarrollo } = banco;
     let conceptos = conceptos.as_deref();
     let errores = [
-        comprobar(&preguntas, conceptos, &materia, carpeta),
-        comprobar_desarrollo(&desarrollo, &preguntas, conceptos.unwrap_or_default()),
+        comprobar(preguntas, conceptos, materia, paginas),
+        comprobar_desarrollo(desarrollo, preguntas, conceptos.unwrap_or_default()),
     ]
     .concat();
+    // ADR-0009
+    let congelado = if materia.congelado { cuentas(preguntas, conceptos) } else { Vec::new() };
+    let sin_banco = huerfanas(preguntas, historial);
+    let huerfanas = if sin_banco.is_empty() {
+        Vec::new()
+    } else {
+        vec![format!("{} id del historial no están en el banco: {}", sin_banco.len(), sin_banco.join(", "))]
+    };
+    let avisos = [
+        pistas(preguntas),
+        explicaciones(preguntas),
+        paginas_sin_pregunta(conceptos.unwrap_or_default(), materia, paginas),
+        frases(desarrollo),
+        congelado,
+        huerfanas,
+    ]
+    .concat();
+    Informe { errores, avisos }
+}
+
+pub fn leer_banco(carpeta: &Path) -> Result<Banco, String> {
+    Ok(Banco {
+        materia: leer(&carpeta.join("materia.json"))?,
+        preguntas: leer(&carpeta.join("preguntas.json"))?,
+        conceptos: leer_si_existe(&carpeta.join("conceptos.json"))?,
+        desarrollo: leer_si_existe(&carpeta.join("desarrollo.json"))?.unwrap_or_default(),
+    })
+}
+
+pub fn examinar_en(carpeta: &Path, banco: &Banco) -> Result<Informe, String> {
+    let historial = ids_del_historial(&carpeta.join("respuestas.jsonl"))?;
+    Ok(examinar(banco, &paginas_de(&banco.materia, carpeta), &historial))
+}
+
+pub fn informe(carpeta: &Path) -> Result<bool, String> {
+    let Informe { errores, avisos } = examinar_en(carpeta, &leer_banco(carpeta)?)?;
     if errores.is_empty() {
         println!("El banco no tiene errores.");
     }
     for e in &errores {
         println!("{e}");
     }
-    // ADR-0009
-    let congelado = if materia.congelado { cuentas(&preguntas, conceptos) } else { Vec::new() };
-    let avisos = [
-        pistas(&preguntas),
-        explicaciones(&preguntas),
-        paginas_sin_pregunta(conceptos.unwrap_or_default(), &materia, carpeta),
-        frases(&desarrollo),
-        congelado,
-    ];
-    for aviso in avisos.concat() {
+    for aviso in avisos {
         println!("Aviso: {aviso}");
-    }
-    let sin_banco = huerfanas(&preguntas, &carpeta.join("respuestas.jsonl"))?;
-    if !sin_banco.is_empty() {
-        println!("Aviso: {} id del historial no están en el banco: {}", sin_banco.len(), sin_banco.join(", "));
     }
     Ok(errores.is_empty())
 }
@@ -964,7 +1000,7 @@ mod tests {
 
     fn un_error(preguntas: &[Pregunta], texto: &str) {
         let (dir, materia) = carpeta();
-        let errores = comprobar(preguntas, Some(&base()), &materia, dir.path());
+        let errores = comprobar(preguntas, Some(&base()), &materia, &paginas_de(&materia, dir.path()));
         assert_eq!(errores.len(), 1, "{errores:?}");
         assert!(errores[0].contains(texto), "{errores:?}");
     }
@@ -972,7 +1008,10 @@ mod tests {
     #[test]
     fn una_pregunta_valida_no_da_errores() {
         let (dir, materia) = carpeta();
-        assert_eq!(comprobar(&con_pareja(pregunta("rgpd-001")), Some(&base()), &materia, dir.path()), Vec::<String>::new());
+        assert_eq!(
+            comprobar(&con_pareja(pregunta("rgpd-001")), Some(&base()), &materia, &paginas_de(&materia, dir.path())),
+            Vec::<String>::new()
+        );
     }
 
     #[test]
@@ -984,7 +1023,7 @@ mod tests {
     fn un_apartado_sin_nombre_falla() {
         let (dir, mut materia) = carpeta();
         materia.apartados.remove("ens");
-        let errores = comprobar(&con_pareja(pregunta("rgpd-001")), Some(&base()), &materia, dir.path());
+        let errores = comprobar(&con_pareja(pregunta("rgpd-001")), Some(&base()), &materia, &paginas_de(&materia, dir.path()));
         assert_eq!(errores, ["2_Teoria.pdf: el apartado ens no tiene nombre en apartados de materia.json"]);
     }
 
@@ -1006,7 +1045,7 @@ mod tests {
     fn un_concepto_con_2_o_con_4_preguntas_falla() {
         let (dir, materia) = carpeta();
         let tres = vec![pregunta("rgpd-001"), pregunta("rgpd-002"), pregunta("rgpd-003")];
-        assert!(comprobar(&tres, Some(&base()), &materia, dir.path()).is_empty());
+        assert!(comprobar(&tres, Some(&base()), &materia, &paginas_de(&materia, dir.path())).is_empty());
         un_error(&tres[..2], "rgpd-brecha-plazo: 2 preguntas, y no 3");
         un_error(&[tres, vec![pregunta("rgpd-004")]].concat(), "rgpd-brecha-plazo: 4 preguntas");
     }
@@ -1015,12 +1054,15 @@ mod tests {
     fn sin_conceptos_json_falla_salvo_en_una_materia_congelada() {
         let (dir, materia) = carpeta();
         let tres = con_pareja(pregunta("rgpd-001"));
-        assert_eq!(comprobar(&tres, None, &materia, dir.path()), ["falta conceptos.json, y la materia no está congelada"]);
+        assert_eq!(
+            comprobar(&tres, None, &materia, &paginas_de(&materia, dir.path())),
+            ["falta conceptos.json, y la materia no está congelada"]
+        );
         let materia = Materia { congelado: true, ..materia };
-        assert!(comprobar(&tres, None, &materia, dir.path()).is_empty());
+        assert!(comprobar(&tres, None, &materia, &paginas_de(&materia, dir.path())).is_empty());
         let fuera = con_pareja(Pregunta { apartado: "nada".into(), ..pregunta("rgpd-001") });
         assert_eq!(
-            comprobar(&fuera, None, &materia, dir.path()),
+            comprobar(&fuera, None, &materia, &paginas_de(&materia, dir.path())),
             ["rgpd-001: el apartado nada no está en ningún tema de materia.json"]
         );
     }
@@ -1029,7 +1071,7 @@ mod tests {
     fn una_materia_congelada_no_falla_por_la_cuenta_de_un_concepto() {
         let (dir, materia) = carpeta();
         let materia = Materia { congelado: true, ..materia };
-        assert!(comprobar(&[pregunta("rgpd-001")], None, &materia, dir.path()).is_empty());
+        assert!(comprobar(&[pregunta("rgpd-001")], None, &materia, &paginas_de(&materia, dir.path())).is_empty());
         assert_eq!(cuentas(&[pregunta("rgpd-001")], None), ["rgpd-brecha-plazo: 1 pregunta, y no 3"]);
     }
 
@@ -1038,7 +1080,7 @@ mod tests {
         let (dir, materia) = carpeta();
         let sigla = |id: &str| Pregunta { concepto: "sigla-rgpd".into(), ..pregunta(id) };
         let conceptos = [concepto("sigla-rgpd", "rgpd", 4)];
-        assert!(comprobar(&[sigla("rgpd-001")], Some(&conceptos), &materia, dir.path()).is_empty());
+        assert!(comprobar(&[sigla("rgpd-001")], Some(&conceptos), &materia, &paginas_de(&materia, dir.path())).is_empty());
         un_error_con(&[sigla("rgpd-001"), sigla("rgpd-002")], &conceptos, "sigla-rgpd: 2 preguntas, y no 1");
     }
 
@@ -1053,7 +1095,7 @@ mod tests {
 
     fn un_error_con(preguntas: &[Pregunta], conceptos: &[Concepto], texto: &str) {
         let (dir, materia) = carpeta();
-        let errores = comprobar(preguntas, Some(conceptos), &materia, dir.path());
+        let errores = comprobar(preguntas, Some(conceptos), &materia, &paginas_de(&materia, dir.path()));
         assert_eq!(errores.len(), 1, "{errores:?}");
         assert!(errores[0].contains(texto), "{errores:?}");
     }
@@ -1082,7 +1124,7 @@ mod tests {
         let (mut preguntas, conceptos) = con_conceptos();
         preguntas[0].apartado = "lssi".into();
         let (dir, materia) = carpeta();
-        let errores = comprobar(&preguntas, Some(&conceptos), &materia, dir.path());
+        let errores = comprobar(&preguntas, Some(&conceptos), &materia, &paginas_de(&materia, dir.path()));
         assert!(
             errores.contains(&"rgpd-001: el apartado lssi no es el de su concepto rgpd-brecha-plazo, rgpd".to_string()),
             "{errores:?}"
@@ -1094,12 +1136,12 @@ mod tests {
         let (preguntas, c) = con_conceptos();
         let (dir, materia) = carpeta();
         let lssi = [c.clone(), vec![concepto("lssi-cookies", "lssi", 4)]].concat();
-        assert!(comprobar(&preguntas, Some(&lssi), &materia, dir.path()).is_empty());
+        assert!(comprobar(&preguntas, Some(&lssi), &materia, &paginas_de(&materia, dir.path())).is_empty());
         let rgpd = [c.clone(), vec![concepto("rgpd-dpd", "rgpd", 4)]].concat();
         un_error_con(&preguntas, &rgpd, "rgpd-dpd: 0 preguntas, y no 3");
         let sigla = [c, vec![concepto("sigla-rgpd", "rgpd", 4)]].concat();
         let con_sigla = [preguntas, vec![Pregunta { concepto: "sigla-rgpd".into(), ..pregunta("rgpd-004") }]].concat();
-        assert!(comprobar(&con_sigla, Some(&sigla), &materia, dir.path()).is_empty());
+        assert!(comprobar(&con_sigla, Some(&sigla), &materia, &paginas_de(&materia, dir.path())).is_empty());
     }
 
     #[test]
@@ -1108,7 +1150,7 @@ mod tests {
         let (_, mut conceptos) = con_conceptos();
         conceptos.push(concepto("lssi-cookies", "lssi", 4));
         assert_eq!(
-            paginas_sin_pregunta(&conceptos, &materia, dir.path()),
+            paginas_sin_pregunta(&conceptos, &materia, &paginas_de(&materia, dir.path())),
             ["1_Legislacion.pdf: páginas sin pregunta y sin razón en sin_pregunta: 1, 2, 3"]
         );
     }
@@ -1259,7 +1301,11 @@ mod tests {
             BTreeMap::from([("1".into(), "portada".into()), ("2".into(), "índice".into()), ("5".into(), "repetida".into())]);
         materia.sin_pregunta = BTreeMap::from([("1_Legislacion.pdf".into(), razones)]);
         assert_eq!(
-            paginas_sin_pregunta(&[concepto("a", "rgpd", 3), concepto("b", "rgpd", 5)], &materia, dir.path()),
+            paginas_sin_pregunta(
+                &[concepto("a", "rgpd", 3), concepto("b", "rgpd", 5)],
+                &materia,
+                &paginas_de(&materia, dir.path())
+            ),
             [
                 "1_Legislacion.pdf: páginas sin pregunta y sin razón en sin_pregunta: 4",
                 "1_Legislacion.pdf: páginas con pregunta y con razón en sin_pregunta: 5"
@@ -1448,15 +1494,36 @@ DPD es el Delegado de Protección de Datos.
     }
 
     #[test]
+    fn un_texto_en_blanco_es_un_error() {
+        let mut p = pregunta("rgpd-001");
+        p.pregunta = "  ".into();
+        un_error(&con_pareja(p), "el enunciado va en blanco");
+        let mut p = pregunta("rgpd-001");
+        p.distractores[1].texto = String::new();
+        un_error(&con_pareja(p), "una opción va en blanco");
+    }
+
+    #[test]
+    fn examinar_usa_las_paginas_y_el_historial_que_recibe() {
+        let (_dir, materia) = carpeta();
+        let banco =
+            Banco { materia, preguntas: con_pareja(pregunta("rgpd-001")), conceptos: Some(base()), desarrollo: Vec::new() };
+        let paginas = Paginas::from([("1_Legislacion.pdf".to_string(), Ok(3))]);
+        let informe = examinar(&banco, &paginas, &BTreeSet::from(["viejo-1".to_string()]));
+        assert_eq!(informe.errores, ["rgpd-brecha-plazo: la página 5 no está entre las 3 de 1_Legislacion.pdf"]);
+        assert!(informe.avisos.contains(&"1 id del historial no están en el banco: viejo-1".to_string()), "{informe:?}");
+    }
+
+    #[test]
     fn un_id_del_historial_fuera_del_banco_es_huerfano() {
         let (dir, _) = carpeta();
         let historial = dir.path().join("respuestas.jsonl");
-        assert_eq!(huerfanas(&[pregunta("rgpd-001")], &historial).unwrap(), Vec::<String>::new());
+        assert_eq!(huerfanas(&[pregunta("rgpd-001")], &ids_del_historial(&historial).unwrap()), Vec::<&str>::new());
         let lineas: String = ["rgpd-001", "viejo-1", "viejo-1"]
             .map(|id| format!("{{\"id\":\"{id}\",\"ts\":\"2026-11-18T10:00:00Z\",\"resultado\":\"Acierto\"}}\n"))
             .concat();
         fs::write(&historial, lineas).unwrap();
-        assert_eq!(huerfanas(&[pregunta("rgpd-001")], &historial).unwrap(), vec!["viejo-1"]);
+        assert_eq!(huerfanas(&[pregunta("rgpd-001")], &ids_del_historial(&historial).unwrap()), vec!["viejo-1"]);
     }
 
     #[test]
@@ -1864,7 +1931,7 @@ Compara la LSSI y el RGPD.
         let (dir, materia) = carpeta();
         fs::write(dir.path().join("pdfs/3_Roto.pdf"), "no es un pdf").unwrap();
         let roto = Concepto { fuente: Fuente { pdf: "3_Roto.pdf".into(), pagina: 1 }, ..concepto("a", "rgpd", 1) };
-        let avisos = paginas_sin_pregunta(&[roto], &materia, dir.path());
+        let avisos = paginas_sin_pregunta(&[roto], &materia, &paginas_de(&materia, dir.path()));
         assert!(avisos.iter().all(|a| !a.starts_with("3_Roto.pdf")), "{avisos:?}");
     }
 

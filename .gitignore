@@ -3,6 +3,7 @@
 !estudiantes/gara/ps/pdfs/*.pdf
 !estudiantes/gara/rust/pdfs/*.pdf
 !app/servidor/tests/datos/prueba/pdfs/*.pdf
+!app/interfaz/prueba/pdfs/*.pdf
 estudiantes/*/*/respuestas.jsonl
 estudiantes/*/*/desarrollo.jsonl
 estudiantes/*/*/notas.json

@@ -14,7 +14,7 @@ echo "deb [signed-by=/etc/apt/keyrings/cloudflare.gpg] https://pkg.cloudflare.co
 echo "deb [signed-by=/etc/apt/keyrings/githubcli.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list
 install -m 644 "$here/52estudio-cloudflared" /etc/apt/apt.conf.d/
 apt-get update -q
-apt-get install -yq cloudflared gh jq curl bzip2
+apt-get install -yq cloudflared gh jq curl bzip2 poppler-utils
 . "$here/copia/binarios.sh"
 instalar_restic
 
@@ -49,12 +49,13 @@ if [ ! -e "$estudiantes/estudiantes.toml" ]; then
     read -rp "Email del dueño: " email
     printf '[gara]\nemails = ["%s"]\n' "$email" > "$estudiantes/estudiantes.toml"
     install -d "$estudiantes/gara/prueba"
-    cp "$here/../app/interfaz/prueba/"* "$estudiantes/gara/prueba/"
+    cp -r "$here/../app/interfaz/prueba/"* "$estudiantes/gara/prueba/"
     chown -R estudio:estudio "$estudiantes"
 fi
 
 install -m 755 "$here/estudio-update.sh" /usr/local/sbin/estudio-update
 install -m 755 "$here/estudio-aviso.sh" /usr/local/sbin/estudio-aviso
+install -m 755 "$here/estudio-comprobar.sh" /usr/local/sbin/estudio-comprobar
 install -m 755 "$here/copia/estudio-copia.sh" /usr/local/sbin/estudio-copia
 install -m 644 "$here"/*.service "$here"/*.timer "$here"/*.path "$here"/copia/estudio-copia@* /etc/systemd/system/
 systemctl daemon-reload

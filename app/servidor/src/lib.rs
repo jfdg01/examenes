@@ -133,8 +133,7 @@ async fn materias(dir: Estudiante) -> Result<axum::Json<Vec<MateriaDeLaLista>>, 
         match leer_materia(&dir, &carpeta).await {
             Ok(materia) if materia.congelado => {}
             Ok(materia) => lista.push(MateriaDeLaLista { carpeta, titulo: materia.titulo }),
-            Err(e) if e.status() == StatusCode::NOT_FOUND => {}
-            Err(e) => return Err(e),
+            Err(_) => {}
         }
     }
     lista.sort_by_cached_key(|m| (clave_alfabetica(&m.titulo), m.carpeta.clone()));
@@ -191,23 +190,77 @@ async fn editar(
     dir: Estudiante,
     Path(materia): Path<String>,
     axum::Json(nueva): axum::Json<Pregunta>,
-) -> Result<StatusCode, Response> {
+) -> Result<Response, Response> {
     leer_materia(&dir, &materia).await?;
     let _cerrojo = carpetas.cerrojo(&dir, &materia).await;
-    let mut banco: Vec<Pregunta> = leer_o(dir.0.join(&materia).join("preguntas.json"), Vec::new()).await?;
-    let q = banco.iter_mut().find(|q| q.id == nueva.id).ok_or_else(|| StatusCode::NOT_FOUND.into_response())?;
-    let en_blanco = std::iter::once(&nueva.pregunta)
-        .chain(std::iter::once(&nueva.correcta).chain(&nueva.distractores).flat_map(|o| [&o.texto, &o.explicacion]))
-        .any(|t| t.trim().is_empty());
-    let solo_textos =
-        (&q.concepto, &q.apartado, q.distractores.len()) == (&nueva.concepto, &nueva.apartado, nueva.distractores.len());
-    if !solo_textos || en_blanco {
-        return Err((StatusCode::UNPROCESSABLE_ENTITY, "solo cambian los textos, y ninguno va en blanco").into_response());
+    let datos = leer_materia(&dir, &materia).await?;
+    let carpeta = dir.0.join(&materia);
+    let mut preguntas: Vec<Pregunta> = leer_o(carpeta.join("preguntas.json"), Vec::new()).await?;
+    let q = preguntas.iter_mut().find(|q| q.id == nueva.id).ok_or_else(|| StatusCode::NOT_FOUND.into_response())?;
+    if (&q.concepto, &q.apartado, q.distractores.len()) != (&nueva.concepto, &nueva.apartado, nueva.distractores.len()) {
+        let informe = banco::Informe { errores: vec!["solo cambian los textos".into()], avisos: Vec::new() };
+        return Err((StatusCode::UNPROCESSABLE_ENTITY, axum::Json(informe)).into_response());
     }
     *q = nueva;
-    let texto = serde_json::to_string_pretty(&banco).map_err(error_interno)? + "\n";
-    escribir(dir.0.join(&materia).join("preguntas.json"), texto).await?;
-    Ok(StatusCode::NO_CONTENT)
+    let conceptos = leer_si_existe(carpeta.join("conceptos.json")).await?;
+    let banco = banco::Banco {
+        materia: datos,
+        conceptos: if conceptos.is_empty() { None } else { Some(serde_json::from_slice(&conceptos).map_err(error_interno)?) },
+        desarrollo: leer_o(carpeta.join("desarrollo.json"), Vec::new()).await?,
+        preguntas,
+    };
+    let (banco, informe, carpeta) = tokio::task::spawn_blocking(move || {
+        let informe = banco::examinar_en(&carpeta, &banco);
+        (banco, informe, carpeta)
+    })
+    .await
+    .map_err(error_interno)?;
+    let informe = informe.map_err(error_interno)?;
+    if !informe.errores.is_empty() {
+        return Err((StatusCode::UNPROCESSABLE_ENTITY, axum::Json(informe)).into_response());
+    }
+    let texto = serde_json::to_string_pretty(&banco.preguntas).map_err(error_interno)? + "\n";
+    escribir(carpeta.join("preguntas.json"), texto).await?;
+    Ok(axum::Json(informe).into_response())
+}
+
+pub fn comprobar(raiz: &std::path::Path) -> bool {
+    let estudiantes = match std::fs::read_dir(raiz) {
+        Ok(estudiantes) => estudiantes,
+        Err(e) => {
+            println!("{}: {e}", raiz.display());
+            return false;
+        }
+    };
+    let mut materias: Vec<PathBuf> = estudiantes
+        .flatten()
+        .flat_map(|e| std::fs::read_dir(e.path()).into_iter().flatten().flatten())
+        .map(|e| e.path())
+        .filter(|carpeta| carpeta.join("materia.json").is_file())
+        .collect();
+    materias.sort();
+    let mut rotas = Vec::new();
+    for carpeta in &materias {
+        let nombre = carpeta.strip_prefix(raiz).unwrap_or(carpeta).display();
+        println!("== {nombre}");
+        match banco::leer_banco(carpeta).and_then(|b| banco::examinar_en(carpeta, &b)) {
+            Ok(informe) => {
+                informe.errores.iter().for_each(|e| println!("{e}"));
+                informe.avisos.iter().for_each(|a| println!("Aviso: {a}"));
+                if !informe.errores.is_empty() {
+                    rotas.push(format!("{nombre} ({} errores)", informe.errores.len()));
+                }
+            }
+            Err(e) => {
+                println!("{e}");
+                rotas.push(format!("{nombre} (no se lee)"));
+            }
+        }
+    }
+    if !rotas.is_empty() {
+        println!("Materias rotas: {}", rotas.join(", "));
+    }
+    rotas.is_empty()
 }
 
 async fn leer_historial<T: serde::de::DeserializeOwned>(

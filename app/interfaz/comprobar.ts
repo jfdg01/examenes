@@ -15,14 +15,16 @@ for (const [comando, args] of [["cargo", ["build", "-q", "-p", "servidor"]], ["n
 const estudiantes = mkdtempSync(join(tmpdir(), "estudiantes-"));
 const raiz = join(estudiantes, "gara");
 mkdirSync(raiz);
-const base = { ...JSON.parse(readFileSync(join("prueba", "materia.json"), "utf8")), congelado: false };
+const base = JSON.parse(readFileSync(join("prueba", "materia.json"), "utf8"));
 const mixtas = { ...base, examen: { ...base.examen, preguntas_desarrollo: 2, pesos: { test: 5, desarrollo: 5 } } };
 const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco"];
 const materiasMixtas = ["mixto-movil", "mixto-pc", "abandono"];
+const congeladas = ["movil", "pc"];
 for (const materia of [...materias, ...materiasMixtas]) {
   mkdirSync(join(raiz, materia));
-  for (const f of ["preguntas.json", "conceptos.json", "desarrollo.json"]) cpSync(join("prueba", f), join(raiz, materia, f));
-  writeFileSync(join(raiz, materia, "materia.json"), JSON.stringify(materiasMixtas.includes(materia) ? mixtas : base));
+  for (const f of ["preguntas.json", "conceptos.json", "desarrollo.json", "pdfs"]) cpSync(join("prueba", f), join(raiz, materia, f), { recursive: true });
+  const datos = materiasMixtas.includes(materia) ? mixtas : base;
+  writeFileSync(join(raiz, materia, "materia.json"), JSON.stringify({ ...datos, congelado: congeladas.includes(materia) }));
 }
 const servidor = spawn("../target/debug/servidor", [estudiantes, "127.0.0.1:8691", "--estudiante", "gara"], { stdio: "ignore" });
 
@@ -102,6 +104,13 @@ async function navegar(page: Page, nombre: string) {
   assert.equal(editadas.length, 1, "la edición llega al banco");
   const { correcta, distractores } = editadas[0] as { correcta: Opcion; distractores: Opcion[] };
   assert([correcta, ...distractores].some((o) => o.explicacion === "Una explicación editada"), "la explicación editada llega al banco");
+  await editar(page);
+  const laCorrecta = await page.locator("textarea.border-acierto").inputValue();
+  await page.locator("textarea:not([placeholder]):not(.border-acierto)").nth(1).fill(laCorrecta);
+  await page.getByText("Guardar").click();
+  await page.getByText(/un distractor es la respuesta correcta/).waitFor();
+  assert.equal(await page.locator("textarea:not([placeholder]):not(.border-acierto)").nth(1).inputValue(), laCorrecta, "un error deja el texto editado");
+  await page.getByText("Cancelar").click();
   await editar(page);
   await page.locator("textarea").first().fill("Otro");
   await page.getByText("Cancelar").click();
@@ -380,7 +389,7 @@ async function listar(nombre: string, width: number, height: number) {
   const lista = await navegador.newPage({ viewport: { width, height } });
   await lista.goto("http://127.0.0.1:8691/");
   await lista.locator(".materia").first().waitFor();
-  assert.equal(await lista.locator(".materia").count(), materias.length + materiasMixtas.length, "la lista lleva cada materia de la raíz");
+  assert.equal(await lista.locator(".materia").count(), materias.length + materiasMixtas.length - congeladas.length, "la lista lleva cada materia sin congelar de la raíz");
   await lista.screenshot({ path: `capturas/${nombre}-lista.png` });
   await lista.locator(`.materia[href="/lista-${nombre}/"]`).click();
   await lista.getByText(/^Tipo test \(/).waitFor();

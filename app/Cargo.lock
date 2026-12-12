@@ -1956,6 +1956,7 @@ name = "servidor"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "banco",
  "jiff",
  "jsonwebtoken",
  "nucleo",

@@ -183,7 +183,7 @@
         >
       </div>
       {#if enBlanco}<p class="m-0 mb-3 text-[12px] text-aviso">Ningún texto va en blanco.</p>{/if}
-      {#if errorDeLaEdicion}<p class="m-0 mb-3 text-[12px] text-aviso">{errorDeLaEdicion}</p>{/if}
+      {#if errorDeLaEdicion}<p class="m-0 mb-3 text-[12px] whitespace-pre-line text-aviso">{errorDeLaEdicion}</p>{/if}
     {:else}
     <p class="mt-1 mb-3.5 text-[16px]/[1.4] font-semibold pc:mt-1.5 pc:mb-[18px] pc:text-[19px]/[1.5]">{q.pregunta}</p>
     {#each q.opciones as opcion, k (k)}

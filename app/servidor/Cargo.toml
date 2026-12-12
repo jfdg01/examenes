@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 nucleo = { path = "../nucleo" }
+banco = { path = "../banco" }
 axum = "0.8"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "fs", "sync", "signal"] }
 tower-http = { version = "0.7", features = ["compression-gzip"] }

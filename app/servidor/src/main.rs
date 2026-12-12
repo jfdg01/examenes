@@ -8,11 +8,16 @@ use servidor::{Access, Identidad};
 #[allow_missing = true]
 struct Dist;
 
-const USO: &str = "uso: servidor [raiz] [direccion] (--estudiante <nombre> | --equipo <url> --aud <aud>)";
+const USO: &str =
+    "uso: servidor [raiz] [direccion] (--estudiante <nombre> | --equipo <url> --aud <aud>) | servidor comprobar <raiz>";
 
 #[tokio::main]
 async fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().is_some_and(|a| a == "comprobar") {
+        let [_, raiz] = args.as_slice() else { salir(USO) };
+        std::process::exit(if servidor::comprobar(std::path::Path::new(raiz)) { 0 } else { 1 });
+    }
     let corte = args.iter().position(|a| a.starts_with("--")).unwrap_or(args.len());
     let (posicionales, opciones) = args.split_at(corte);
     let opciones: HashMap<&str, &str> = opciones

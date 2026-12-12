@@ -1,6 +1,6 @@
 [Unit]
 Description=estudio
-Wants=network-online.target
+Wants=network-online.target estudio-comprobar.service
 After=network-online.target
 OnFailure=estudio-aviso@%n.service
 StartLimitIntervalSec=60

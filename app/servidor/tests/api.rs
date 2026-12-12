@@ -452,39 +452,45 @@ async fn la_lista_va_en_orden_alfabetico_sin_tildes_ni_mayusculas() {
     assert_eq!(titulos, ["Álgebra", "bases", "Nubes", "Óptica", "Zeta"]);
 }
 
-async fn editar(url: &str, cuerpo: &Value) -> reqwest::StatusCode {
-    reqwest::Client::new().put(format!("{url}/ln/api/preguntas")).json(cuerpo).send().await.unwrap().status()
+async fn editar(url: &str, cuerpo: &Value) -> (reqwest::StatusCode, Value) {
+    let r = reqwest::Client::new().put(format!("{url}/prueba/api/preguntas")).json(cuerpo).send().await.unwrap();
+    (r.status(), r.json().await.unwrap_or(Value::Null))
 }
 
 #[tokio::test]
-async fn una_pregunta_editada_entra_en_preguntas_json_con_su_id() {
+async fn una_pregunta_editada_entra_en_preguntas_json_con_su_id_y_da_los_avisos() {
     let raiz = Raiz::new();
-    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    let dir = crear_prueba(raiz.path());
     let url = arrancar(raiz.path()).await;
+    let antes = fs::read_to_string(dir.join("preguntas.json")).unwrap();
 
-    let mut q = inicio(&url, "ln").await["banco"][2].clone();
+    let mut q = inicio(&url, "prueba").await["banco"][2].clone();
     let (pregunta, explicacion) = (q["pregunta"].clone(), q["correcta"]["explicacion"].clone());
     q["pregunta"] = json!("¿Un enunciado editado?");
     q["correcta"]["explicacion"] = json!("Una explicación editada");
-    assert_eq!(editar(&url, &q).await, 204);
-    let banco = inicio(&url, "ln").await["banco"].clone();
+    let (estado, informe) = editar(&url, &q).await;
+    assert_eq!(estado, 200);
+    assert_eq!(informe["errores"], json!([]));
+    assert!(informe["avisos"].as_array().unwrap().iter().any(|a| a.as_str().unwrap().contains("menos de 8")), "{informe}");
+    let banco = inicio(&url, "prueba").await["banco"].clone();
     assert_eq!(banco[2], q);
-    assert_eq!(banco.as_array().unwrap().len(), 6);
-    let esperado = BANCO_LN.replacen(&pregunta.to_string(), "\"¿Un enunciado editado?\"", 1).replacen(
+    assert_eq!(banco.as_array().unwrap().len(), 4);
+    let esperado = antes.replacen(&pregunta.to_string(), "\"¿Un enunciado editado?\"", 1).replacen(
         &explicacion.to_string(),
         "\"Una explicación editada\"",
         1,
     );
-    assert_eq!(fs::read_to_string(raiz.path().join("ln/preguntas.json")).unwrap(), esperado);
+    assert_eq!(fs::read_to_string(dir.join("preguntas.json")).unwrap(), esperado);
 }
 
 #[tokio::test]
-async fn una_edicion_mal_formada_no_toca_preguntas_json() {
+async fn una_edicion_que_rompe_el_banco_no_toca_preguntas_json() {
     let raiz = Raiz::new();
-    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    let dir = crear_prueba(raiz.path());
     let url = arrancar(raiz.path()).await;
+    let antes = fs::read_to_string(dir.join("preguntas.json")).unwrap();
 
-    let q = inicio(&url, "ln").await["banco"][0].clone();
+    let q = inicio(&url, "prueba").await["banco"][0].clone();
     let con = |campo: &str, valor: Value| {
         let mut m = q.clone();
         m[campo] = valor;
@@ -496,25 +502,60 @@ async fn una_edicion_mal_formada_no_toca_preguntas_json() {
         opcion["explicacion"] = json!(" ");
         m
     };
-    for (mala, estado) in [
-        (con("id", json!("no-esta")), 404),
-        (con("pregunta", json!("  ")), 422),
-        (sin_explicacion("correcta"), 422),
-        (sin_explicacion("distractores"), 422),
-        (con("distractores", json!([{ "texto": "uno", "explicacion": "una" }])), 422),
-        (con("concepto", json!("otro")), 422),
-        (con("extra", json!(1)), 422),
+    let mut repetida = q.clone();
+    repetida["distractores"][0]["texto"] = q["correcta"]["texto"].clone();
+    for (mala, estado, error) in [
+        (con("id", json!("no-esta")), 404, ""),
+        (con("pregunta", json!("  ")), 422, "el enunciado va en blanco"),
+        (sin_explicacion("correcta"), 422, "la correcta no tiene explicación"),
+        (sin_explicacion("distractores"), 422, "no tiene explicación"),
+        (repetida, 422, "un distractor es la respuesta correcta"),
+        (con("distractores", json!([{ "texto": "uno", "explicacion": "una" }])), 422, "solo cambian los textos"),
+        (con("concepto", json!("otro")), 422, "solo cambian los textos"),
+        (con("extra", json!(1)), 422, ""),
     ] {
-        assert_eq!(editar(&url, &mala).await, estado, "{mala}");
+        let (codigo, informe) = editar(&url, &mala).await;
+        assert_eq!(codigo, estado, "{mala}");
+        if !error.is_empty() {
+            assert!(informe["errores"].as_array().unwrap().iter().any(|e| e.as_str().unwrap().contains(error)), "{informe}");
+        }
     }
-    assert_eq!(fs::read_to_string(raiz.path().join("ln/preguntas.json")).unwrap(), BANCO_LN);
+    assert_eq!(fs::read_to_string(dir.join("preguntas.json")).unwrap(), antes);
+}
+
+#[tokio::test]
+async fn la_lista_salta_una_materia_ilegible() {
+    let raiz = Raiz::new();
+    crear_materia(raiz.path(), "ps", "PS", None);
+    fs::create_dir(raiz.path().join("rota")).unwrap();
+    fs::write(raiz.path().join("rota/materia.json"), "{").unwrap();
+    let url = arrancar(raiz.path()).await;
+
+    let lista: Value = reqwest::get(format!("{url}/api/materias")).await.unwrap().json().await.unwrap();
+    assert_eq!(lista, json!([{ "carpeta": "ps", "titulo": "PS" }]));
+}
+
+#[test]
+fn comprobar_falla_con_una_materia_rota_o_ilegible() {
+    let raiz = Raiz::new();
+    crear_prueba(raiz.path());
+    let estudiantes = raiz.path().parent().unwrap();
+    assert!(servidor::comprobar(estudiantes));
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    assert!(!servidor::comprobar(estudiantes));
+    fs::remove_dir_all(raiz.path().join("ln")).unwrap();
+    fs::create_dir(raiz.path().join("rota")).unwrap();
+    fs::write(raiz.path().join("rota/materia.json"), "{").unwrap();
+    assert!(!servidor::comprobar(estudiantes));
+    assert!(!servidor::comprobar(&estudiantes.join("no-esta")));
 }
 
 fn crear_prueba(raiz: &Path) -> std::path::PathBuf {
     let origen = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/datos/prueba");
     let dir = raiz.join("prueba");
     fs::create_dir(&dir).unwrap();
-    for archivo in ["materia.json", "conceptos.json", "preguntas.json", "desarrollo.json"] {
+    fs::create_dir(dir.join("pdfs")).unwrap();
+    for archivo in ["materia.json", "conceptos.json", "preguntas.json", "desarrollo.json", "pdfs/1_Redes.pdf"] {
         fs::copy(origen.join(archivo), dir.join(archivo)).unwrap();
     }
     dir
@@ -543,21 +584,6 @@ async fn una_materia_sin_conceptos_da_las_listas_vacias() {
 
     let inicio = inicio(&url, "ln").await;
     assert_eq!((&inicio["conceptos"], &inicio["desarrollo"]), (&json!([]), &json!([])));
-}
-
-#[tokio::test]
-async fn una_pregunta_editada_de_una_materia_con_conceptos_queda_en_preguntas_json() {
-    let raiz = Raiz::new();
-    let dir = crear_prueba(raiz.path());
-    let url = arrancar(raiz.path()).await;
-
-    let mut q = inicio(&url, "prueba").await["banco"][1].clone();
-    q["pregunta"] = json!("¿Un enunciado editado?");
-    let estado = reqwest::Client::new().put(format!("{url}/prueba/api/preguntas")).json(&q).send().await.unwrap().status();
-    assert_eq!(estado, 204);
-    assert_eq!(inicio(&url, "prueba").await["banco"][1], q);
-    let guardada = &serde_json::from_str::<Value>(&fs::read_to_string(dir.join("preguntas.json")).unwrap()).unwrap()[1];
-    assert_eq!(guardada, &q);
 }
 
 #[tokio::test]

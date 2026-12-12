@@ -346,6 +346,10 @@
       body: JSON.stringify(e.banco),
     }).catch(() => null);
     if (!r) return "Sin red: la edición no llegó al servidor.";
+    if (r.status === 422) {
+      const errores = await r.json().then((i: { errores: string[] }) => i.errores, () => []);
+      if (errores.length) return errores.join("\n");
+    }
     if (!r.ok) return `El servidor responde ${r.status}, y la pregunta sigue como estaba.`;
     const k = i;
     datos = { ...datos!, banco: datos!.banco.map((b) => (b.id === e.banco.id ? e.banco : b)) };
