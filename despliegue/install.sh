@@ -48,9 +48,7 @@ install -m 644 "$here/copia/destinos" /etc/estudio/copia.env
 if [ ! -e "$estudiantes/estudiantes.toml" ]; then
     read -rp "Email del dueño: " email
     printf '[gara]\nemails = ["%s"]\n' "$email" > "$estudiantes/estudiantes.toml"
-    install -d "$estudiantes/gara/prueba"
-    cp -r "$here/../app/interfaz/prueba/"* "$estudiantes/gara/prueba/"
-    chown -R estudio:estudio "$estudiantes"
+    chown estudio:estudio "$estudiantes/estudiantes.toml"
 fi
 
 install -m 755 "$here/estudio-update.sh" /usr/local/sbin/estudio-update

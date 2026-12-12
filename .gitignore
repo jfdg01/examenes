@@ -1,15 +1,6 @@
 *.pdf
-!estudiantes/gara/asn/pdfs/*.pdf
-!estudiantes/gara/ps/pdfs/*.pdf
-!estudiantes/gara/rust/pdfs/*.pdf
 !app/servidor/tests/datos/prueba/pdfs/*.pdf
 !app/interfaz/prueba/pdfs/*.pdf
-estudiantes/*/*/respuestas.jsonl
-estudiantes/*/*/desarrollo.jsonl
-estudiantes/*/*/notas.json
-estudiantes/*/*/ronda.json
-estudiantes/*/*/preguntas-mal.md
 app/interfaz/prototipo
-estudiantes/*/*/trabajo/
-estudiantes/gara/rust/paginas/
-estudiantes/estudiantes.toml
+/estudiantes/
+/estudiantes-prueba/

@@ -1,22 +1,10 @@
 {
   "permissions": {
     "deny": [
-      "Edit(estudiantes/gara/asn/**)",
-      "Edit(estudiantes/gara/ca/**)",
-      "Edit(estudiantes/gara/ps/**)",
-      "Edit(estudiantes/gara/ps-esencial/**)",
       "Edit(estudiantes/*/*/respuestas.jsonl)",
       "Edit(estudiantes/*/*/desarrollo.jsonl)",
       "Edit(estudiantes/*/*/ronda.json)",
       "Edit(estudiantes/*/*/notas.json)"
-    ]
-  },
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/comprobar-banco.sh" }]
-      }
     ]
   }
 }

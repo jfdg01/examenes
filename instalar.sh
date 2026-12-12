@@ -9,6 +9,10 @@ if [ "$(wasm-bindgen --version 2>/dev/null)" != "wasm-bindgen $version" ]; then
   cargo install wasm-bindgen-cli --version "$version" --locked
 fi
 (cd app/interfaz && npm ci)
+if [ ! -d estudiantes-prueba/gara/prueba ]; then
+  mkdir -p estudiantes-prueba/gara
+  cp -r app/interfaz/prueba estudiantes-prueba/gara/prueba
+fi
 falta=""
 for h in pdfinfo pdftoppm pdftotext ffmpeg; do
   command -v "$h" >/dev/null || falta="$falta $h"

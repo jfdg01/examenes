@@ -7,10 +7,6 @@ mkdir -p "$raiz/app/target/copia"
 enlazar() {
   ln -s "$raiz/app/target/copia" "$1/app/target"
   ln -s "$raiz/app/interfaz/node_modules" "$1/app/interfaz/node_modules"
-  git ls-files --others --ignored --exclude-standard -- '*.pdf' | while read -r pdf; do
-    mkdir -p "$1/${pdf%/*}"
-    ln -s "$raiz/$pdf" "$1/$pdf"
-  done
 }
 
 copiar_index() {
