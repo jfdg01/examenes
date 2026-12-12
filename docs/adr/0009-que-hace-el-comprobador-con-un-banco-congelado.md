@@ -7,7 +7,7 @@ La respuesta: avisa, y no falla.
 ## Las decisiones
 
 - **`congelado` en `materia.json` marca un banco anterior a la regla.** El banco no se reescribe.
-- **`banco comprobar` da la cuenta de un banco congelado como aviso.** El pre-commit y el hook no fallan por ella ([`2d9eb76`](https://github.com/jfdg01/examenes/commit/2d9eb76ca40591fbf387463ed00b16104513289f)). Un banco que no está congelado falla con la misma cuenta.
+- **`banco comprobar` da la cuenta de un banco congelado como aviso.** `banco comprobar` y `servidor comprobar` no fallan por ella ([`2d9eb76`](https://github.com/jfdg01/examenes/commit/2d9eb76ca40591fbf387463ed00b16104513289f)). Un banco que no está congelado falla con la misma cuenta.
 - **El aviso se queda.** Dice qué le falta al banco, y quien lo reabra lo ve.
 
 ## Las alternativas

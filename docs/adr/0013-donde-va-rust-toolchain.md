@@ -7,7 +7,7 @@ La respuesta: en la raíz, y no en `app/`.
 ## Las decisiones
 
 - **El archivo vive en la raíz.** `rustup` lo busca desde el directorio de trabajo hacia arriba, y `banco` corre desde la raíz, con rutas como `estudiantes/gara/ps`. Un archivo en `app/` no lo vería.
-- **Un solo archivo fija el toolchain de todo el repo.** El hook, el pre-commit y `instalar.sh` usan el mismo Rust.
+- **Un solo archivo fija el toolchain de todo el repo.** El pre-commit y `instalar.sh` usan el mismo Rust.
 
 ## Las alternativas
 
