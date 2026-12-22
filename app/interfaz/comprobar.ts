@@ -460,21 +460,42 @@ async function listar(nombre: string, width: number, height: number) {
 }
 
 async function pomodoro() {
-  const reloj = await navegador.newPage({ viewport: { width: 1280, height: 800 } });
-  await reloj.goto("http://127.0.0.1:8691/");
+  const contexto = await navegador.newContext({ viewport: { width: 1280, height: 800 }, permissions: ["notifications"] });
+  await contexto.addInitScript(() => {
+    const avisos: string[] = [];
+    const sonidos: number[] = [];
+    Object.assign(window, { avisos, sonidos });
+    window.Notification = class { static permission = "granted"; constructor(t: string, o: { body: string }) { avisos.push(`${t} · ${o.body}`); } } as unknown as typeof Notification;
+    const empezar = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (t) { sonidos.push(1); return empezar.call(this, t); };
+  });
+  const url = "http://127.0.0.1:8691/";
+  const reloj = await contexto.newPage();
+  await reloj.goto(url);
+  const titulo = await reloj.title();
   const pomodoro = reloj.locator(".pomodoro");
+  const cambiar = (cambio: object) =>
+    reloj.evaluate((c) => localStorage.setItem("pomodoro", JSON.stringify({ ...JSON.parse(localStorage.getItem("pomodoro")!), ...c })), cambio);
+  const avisos = (page: Page) => page.evaluate(() => (window as unknown as { avisos: string[] }).avisos);
+  const sonidos = (page: Page) => page.evaluate(() => (window as unknown as { sonidos: number[] }).sonidos.length);
   await pomodoro.getByText("25:00").waitFor();
-  assert(!(await reloj.getByTitle("+5 min").isVisible()), "los controles no se ven sin el ratón sobre la flecha");
-  const flecha = (await reloj.getByTitle("Los controles").boundingBox())!;
-  await reloj.mouse.move(flecha.x + flecha.width / 2, flecha.y + flecha.height / 2);
   const mas = reloj.getByTitle("+5 min");
+  const flecha = reloj.getByTitle("Los controles");
+  await flecha.hover();
+  assert(!(await mas.isVisible()), "el panel se abre con un clic, y no con el ratón encima");
+  await flecha.click();
   await mas.waitFor();
-  const destino = (await mas.boundingBox())!;
-  await reloj.mouse.move(flecha.x + flecha.width / 2, destino.y + destino.height / 2, { steps: 60 });
-  await reloj.mouse.move(destino.x + destino.width / 2, destino.y + destino.height / 2, { steps: 10 });
-  assert(await mas.isVisible(), "el ratón que baja de la flecha a los controles no cierra el panel");
+  await reloj.screenshot({ path: "capturas/pc-pomodoro.png" });
+  await reloj.keyboard.press("Escape");
+  assert(!(await mas.isVisible()), "Escape cierra el panel");
+  await flecha.click();
+  await reloj.mouse.click(5, 700);
+  assert(!(await mas.isVisible()), "un clic fuera cierra el panel");
+  await flecha.click();
   await mas.click();
   await pomodoro.getByText("30:00").waitFor();
+  await reloj.getByTitle("Reiniciar la fase").click();
+  await pomodoro.getByText("25:00").waitFor();
   await reloj.getByTitle("Saltar el estudio").click();
   await pomodoro.getByText("5:00").waitFor();
   await reloj.getByTitle("Saltar la pausa").click();
@@ -483,18 +504,39 @@ async function pomodoro() {
   await reloj.getByTitle("Saltar el estudio").click();
   await pomodoro.getByText("20:00").waitFor();
   await pomodoro.getByTitle("Empezar").first().click();
+  await hasta(async () => (await reloj.title()).endsWith(" · Pausa larga"));
+  assert((await reloj.title()).startsWith("19:5") || (await reloj.title()).startsWith("20:00"), "la pestaña muestra el tiempo");
+  await pomodoro.getByTitle("Pausar").first().click();
+  await hasta(async () => (await reloj.title()) === titulo);
+  assert.equal(await reloj.title(), titulo, "al parar vuelve el título de la página");
+  await pomodoro.getByTitle("Seguir").first().click();
   await reloj.reload();
   await pomodoro.getByText(/^\s*19:5\d\s*$/).waitFor();
-  await reloj.evaluate(() => localStorage.setItem("pomodoro", JSON.stringify({ ...JSON.parse(localStorage.getItem("pomodoro")!), fin: Date.now() })));
+
+  const muda = await contexto.newPage();
+  await muda.goto(url);
+  await reloj.mouse.click(5, 700);
+  await cambiar({ fase: "estudio", hechos: 0, fin: Date.now() + 1500 });
   await reloj.reload();
-  await pomodoro.getByText("25:00").waitFor();
-  await reloj.getByTitle("Los controles").hover();
+  await reloj.mouse.click(5, 700);
+  await pomodoro.getByText("5:00").waitFor();
+  await muda.locator(".pomodoro").getByText("5:00").waitFor();
+  await new Promise((r) => setTimeout(r, 2500));
+  assert.equal((await guardado(reloj, "pomodoro")).hechos, 1, "dos pestañas saltan la fase una sola vez");
+  assert.deepEqual([await sonidos(reloj), await sonidos(muda)], [3, 0], "suena la pestaña con un clic, también tras una recarga");
+  assert.deepEqual([await avisos(reloj), await avisos(muda)], [["Fin: Estudio · Sigue: Pausa"], []], "una sola pestaña avisa");
+  await muda.close();
+
+  await cambiar({ fase: "estudio", hechos: 2, dia: "ayer" });
+  await reloj.reload();
+  await pomodoro.getByText("Estudio · 1 de 3").waitFor({ state: "attached" });
+  await flecha.click();
   await reloj.getByTitle("Saltar el estudio").click();
   await pomodoro.getByText("5:00").waitFor();
   await reloj.getByTitle("Volver al estudio 1").click();
   await pomodoro.getByText("25:00").waitFor();
   await pomodoro.getByText("Estudio · 1 de 3").waitFor({ state: "attached" });
-  await reloj.close();
+  await contexto.close();
 }
 
 async function enElMovil() {
