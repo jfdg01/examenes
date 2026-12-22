@@ -46,6 +46,8 @@ Dentro de un grupo, el azar rompe los empates. Las 12 preguntas salen en un orde
 
 ## El simulacro
 
+Una materia sin examen no tiene simulacro, ni la tarjeta de la nota: sin formato no hay nota que calcular. Un examen a medias en `materia.json` es un error, porque un campo olvidado quitaría el simulacro sin avisar.
+
 El simulacro lleva las preguntas del examen, al azar de la selección, con una pregunta por concepto. Solo rellena con hermanas cuando la selección tiene menos conceptos que preguntas el examen.
 
 Con `preguntas_desarrollo` en el examen de `materia.json`, el simulacro es **mixto**: lleva primero esas preguntas de desarrollo, al azar de la selección, y luego el test, con un solo reloj. La cuadrícula numera las dos partes seguidas.

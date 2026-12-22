@@ -4,7 +4,7 @@ Una app para practicar exámenes, con un banco de preguntas de test y de desarro
 
 ## La materia y su banco
 
-**Materia**: Una asignatura con su examen, su temario y su banco. _Evita_: examen (es la prueba del día), asignatura, test
+**Materia**: Una asignatura con su temario, su banco y, si lo tiene, su examen. _Evita_: examen (es la prueba del día), asignatura, test
 
 **Examen**: La prueba del día de una materia, con su formato: el número de preguntas de test y de desarrollo, de opciones y de minutos, la penalización de un fallo y el peso de cada parte en la nota. _Evita_: materia
 
