@@ -98,6 +98,7 @@ async fn un_jwt_que_falta_o_no_vale_da_401() {
     let url = arrancar(&raiz, &equipo).await;
 
     assert_eq!(pedir(&url, None).await.status(), 401);
+    assert_eq!(reqwest::Client::new().post(format!("{url}/mcp")).json(&json!({})).send().await.unwrap().status(), 401);
     let malos = [
         ("caducado", jwt(&equipo, json!({ "exp": ahora() - 120 }), "prueba", Algorithm::RS256)),
         ("sin exp", jwt(&equipo, json!({ "exp": null }), "prueba", Algorithm::RS256)),

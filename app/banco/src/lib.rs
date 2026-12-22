@@ -42,7 +42,7 @@ impl std::str::FromStr for Tipo {
     }
 }
 
-fn sigla(concepto: &str) -> bool {
+pub fn sigla(concepto: &str) -> bool {
     concepto.starts_with("sigla-")
 }
 
@@ -136,12 +136,17 @@ pub fn comprobar(preguntas: &[Pregunta], conceptos: Option<&[Concepto]>, materia
     }
     // ADR-0009
     if !materia.congelado {
-        errores.extend(cuentas(preguntas, conceptos));
+        errores.extend(cuentas(preguntas, conceptos).mal);
     }
     errores
 }
 
-pub fn cuentas(preguntas: &[Pregunta], conceptos: Option<&[Concepto]>) -> Vec<String> {
+pub struct Cuentas {
+    pub mal: Vec<String>,
+    pub sin_preguntas: Vec<String>,
+}
+
+pub fn cuentas(preguntas: &[Pregunta], conceptos: Option<&[Concepto]>) -> Cuentas {
     let con_test: HashSet<&str> = preguntas.iter().map(|p| p.apartado.as_str()).collect();
     let mut cuenta: Vec<(&str, usize)> = Vec::new();
     for c in conceptos.unwrap_or_default().iter().filter(|c| con_test.contains(c.apartado.as_str())) {
@@ -155,15 +160,16 @@ pub fn cuentas(preguntas: &[Pregunta], conceptos: Option<&[Concepto]>) -> Vec<St
             None => cuenta.push((&p.concepto, 1)),
         }
     }
-    let mut fallos = Vec::new();
+    let mut cuentas = Cuentas { mal: Vec::new(), sin_preguntas: Vec::new() };
     for (concepto, n) in cuenta {
         let esperado = if sigla(concepto) { 1 } else { 3 };
         if n != esperado {
             let s = if n == 1 { "" } else { "s" };
-            fallos.push(format!("{concepto}: {n} pregunta{s}, y no {esperado}"));
+            let lista = if n == 0 { &mut cuentas.sin_preguntas } else { &mut cuentas.mal };
+            lista.push(format!("{concepto}: {n} pregunta{s}, y no {esperado}"));
         }
     }
-    fallos
+    cuentas
 }
 
 pub fn comprobar_desarrollo(desarrollo: &[PreguntaDeDesarrollo], preguntas: &[Pregunta], conceptos: &[Concepto]) -> Vec<String> {
@@ -321,6 +327,7 @@ pub struct Informe {
     pub avisos: Vec<String>,
 }
 
+#[derive(Clone)]
 pub struct Banco {
     pub materia: Materia,
     pub preguntas: Vec<Pregunta>,
@@ -337,7 +344,8 @@ pub fn examinar(banco: &Banco, paginas: &Paginas, historial: &BTreeSet<String>) 
     ]
     .concat();
     // ADR-0009
-    let congelado = if materia.congelado { cuentas(preguntas, conceptos) } else { Vec::new() };
+    let Cuentas { mal, sin_preguntas } = cuentas(preguntas, conceptos);
+    let congelado = if materia.congelado { mal } else { Vec::new() };
     let sin_banco = huerfanas(preguntas, historial);
     let huerfanas = if sin_banco.is_empty() {
         Vec::new()
@@ -350,6 +358,7 @@ pub fn examinar(banco: &Banco, paginas: &Paginas, historial: &BTreeSet<String>) 
         paginas_sin_pregunta(conceptos.unwrap_or_default(), materia, paginas),
         frases(desarrollo),
         congelado,
+        sin_preguntas,
         huerfanas,
     ]
     .concat();
@@ -779,6 +788,10 @@ fn bloque_de_desarrollo(forma: &str, lineas: &[Linea]) -> Result<PreguntaDeDesar
     Ok(PreguntaDeDesarrollo { id, apartado, forma, enunciado, modelo, puntos })
 }
 
+pub fn ultimo<'a>(ids: impl IntoIterator<Item = &'a str>, prefijo: &str) -> u32 {
+    ids.into_iter().filter_map(|id| id.strip_prefix(prefijo)?.parse().ok()).max().unwrap_or(0)
+}
+
 pub fn importar(carpeta: &Path, tipo: Tipo, apartado: &str, borrador: &Path) -> Result<Vec<String>, String> {
     let materia: Materia = leer(&carpeta.join("materia.json"))?;
     let pdfs: Vec<&String> =
@@ -792,7 +805,7 @@ pub fn importar(carpeta: &Path, tipo: Tipo, apartado: &str, borrador: &Path) -> 
             let archivo = carpeta.join("desarrollo.json");
             let mut banco: Vec<PreguntaDeDesarrollo> = leer_si_existe(&archivo)?.unwrap_or_default();
             let prefijo = format!("{apartado}-d");
-            let mut n = banco.iter().filter_map(|d| d.id.strip_prefix(&prefijo)?.parse::<u32>().ok()).max().unwrap_or(0);
+            let mut n = ultimo(banco.iter().map(|d| d.id.as_str()), &prefijo);
             let mut ids = Vec::new();
             for (i, (encabezado, lineas)) in bloques.iter().enumerate() {
                 let forma = encabezado.titulo();
@@ -827,10 +840,8 @@ pub fn importar(carpeta: &Path, tipo: Tipo, apartado: &str, borrador: &Path) -> 
         Tipo::Test => {
             let archivo = carpeta.join("preguntas.json");
             let mut banco: Vec<Pregunta> = leer(&archivo)?;
-            let siguiente = |prefijo: String| {
-                banco.iter().filter_map(|p| p.id.strip_prefix(&prefijo)?.parse::<u32>().ok()).max().unwrap_or(0)
-            };
-            let (mut normal, mut de_sigla) = (siguiente(format!("{apartado}-")), siguiente(format!("{apartado}-s")));
+            let ultimo = |prefijo: String| ultimo(banco.iter().map(|p| p.id.as_str()), &prefijo);
+            let (mut normal, mut de_sigla) = (ultimo(format!("{apartado}-")), ultimo(format!("{apartado}-s")));
             let (mut nuevas, mut errores) = (Vec::new(), Vec::new());
             for (encabezado, lineas) in &bloques {
                 if banco.iter().any(|b| b.concepto == encabezado.titulo()) {
@@ -1065,7 +1076,7 @@ mod tests {
         let (dir, materia) = carpeta();
         let materia = Materia { congelado: true, ..materia };
         assert!(comprobar(&[pregunta("rgpd-001")], None, &materia, &paginas_de(&materia, dir.path())).is_empty());
-        assert_eq!(cuentas(&[pregunta("rgpd-001")], None), ["rgpd-brecha-plazo: 1 pregunta, y no 3"]);
+        assert_eq!(cuentas(&[pregunta("rgpd-001")], None).mal, ["rgpd-brecha-plazo: 1 pregunta, y no 3"]);
     }
 
     #[test]
@@ -1125,13 +1136,15 @@ mod tests {
     }
 
     #[test]
-    fn un_apartado_sin_preguntas_acepta_conceptos_sin_preguntas_y_uno_con_preguntas_no() {
+    fn un_concepto_sin_preguntas_avisa_solo_en_un_apartado_con_preguntas() {
         let (preguntas, c) = con_conceptos();
         let (dir, materia) = carpeta();
         let lssi = [c.clone(), vec![concepto("lssi-cookies", "lssi", 4)]].concat();
         assert!(comprobar(&preguntas, Some(&lssi), &materia, &paginas_de(&materia, dir.path())).is_empty());
+        assert!(cuentas(&preguntas, Some(&lssi)).sin_preguntas.is_empty());
         let rgpd = [c.clone(), vec![concepto("rgpd-dpd", "rgpd", 4)]].concat();
-        un_error_con(&preguntas, &rgpd, "rgpd-dpd: 0 preguntas, y no 3");
+        assert!(comprobar(&preguntas, Some(&rgpd), &materia, &paginas_de(&materia, dir.path())).is_empty());
+        assert_eq!(cuentas(&preguntas, Some(&rgpd)).sin_preguntas, ["rgpd-dpd: 0 preguntas, y no 3"]);
         let sigla = [c, vec![concepto("sigla-rgpd", "rgpd", 4)]].concat();
         let con_sigla = [preguntas, vec![Pregunta { concepto: "sigla-rgpd".into(), ..pregunta("rgpd-004") }]].concat();
         assert!(comprobar(&con_sigla, Some(&sigla), &materia, &paginas_de(&materia, dir.path())).is_empty());

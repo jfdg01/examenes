@@ -71,13 +71,15 @@ impl Access {
         }
     }
 
-    pub(crate) async fn estudiante(&self, cabeceras: &HeaderMap) -> Result<String, Fallo> {
+    pub(crate) async fn estudiante(&self, cabeceras: &HeaderMap) -> Result<(String, String), Fallo> {
         let no = || Fallo::Estado(StatusCode::UNAUTHORIZED);
         let jwt = cabeceras.get("cf-access-jwt-assertion").and_then(|v| v.to_str().ok()).ok_or_else(no)?;
         let kid = jsonwebtoken::decode_header(jwt).map_err(|_| no())?.kid.ok_or_else(no)?;
         let clave = self.clave(&kid).await?.ok_or_else(no)?;
         let datos = jsonwebtoken::decode::<Claims>(jwt, &clave, &self.validacion).map_err(|_| no())?;
-        self.estudiantes.get(&datos.claims.email.to_lowercase()).cloned().ok_or(Fallo::SinEstudiante)
+        let email = datos.claims.email.to_lowercase();
+        let nombre = self.estudiantes.get(&email).cloned().ok_or(Fallo::SinEstudiante)?;
+        Ok((nombre, email))
     }
 
     async fn clave(&self, kid: &str) -> Result<Option<DecodingKey>, Fallo> {

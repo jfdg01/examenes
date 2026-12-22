@@ -44,7 +44,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           ultima=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
-          if [ -z "$ultima" ] || ! git diff --quiet "$ultima" HEAD -- app rust-toolchain.toml despliegue; then
+          if [ -z "$ultima" ] || ! git diff --quiet "$ultima" HEAD -- app rust-toolchain.toml despliegue docs/CONCEPTOS.md docs/TEST.md docs/DESARROLLO.md docs/FUENTES.md; then
             echo "publicar=1" >> "$GITHUB_OUTPUT"
           fi
       - run: cargo build --release -p servidor --target x86_64-unknown-linux-musl

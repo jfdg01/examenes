@@ -12,6 +12,8 @@ use nucleo::{Datos, Guardado, Materia, MateriaDeLaLista, Nota, Pregunta, Pregunt
 use tower_http::compression::CompressionLayer;
 
 mod acceso;
+mod conector;
+mod escritura;
 
 pub use acceso::{Access, leer_estudiantes};
 
@@ -54,23 +56,27 @@ type Cerrojo = tokio::sync::OwnedMutexGuard<()>;
 
 impl Carpetas {
     async fn cerrojo(&self, dir: &Estudiante, materia: &str) -> Cerrojo {
-        let mutex = self.cerrojos.lock().unwrap().entry(dir.0.join(materia)).or_default().clone();
+        let mutex = self.cerrojos.lock().unwrap().entry(dir.carpeta.join(materia)).or_default().clone();
         mutex.lock_owned().await
     }
 }
 
 // ADR-0015
-struct Estudiante(PathBuf);
+#[derive(Clone)]
+struct Estudiante {
+    carpeta: PathBuf,
+    email: String,
+}
 
 impl FromRequestParts<Arc<Carpetas>> for Estudiante {
     type Rejection = Fallo;
 
     async fn from_request_parts(partes: &mut axum::http::request::Parts, carpetas: &Arc<Carpetas>) -> Result<Self, Fallo> {
-        let nombre = match &carpetas.identidad {
-            Identidad::Fija(nombre) => nombre.clone(),
+        let (nombre, email) = match &carpetas.identidad {
+            Identidad::Fija(nombre) => (nombre.clone(), nombre.clone()),
             Identidad::Access(access) => access.estudiante(&partes.headers).await?,
         };
-        Ok(Estudiante(carpetas.raiz.join(nombre)))
+        Ok(Estudiante { carpeta: carpetas.raiz.join(nombre), email })
     }
 }
 
@@ -78,7 +84,9 @@ pub fn app(raiz: PathBuf, interfaz: Interfaz, identidad: Identidad) -> Router {
     if let Identidad::Fija(nombre) = &identidad {
         assert!(un_nombre(nombre), "`{nombre}` no es un nombre de carpeta");
     }
+    let carpetas = Arc::new(Carpetas { raiz, interfaz, identidad, cerrojos: Default::default() });
     Router::new()
+        .merge(conector::rutas(carpetas.clone()))
         .route("/salud", get(|| async { "ok" }))
         .route("/", get(la_interfaz))
         .route("/api/materias", get(materias))
@@ -99,7 +107,7 @@ pub fn app(raiz: PathBuf, interfaz: Interfaz, identidad: Identidad) -> Router {
             get(|e: Estudiante, Path((materia, archivo))| servir(e, materia, "pdfs", archivo, "application/pdf")),
         )
         .route("/assets/{*ruta}", get(asset))
-        .with_state(Arc::new(Carpetas { raiz, interfaz, identidad, cerrojos: Default::default() }))
+        .with_state(carpetas)
         .layer(CompressionLayer::new().gzip(true))
 }
 
@@ -114,7 +122,7 @@ async fn servir(dir: Estudiante, materia: String, carpeta: &str, archivo: String
     if !un_nombre(&archivo) {
         return Err(NO_ESTA);
     }
-    let bytes = tokio::fs::read(dir.0.join(&materia).join(carpeta).join(archivo)).await.map_err(|_| NO_ESTA)?;
+    let bytes = tokio::fs::read(dir.carpeta.join(&materia).join(carpeta).join(archivo)).await.map_err(|_| NO_ESTA)?;
     Ok(([(axum::http::header::CONTENT_TYPE, tipo)], bytes).into_response())
 }
 
@@ -122,7 +130,7 @@ async fn leer_materia(dir: &Estudiante, materia: &str) -> Result<Materia, Fallo>
     if !un_nombre(materia) {
         return Err(NO_ESTA);
     }
-    let texto = tokio::fs::read(dir.0.join(materia).join("materia.json")).await.map_err(|_| NO_ESTA)?;
+    let texto = tokio::fs::read(dir.carpeta.join(materia).join("materia.json")).await.map_err(|_| NO_ESTA)?;
     serde_json::from_slice(&texto).map_err(error_interno)
 }
 
@@ -133,7 +141,7 @@ fn clave_alfabetica(texto: &str) -> String {
 
 async fn materias(dir: Estudiante) -> Result<axum::Json<Vec<MateriaDeLaLista>>, Fallo> {
     let mut lista = Vec::new();
-    let mut entradas = match tokio::fs::read_dir(&dir.0).await {
+    let mut entradas = match tokio::fs::read_dir(&dir.carpeta).await {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(axum::Json(lista)),
         entradas => entradas.map_err(error_interno)?,
     };
@@ -202,35 +210,17 @@ async fn editar(
 ) -> Result<Response, Fallo> {
     leer_materia(&dir, &materia).await?;
     let _cerrojo = carpetas.cerrojo(&dir, &materia).await;
-    let datos = leer_materia(&dir, &materia).await?;
-    let carpeta = dir.0.join(&materia);
-    let mut preguntas: Vec<Pregunta> = leer_o(carpeta.join("preguntas.json"), Vec::new()).await?;
-    let q = preguntas.iter_mut().find(|q| q.id == nueva.id).ok_or(NO_ESTA)?;
+    let carpeta = dir.carpeta.join(&materia);
+    let antes = escritura::leer_el_banco(&_cerrojo, &carpeta).await?;
+    let mut despues = antes.clone();
+    let q = despues.preguntas.iter_mut().find(|q| q.id == nueva.id).ok_or(NO_ESTA)?;
     if (&q.concepto, &q.apartado, q.distractores.len()) != (&nueva.concepto, &nueva.apartado, nueva.distractores.len()) {
         let informe = banco::Informe { errores: vec!["solo cambian los textos".into()], avisos: Vec::new() };
         return Err(Fallo::Banco(informe));
     }
     *q = nueva;
-    let conceptos = leer_si_existe(carpeta.join("conceptos.json")).await?;
-    let banco = banco::Banco {
-        materia: datos,
-        conceptos: if conceptos.is_empty() { None } else { Some(serde_json::from_slice(&conceptos).map_err(error_interno)?) },
-        desarrollo: leer_o(carpeta.join("desarrollo.json"), Vec::new()).await?,
-        preguntas,
-    };
-    let (banco, informe, carpeta) = tokio::task::spawn_blocking(move || {
-        let informe = banco::examinar_en(&carpeta, &banco);
-        (banco, informe, carpeta)
-    })
-    .await
-    .map_err(error_interno)?;
-    let informe = informe.map_err(error_interno)?;
-    if !informe.errores.is_empty() {
-        return Err(Fallo::Banco(informe));
-    }
-    let texto = serde_json::to_string_pretty(&banco.preguntas).map_err(error_interno)? + "\n";
-    escribir(carpeta.join("preguntas.json"), texto).await?;
-    Ok(axum::Json(informe).into_response())
+    let informes = escritura::guardar(&_cerrojo, &dir, &carpeta, "web", antes, despues).await?;
+    Ok(axum::Json(informes.despues).into_response())
 }
 
 pub fn comprobar(raiz: &std::path::Path) -> bool {
@@ -326,7 +316,7 @@ async fn leer_historial<T: serde::de::DeserializeOwned>(
     materia: &str,
     archivo: &str,
 ) -> Result<Vec<T>, Fallo> {
-    let texto = leer_si_existe(dir.0.join(materia).join(archivo)).await?;
+    let texto = leer_si_existe(dir.carpeta.join(materia).join(archivo)).await?;
     nucleo::lineas_enteras(&texto).map(|linea| serde_json::from_slice(linea).map_err(error_interno)).collect()
 }
 
@@ -334,9 +324,9 @@ async fn leer_historial<T: serde::de::DeserializeOwned>(
 async fn inicio(State(carpetas): Estado, dir: Estudiante, Path(materia): Path<String>) -> Result<axum::Json<Datos>, Fallo> {
     let datos = leer_materia(&dir, &materia).await?;
     let _cerrojo = carpetas.cerrojo(&dir, &materia).await;
-    let conceptos = leer_o(dir.0.join(&materia).join("conceptos.json"), Vec::new()).await?;
-    let banco = leer_o(dir.0.join(&materia).join("preguntas.json"), Vec::new()).await?;
-    let desarrollo: Vec<PreguntaDeDesarrollo> = leer_o(dir.0.join(&materia).join("desarrollo.json"), Vec::new()).await?;
+    let conceptos = leer_o(dir.carpeta.join(&materia).join("conceptos.json"), Vec::new()).await?;
+    let banco = leer_o(dir.carpeta.join(&materia).join("preguntas.json"), Vec::new()).await?;
+    let desarrollo: Vec<PreguntaDeDesarrollo> = leer_o(dir.carpeta.join(&materia).join("desarrollo.json"), Vec::new()).await?;
     let historial = leer_historial(&_cerrojo, &dir, &materia, "respuestas.jsonl").await?;
     let historial_de_desarrollo = leer_historial(&_cerrojo, &dir, &materia, "desarrollo.jsonl").await?;
     Ok(axum::Json(Datos { materia: datos, banco, conceptos, desarrollo, historial, historial_de_desarrollo }))
@@ -388,15 +378,18 @@ async fn anadir<T: serde::Serialize, K: std::hash::Hash + Eq>(
         }
     }
     if !texto.is_empty() {
-        use tokio::io::AsyncWriteExt;
-        let ruta = dir.0.join(materia).join(archivo);
-        let largo = nucleo::largo_entero(&leer_si_existe(ruta.clone()).await?);
-        let mut f = tokio::fs::OpenOptions::new().create(true).append(true).open(ruta).await.map_err(error_interno)?;
-        f.set_len(largo as u64).await.map_err(error_interno)?;
-        f.write_all(texto.as_bytes()).await.map_err(error_interno)?;
-        f.flush().await.map_err(error_interno)?;
+        anadir_lineas(&dir.carpeta.join(materia).join(archivo), &texto).await?;
     }
     Ok(StatusCode::NO_CONTENT)
+}
+
+async fn anadir_lineas(ruta: &std::path::Path, texto: &str) -> Result<(), Fallo> {
+    use tokio::io::AsyncWriteExt;
+    let largo = nucleo::largo_entero(&leer_si_existe(ruta.to_path_buf()).await?);
+    let mut f = tokio::fs::OpenOptions::new().create(true).append(true).open(ruta).await.map_err(error_interno)?;
+    f.set_len(largo as u64).await.map_err(error_interno)?;
+    f.write_all(texto.as_bytes()).await.map_err(error_interno)?;
+    f.flush().await.map_err(error_interno)
 }
 
 async fn leer_guardado(ruta: PathBuf) -> Result<Guardado, Fallo> {
@@ -410,7 +403,7 @@ async fn leer_ronda(
 ) -> Result<axum::Json<Guardado>, Fallo> {
     leer_materia(&dir, &materia).await?;
     let _cerrojo = carpetas.cerrojo(&dir, &materia).await;
-    leer_guardado(dir.0.join(&materia).join("ronda.json")).await.map(axum::Json)
+    leer_guardado(dir.carpeta.join(&materia).join("ronda.json")).await.map(axum::Json)
 }
 
 async fn guardar_ronda(
@@ -420,7 +413,7 @@ async fn guardar_ronda(
     axum::Json(guardado): axum::Json<Guardado>,
 ) -> Result<StatusCode, Fallo> {
     leer_materia(&dir, &materia).await?;
-    let ruta = dir.0.join(&materia).join("ronda.json");
+    let ruta = dir.carpeta.join(&materia).join("ronda.json");
     let _cerrojo = carpetas.cerrojo(&dir, &materia).await;
     let gana = nucleo::gana(leer_guardado(ruta.clone()).await?, guardado);
     let texto = serde_json::to_vec(&gana).map_err(error_interno)?;
@@ -433,7 +426,7 @@ type Notas = std::collections::BTreeMap<String, String>;
 async fn leer_notas(State(carpetas): Estado, dir: Estudiante, Path(materia): Path<String>) -> Result<axum::Json<Notas>, Fallo> {
     leer_materia(&dir, &materia).await?;
     let _cerrojo = carpetas.cerrojo(&dir, &materia).await;
-    leer_o(dir.0.join(&materia).join("notas.json"), Notas::new()).await.map(axum::Json)
+    leer_o(dir.carpeta.join(&materia).join("notas.json"), Notas::new()).await.map(axum::Json)
 }
 
 async fn anotar(
@@ -443,7 +436,7 @@ async fn anotar(
     axum::Json(nota): axum::Json<Nota>,
 ) -> Result<StatusCode, Fallo> {
     leer_materia(&dir, &materia).await?;
-    let ruta = dir.0.join(&materia).join("notas.json");
+    let ruta = dir.carpeta.join(&materia).join("notas.json");
     let _cerrojo = carpetas.cerrojo(&dir, &materia).await;
     let mut notas = leer_o(ruta.clone(), Notas::new()).await?;
     if nota.texto.trim().is_empty() {
