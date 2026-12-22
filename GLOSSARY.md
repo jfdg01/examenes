@@ -64,11 +64,13 @@ Una app para practicar exámenes, con un banco de preguntas de test y de desarro
 
 ## La práctica
 
-**Ronda**: Una serie de preguntas de principio a fin: una sesión de test, una sesión de desarrollo o un simulacro.
+**Ronda**: Una serie de preguntas de principio a fin: una sesión de test, una sesión de desarrollo, un repaso o un simulacro.
 
-**Sesión de test**: Una ronda de 12 preguntas de test, como mucho una por concepto de la selección: primero las falladas, y después las vencidas, de la menor probabilidad de acierto a la mayor. _Evita_: repaso, bloque
+**Sesión de test**: Una ronda de 12 preguntas de test, como mucho una por concepto de la selección: primero las falladas, y después las vencidas, de la menor probabilidad de acierto a la mayor. _Evita_: bloque
 
 **Sesión de desarrollo**: Una ronda de 4 preguntas de desarrollo de la selección: primero las falladas, y después las vencidas.
+
+**Repaso**: Una ronda con las falladas de test de la selección, en la que una pregunta vuelve hasta que la aciertas dos veces seguidas. _Evita_: sesión de falladas
 
 **Simulacro**: Una ronda con el formato del examen de su materia: sus preguntas de test y de desarrollo al azar de la selección, y su tiempo.
 

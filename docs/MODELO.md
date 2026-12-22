@@ -18,8 +18,8 @@ Una pregunta vista y no vencida está en **sabes**. La barra del camino, la tarj
 
 ## La ronda
 
-- Del **inicio**, una ronda empieza como una sesión o como un simulacro.
-- El inicio tiene una casilla por tema, y una por apartado en un tema con varios. La **selección** son los pares (tema, apartado) marcados. La sesión, el simulacro y la tarjeta usan solo sus preguntas, y el inicio dice "Solo se muestran 3 de 5 temas". Sin nada marcado, los botones no empiezan. Cada casilla dice cuántas de sus preguntas sabes, como "30/100 preguntas · 1/3 desarrollo", y cada tema lleva un enlace a su PDF. Una pregunta de desarrollo está en sabes con la misma regla que una de test, y solo cuenta en su línea propia: la tarjeta de la nota es solo del test. Los apartados de un tema empiezan plegados, y la tarjeta de los temas se pliega entera y lo recuerda, porque una materia con muchos apartados llena la pantalla.
+- Del **inicio**, una ronda empieza como una sesión, un repaso o un simulacro.
+- El inicio tiene una casilla por tema, y una por apartado en un tema con varios. La **selección** son los pares (tema, apartado) marcados. Las rondas y la tarjeta usan solo sus preguntas, y el inicio dice "Solo se muestran 3 de 5 temas". Sin nada marcado, los botones no empiezan. Cada casilla dice cuántas de sus preguntas sabes, como "30/100 preguntas · 1/3 desarrollo", y cada tema lleva un enlace a su PDF. Una pregunta de desarrollo está en sabes con la misma regla que una de test, y solo cuenta en su línea propia: la tarjeta de la nota es solo del test. Los apartados de un tema empiezan plegados, y la tarjeta de los temas se pliega entera y lo recuerda, porque una materia con muchos apartados llena la pantalla.
 - Cada pregunta pasa de **sin contestar** a **contestada**, y la pantalla muestra la solución. El botón en blanco da un Again: así una pregunta que no sabes no cuenta como un acierto al azar. En la sesión dice "No la sé", porque "En blanco" parece no puntuar. En el simulacro dice "En blanco", como la regla del examen. El simulacro añade el reloj, y solo marca la opción elegida hasta el final.
 - Una respuesta de la sesión entra en el historial al contestar, y no cambia. Una respuesta del simulacro cambia hasta el final, como en el papel, y entra en el historial al terminar o al abandonar. Así el historial guarda solo la respuesta final.
 - La cuadrícula lleva a cualquier pregunta de la ronda, y una pregunta saltada espera su respuesta.
@@ -40,9 +40,15 @@ La sesión lleva como mucho una pregunta por concepto, porque una hermana (otra 
 4. Las preguntas de los conceptos sin ver.
 5. Las preguntas no vencidas, de la menor probabilidad de acierto a la mayor.
 
-Un concepto con una fallada y una vencida entra con la fallada, y la vencida espera a la sesión siguiente. Un fallo dentro de una sesión no vuelve en la misma sesión, y abre la sesión siguiente.
+Un concepto con una fallada y una vencida entra con la fallada, y la vencida espera a la sesión siguiente. Un fallo dentro de una sesión no vuelve en la misma sesión, y abre la sesión siguiente: el repaso es la ronda que insiste.
 
 Dentro de un grupo, el azar rompe los empates. Las 12 preguntas salen en un orden al azar, y las opciones de cada una también. El azar sale de una semilla, y la misma semilla da el mismo orden.
+
+## El repaso
+
+El repaso lleva todas las falladas de test, sin tope: primero los fallos, y después las preguntas en blanco. Una pregunta vuelve tres puestos después, para que la memoria de la pantalla anterior no dé la respuesta. Sale del repaso con dos aciertos seguidos, y un fallo pone la cuenta a cero. La última de la cola sale con un acierto, porque ya no hay otra que la separe.
+
+Desde el final de un simulacro, el repaso lleva solo las falladas de ese simulacro.
 
 ## El simulacro
 
