@@ -9,6 +9,7 @@ pub mod wasm;
 #[serde(deny_unknown_fields)]
 pub struct Materia {
     pub titulo: String,
+    #[tsify(type = "ExamenEscrito")]
     pub examen: Examen,
     pub retencion: f64,
     pub pdfs: std::collections::BTreeMap<String, Tema>,
@@ -21,15 +22,74 @@ pub struct Materia {
     pub congelado: bool,
 }
 
-#[derive(Deserialize, Serialize, Tsify, Clone, Copy, PartialEq, Debug)]
-#[serde(deny_unknown_fields)]
+#[derive(Deserialize, Serialize, Clone, Copy, PartialEq, Debug)]
+#[serde(try_from = "ExamenEscrito", into = "ExamenEscrito")]
 pub struct Examen {
+    pub opciones: u32,
+    pub prueba: Option<Prueba>,
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct Prueba {
     pub preguntas_test: u32,
     pub preguntas_desarrollo: u32,
-    pub opciones: u32,
     pub minutos: u32,
     pub penalizacion: f64,
     pub pesos: Pesos,
+}
+
+#[derive(Deserialize, Serialize, Tsify)]
+#[serde(deny_unknown_fields)]
+pub struct ExamenEscrito {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    preguntas_test: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    preguntas_desarrollo: Option<u32>,
+    opciones: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    minutos: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    penalizacion: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pesos: Option<Pesos>,
+}
+
+impl TryFrom<ExamenEscrito> for Examen {
+    type Error = String;
+
+    fn try_from(e: ExamenEscrito) -> Result<Examen, String> {
+        let faltan: Vec<&str> = [
+            ("preguntas_test", e.preguntas_test.is_none()),
+            ("preguntas_desarrollo", e.preguntas_desarrollo.is_none()),
+            ("minutos", e.minutos.is_none()),
+            ("penalizacion", e.penalizacion.is_none()),
+            ("pesos", e.pesos.is_none()),
+        ]
+        .into_iter()
+        .filter_map(|(campo, falta)| falta.then_some(campo))
+        .collect();
+        let prueba = match (e.preguntas_test, e.preguntas_desarrollo, e.minutos, e.penalizacion, e.pesos) {
+            (Some(preguntas_test), Some(preguntas_desarrollo), Some(minutos), Some(penalizacion), Some(pesos)) => {
+                Some(Prueba { preguntas_test, preguntas_desarrollo, minutos, penalizacion, pesos })
+            }
+            (None, None, None, None, None) => None,
+            _ => return Err(format!("al examen le falta `{}`: lleva todos sus campos, o solo `opciones`", faltan.join("`, `"))),
+        };
+        Ok(Examen { opciones: e.opciones, prueba })
+    }
+}
+
+impl From<Examen> for ExamenEscrito {
+    fn from(e: Examen) -> ExamenEscrito {
+        ExamenEscrito {
+            preguntas_test: e.prueba.map(|p| p.preguntas_test),
+            preguntas_desarrollo: e.prueba.map(|p| p.preguntas_desarrollo),
+            opciones: e.opciones,
+            minutos: e.prueba.map(|p| p.minutos),
+            penalizacion: e.prueba.map(|p| p.penalizacion),
+            pesos: e.prueba.map(|p| p.pesos),
+        }
+    }
 }
 
 #[derive(Deserialize, Serialize, Tsify, Clone, Copy, PartialEq, Debug)]
@@ -293,8 +353,17 @@ fn recorrer<'a>(
 #[derive(Serialize, Tsify, PartialEq, Debug)]
 #[serde(tag = "estado")]
 pub enum Inicio {
-    BancoVacio { titulo: String },
-    Listo { titulo: String, sesion: u32, simulacro: u32, tarjeta: Tarjeta, temas: Vec<TemaDelInicio>, parte: Option<String> },
+    BancoVacio {
+        titulo: String,
+    },
+    Listo {
+        titulo: String,
+        sesion: u32,
+        simulacro: Option<u32>,
+        tarjeta: Tarjeta,
+        temas: Vec<TemaDelInicio>,
+        parte: Option<String>,
+    },
 }
 
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
@@ -393,7 +462,7 @@ pub fn inicio(
     let banco = de_la_seleccion(materia, banco, conceptos, seleccion);
     let tarjeta = tarjeta(materia, &banco, historial, objetivo, ahora);
     let sesion = distintos(&banco).min(TAMANO_SESION as u32);
-    let simulacro = materia.examen.preguntas_test.min(banco.len() as u32);
+    let simulacro = materia.examen.prueba.map(|p| p.preguntas_test.min(banco.len() as u32));
     Inicio::Listo { titulo, sesion, simulacro, tarjeta, temas, parte }
 }
 
@@ -562,14 +631,15 @@ pub struct Simulacro {
     pub preguntas: Vec<PreguntaDeSesion>,
 }
 
-pub fn simulacro(d: &Datos, ahora: i64, azar: &mut Azar) -> Simulacro {
+pub fn simulacro(d: &Datos, ahora: i64, azar: &mut Azar) -> Option<Simulacro> {
     let materia = &d.materia;
+    let prueba = materia.examen.prueba?;
     let desarrollo = desarrollo::al_azar(
         materia,
         &d.desarrollo,
         &d.conceptos,
         &d.historial_de_desarrollo,
-        materia.examen.preguntas_desarrollo as usize,
+        prueba.preguntas_desarrollo as usize,
         ahora,
         azar,
     );
@@ -580,14 +650,14 @@ pub fn simulacro(d: &Datos, ahora: i64, azar: &mut Azar) -> Simulacro {
     let (mut elegidas, hermanas): (Vec<&Pregunta>, Vec<&Pregunta>) =
         barajado.into_iter().partition(|q| usados.insert(q.concepto.as_str()));
     elegidas.extend(hermanas);
-    elegidas.truncate(materia.examen.preguntas_test as usize);
+    elegidas.truncate(prueba.preguntas_test as usize);
     azar.barajar(&mut elegidas);
     let paginas = Paginas::new(materia, &d.conceptos);
-    Simulacro {
-        segundos: materia.examen.minutos.saturating_mul(60),
+    Some(Simulacro {
+        segundos: prueba.minutos.saturating_mul(60),
         desarrollo,
         preguntas: elegidas.into_iter().map(|q| de_la_ronda(materia, &paginas, q, &estado, ahora, azar)).collect(),
-    }
+    })
 }
 
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq, Debug)]
@@ -644,7 +714,7 @@ pub struct RondaAMedias {
 
 pub fn restaurar(d: &Datos, guardado: &Guardado, ahora: i64, azar: &mut Azar) -> Option<RondaAMedias> {
     let r = guardado.ronda.as_ref()?;
-    if r.desarrollo.is_some() && !r.simulacro {
+    if (r.desarrollo.is_some() && !r.simulacro) || (r.simulacro && d.materia.examen.prueba.is_none()) {
         return None;
     }
     let estado = estados(&d.banco, &d.historial);
@@ -710,17 +780,14 @@ fn decimal(x: f64) -> String {
     x.trim_end_matches('0').trim_end_matches('.').replace('.', ",")
 }
 
-pub fn nota_del_simulacro(cierre: &Cierre, materia: &Materia) -> NotaDelSimulacro {
+pub fn nota_del_simulacro(cierre: &Cierre, prueba: &Prueba) -> NotaDelSimulacro {
     let cuenta = |r| cierre.resultados.iter().filter(|&&x| x == r).count() as u32;
     let (aciertos, fallos) = (cuenta(Resultado::Acierto), cuenta(Resultado::Fallo));
-    let peso_del_test = if cierre.desarrollo.is_empty() {
-        materia.examen.pesos.test + materia.examen.pesos.desarrollo
-    } else {
-        materia.examen.pesos.test
-    };
-    let test = (aciertos as f64 - materia.examen.penalizacion * fallos as f64) / cierre.preguntas.max(1) as f64 * peso_del_test;
+    let peso_del_test =
+        if cierre.desarrollo.is_empty() { prueba.pesos.test + prueba.pesos.desarrollo } else { prueba.pesos.test };
+    let test = (aciertos as f64 - prueba.penalizacion * fallos as f64) / cierre.preguntas.max(1) as f64 * peso_del_test;
     let desarrollo = (!cierre.desarrollo.is_empty()).then(|| {
-        let por_pregunta = materia.examen.pesos.desarrollo / cierre.desarrollo.len() as f64;
+        let por_pregunta = prueba.pesos.desarrollo / cierre.desarrollo.len() as f64;
         cierre
             .desarrollo
             .iter()
@@ -738,11 +805,9 @@ pub fn nota_del_simulacro(cierre: &Cierre, materia: &Materia) -> NotaDelSimulacr
         fallos,
         en_blanco: cierre.preguntas.saturating_sub(aciertos + fallos),
         test: Parte { nota: Some(decimal(test)), sobre: decimal(peso_del_test) },
-        desarrollo: desarrollo.map(|d| Parte { nota: d.map(decimal), sobre: decimal(materia.examen.pesos.desarrollo) }),
-        total: desarrollo.map(|d| Parte {
-            nota: d.map(|d| decimal(test + d)),
-            sobre: decimal(materia.examen.pesos.test + materia.examen.pesos.desarrollo),
-        }),
+        desarrollo: desarrollo.map(|d| Parte { nota: d.map(decimal), sobre: decimal(prueba.pesos.desarrollo) }),
+        total: desarrollo
+            .map(|d| Parte { nota: d.map(|d| decimal(test + d)), sobre: decimal(prueba.pesos.test + prueba.pesos.desarrollo) }),
     }
 }
 
@@ -751,6 +816,11 @@ pub struct Tarjeta {
     pub sabes: u32,
     pub no_sabes: u32,
     pub sin_ver: u32,
+    pub pronostico: Option<Pronostico>,
+}
+
+#[derive(Serialize, Tsify, PartialEq, Debug)]
+pub struct Pronostico {
     pub hoy: u32,
     pub meta: u32,
     pub sesiones: String,
@@ -758,38 +828,41 @@ pub struct Tarjeta {
 
 pub fn tarjeta(materia: &Materia, banco: &[Pregunta], historial: &[Respuesta], objetivo: f64, ahora: i64) -> Tarjeta {
     let (sabes, no_sabes, sin_ver) = cuenta(materia, banco, historial, ahora);
-    let n = sabes + no_sabes + sin_ver;
-    let total = n.max(1) as f64;
-    let tasa = acierto_en_lo_que_no_sabes(materia, banco, historial, no_sabes, sin_ver);
-    let p = |s: u32, acierto| probabilidad(s as f64 / total, acierto, objetivo, materia);
-    let mut meta = sabes;
-    while meta < n && p(meta, None).max(p(meta, Some(tasa))) < META {
-        meta += 1;
+    let pronostico = materia.examen.prueba.map(|prueba| {
+        let n = sabes + no_sabes + sin_ver;
+        let total = n.max(1) as f64;
+        let tasa = acierto_en_lo_que_no_sabes(materia, banco, historial, no_sabes, sin_ver);
+        let p = |s: u32, acierto| probabilidad(s as f64 / total, acierto, objetivo, &prueba);
+        let mut meta = sabes;
+        while meta < n && p(meta, None).max(p(meta, Some(tasa))) < META {
+            meta += 1;
+        }
+        let hoy = p(sabes, None).max(p(sabes, Some(tasa)));
+        Pronostico {
+            hoy: (100.0 * hoy).round() as u32,
+            meta,
+            sesiones: sesiones(materia, banco, historial, sabes, meta - sabes, ahora),
+        }
+    });
+    Tarjeta { sabes, no_sabes, sin_ver, pronostico }
+}
+
+fn sesiones(materia: &Materia, banco: &[Pregunta], historial: &[Respuesta], sabes: u32, faltan: u32, ahora: i64) -> String {
+    if faltan == 0 {
+        return "✓".into();
     }
-    let faltan = meta - sabes;
     let mut ordenado = historial.to_vec();
     ordenado.sort_by_key(|r| r.ts);
     let antes = cuenta(materia, banco, &ordenado[..ordenado.len().saturating_sub(VENTANA)], ahora).0;
     let sesiones_de_la_ventana =
         if historial.is_empty() { 1.0 } else { historial.len().min(VENTANA) as f64 / TAMANO_SESION as f64 };
     let ritmo = (sabes as f64 - antes as f64) / sesiones_de_la_ventana;
-    let hoy = p(sabes, None).max(p(sabes, Some(tasa)));
-    Tarjeta {
-        sabes,
-        no_sabes,
-        sin_ver,
-        hoy: (100.0 * hoy).round() as u32,
-        meta,
-        sesiones: if faltan == 0 {
-            "✓".into()
-        } else if ritmo > 0.0 {
-            match (faltan as f64 / ritmo).ceil() {
-                1.0 => "≈1 sesión".into(),
-                n => format!("≈{n} sesiones"),
-            }
-        } else {
-            "? sesiones".into()
-        },
+    if ritmo <= 0.0 {
+        return "? sesiones".into();
+    }
+    match (faltan as f64 / ritmo).ceil() {
+        1.0 => "≈1 sesión".into(),
+        n => format!("≈{n} sesiones"),
     }
 }
 
@@ -827,8 +900,8 @@ fn binomial(n: u32, k: u32, p: f64) -> f64 {
     c * p.powi(k as i32) * (1.0 - p).powi((n - k) as i32)
 }
 
-fn probabilidad(sabes: f64, acierto: Option<f64>, objetivo: f64, materia: &Materia) -> f64 {
-    let n = materia.examen.preguntas_test;
+fn probabilidad(sabes: f64, acierto: Option<f64>, objetivo: f64, prueba: &Prueba) -> f64 {
+    let n = prueba.preguntas_test;
     let netos = objetivo * n as f64 / 10.0;
     let mut total = 0.0;
     for k in 0..=n {
@@ -838,7 +911,7 @@ fn probabilidad(sabes: f64, acierto: Option<f64>, objetivo: f64, materia: &Mater
             None => {}
             Some(p) => {
                 for a in 0..=resto {
-                    if (k + a) as f64 - materia.examen.penalizacion * (resto - a) as f64 >= netos {
+                    if (k + a) as f64 - prueba.penalizacion * (resto - a) as f64 >= netos {
                         total += binomial(n, k, sabes) * binomial(resto, a, p);
                     }
                 }
@@ -889,16 +962,17 @@ mod tests {
         assert_eq!(lineas_enteras(b"{\"c").count(), 0);
     }
 
+    const PRUEBA: Prueba = Prueba {
+        preguntas_test: 20,
+        preguntas_desarrollo: 0,
+        minutos: 25,
+        penalizacion: 0.25,
+        pesos: Pesos { test: 10.0, desarrollo: 0.0 },
+    };
+
     const LN: Materia = Materia {
         titulo: String::new(),
-        examen: Examen {
-            preguntas_test: 20,
-            preguntas_desarrollo: 0,
-            opciones: 4,
-            minutos: 25,
-            penalizacion: 0.25,
-            pesos: Pesos { test: 10.0, desarrollo: 0.0 },
-        },
+        examen: Examen { opciones: 4, prueba: Some(PRUEBA) },
         retencion: 0.9,
         pdfs: std::collections::BTreeMap::new(),
         sin_pregunta: std::collections::BTreeMap::new(),
@@ -929,14 +1003,14 @@ mod tests {
 
     #[test]
     fn la_probabilidad_de_una_nota_cuenta_los_aciertos_menos_la_penalizacion_de_los_fallos() {
-        cerca(probabilidad(1.0, None, 5.0, &LN), 1.0);
-        cerca(probabilidad(0.0, None, 5.0, &LN), 0.0);
-        cerca(probabilidad(0.5, None, 5.0, &LN), 0.5880985260009766);
-        cerca(probabilidad(0.5, Some(0.25), 5.0, &LN), 0.6828711582842681);
-        cerca(probabilidad(0.0, Some(0.25), 5.0, &LN), 0.000935391579332645);
-        cerca(probabilidad(0.5, None, 7.5, &LN), 0.020694732666015625);
-        cerca(probabilidad(0.5, Some(0.25), 7.5, &LN), 0.07904140886862707);
-        cerca(probabilidad(0.9, Some(0.25), 10.0, &LN), 0.21029776386659405);
+        cerca(probabilidad(1.0, None, 5.0, &PRUEBA), 1.0);
+        cerca(probabilidad(0.0, None, 5.0, &PRUEBA), 0.0);
+        cerca(probabilidad(0.5, None, 5.0, &PRUEBA), 0.5880985260009766);
+        cerca(probabilidad(0.5, Some(0.25), 5.0, &PRUEBA), 0.6828711582842681);
+        cerca(probabilidad(0.0, Some(0.25), 5.0, &PRUEBA), 0.000935391579332645);
+        cerca(probabilidad(0.5, None, 7.5, &PRUEBA), 0.020694732666015625);
+        cerca(probabilidad(0.5, Some(0.25), 7.5, &PRUEBA), 0.07904140886862707);
+        cerca(probabilidad(0.9, Some(0.25), 10.0, &PRUEBA), 0.21029776386659405);
     }
 
     #[test]
@@ -949,45 +1023,45 @@ mod tests {
     fn la_tarjeta_sigue_la_forma_de_contestar_lo_que_no_sabes_con_la_probabilidad_mas_alta() {
         let respuestas: Vec<_> = (0..10).map(|i| (i, true)).chain((10..20).map(|i| (i, false))).collect();
         let t = tarjeta(&LN, &banco_de(20), &historial_de(&respuestas), 5.0, TRAS);
-        assert_eq!(t.hoy, 68);
+        assert_eq!(t.pronostico.as_ref().unwrap().hoy, 68);
     }
 
     #[test]
     fn el_camino_cuenta_las_preguntas_para_un_95_y_las_sesiones_salen_del_ritmo() {
         let h = historial_de(&[(0, true), (1, true), (2, true), (3, true)]);
         let t = tarjeta(&LN, &banco_de(20), &h, 10.0, TRAS);
-        assert_eq!((t.sabes, t.meta), (4, 20));
-        assert_eq!(t.sesiones, "≈2 sesiones");
+        assert_eq!((t.sabes, t.pronostico.as_ref().unwrap().meta), (4, 20));
+        assert_eq!(t.pronostico.as_ref().unwrap().sesiones, "≈2 sesiones");
     }
 
     #[test]
     fn una_sola_sesion_va_en_singular() {
         let respuestas: Vec<_> = (0..19).map(|i| (i, true)).collect();
         let t = tarjeta(&LN, &banco_de(20), &historial_de(&respuestas), 10.0, TRAS);
-        assert_eq!(t.sesiones, "≈1 sesión");
+        assert_eq!(t.pronostico.as_ref().unwrap().sesiones, "≈1 sesión");
     }
 
     #[test]
     fn el_ritmo_cuenta_solo_las_60_ultimas_respuestas() {
         let respuestas: Vec<_> = (0..50).map(|i| (i, true)).chain((0..50).map(|_| (0, true))).collect();
         let t = tarjeta(&LN, &banco_de(100), &historial_de(&respuestas), 10.0, TRAS);
-        assert_eq!((t.sabes, t.meta), (50, 100));
-        assert_eq!(t.sesiones, "≈25 sesiones");
+        assert_eq!((t.sabes, t.pronostico.as_ref().unwrap().meta), (50, 100));
+        assert_eq!(t.pronostico.as_ref().unwrap().sesiones, "≈25 sesiones");
     }
 
     #[test]
     fn con_un_95_hoy_no_faltan_preguntas_ni_sesiones() {
         let respuestas: Vec<_> = (0..20).map(|i| (i, true)).collect();
         let t = tarjeta(&LN, &banco_de(20), &historial_de(&respuestas), 5.0, TRAS);
-        assert_eq!((t.sabes, t.meta, t.hoy), (20, 20, 100));
-        assert_eq!(t.sesiones, "✓");
+        assert_eq!((t.sabes, t.pronostico.as_ref().unwrap().meta, t.pronostico.as_ref().unwrap().hoy), (20, 20, 100));
+        assert_eq!(t.pronostico.as_ref().unwrap().sesiones, "✓");
     }
 
     #[test]
     fn sin_ritmo_las_sesiones_no_se_pueden_calcular() {
         let t = tarjeta(&LN, &banco_de(20), &historial_de(&[(0, false)]), 10.0, TRAS);
-        assert_eq!((t.sabes, t.meta), (0, 20));
-        assert_eq!(t.sesiones, "? sesiones");
+        assert_eq!((t.sabes, t.pronostico.as_ref().unwrap().meta), (0, 20));
+        assert_eq!(t.pronostico.as_ref().unwrap().sesiones, "? sesiones");
     }
 
     #[test]
@@ -1002,16 +1076,15 @@ mod tests {
 
     #[test]
     fn una_duda_sin_historial_acierta_a_ciegas_con_las_opciones_del_examen() {
-        let asn =
-            Materia { examen: Examen { preguntas_test: 35, opciones: 3, minutos: 45, penalizacion: 0.0, ..LN.examen }, ..LN };
+        let asn = Materia { examen: Examen { opciones: 3, ..LN.examen }, ..LN };
         cerca(acierto_en_lo_que_no_sabes(&asn, &[], &[], 0, 20), 1.0 / 3.0);
     }
 
     #[test]
     fn la_tarjeta_sin_historial_no_tiene_ritmo() {
         let t = tarjeta(&LN, &banco_de(20), &[], 5.0, TRAS);
-        assert_eq!((t.sabes, t.no_sabes, t.sin_ver, t.hoy), (0, 0, 20, 0));
-        assert_eq!(t.sesiones, "? sesiones");
+        assert_eq!((t.sabes, t.no_sabes, t.sin_ver, t.pronostico.as_ref().unwrap().hoy), (0, 0, 20, 0));
+        assert_eq!(t.pronostico.as_ref().unwrap().sesiones, "? sesiones");
     }
 
     pub(crate) fn datos(banco: &[Pregunta], historial: &[Respuesta]) -> Datos {
@@ -1025,12 +1098,54 @@ mod tests {
         }
     }
 
+    #[test]
+    fn un_examen_lleva_todos_sus_campos_o_solo_las_opciones() {
+        let leer = |t: &str| serde_json::from_str::<Examen>(t).map_err(|e| e.to_string());
+        let completo = serde_json::to_string(&LN.examen).unwrap();
+        assert_eq!(leer(&completo), Ok(LN.examen));
+        assert_eq!(leer(r#"{"opciones":3}"#), Ok(Examen { opciones: 3, prueba: None }));
+        assert_eq!(serde_json::to_string(&Examen { opciones: 3, prueba: None }).unwrap(), r#"{"opciones":3}"#);
+        assert!(
+            leer(r#"{"opciones":3,"minutos":20,"penalizacion":0,"preguntas_test":9}"#)
+                .unwrap_err()
+                .contains("le falta `preguntas_desarrollo`, `pesos`")
+        );
+    }
+
+    #[test]
+    fn una_materia_sin_examen_no_tiene_pronostico_ni_simulacro() {
+        let mut d = datos(&banco_de(20), &historial_de(&[(0, true), (1, false)]));
+        d.materia.examen.prueba = None;
+        let Inicio::Listo { sesion, simulacro, tarjeta, .. } = inicio(&d.materia, &d.banco, &[], &d.historial, None, 5.0, TRAS)
+        else {
+            panic!()
+        };
+        assert_eq!((sesion, simulacro), (12, None));
+        assert_eq!(tarjeta, Tarjeta { sabes: 1, no_sabes: 1, sin_ver: 18, pronostico: None });
+        assert!(super::simulacro(&d, TRAS, &mut Azar::new(1)).is_none());
+        let mut ronda = RondaGuardada {
+            ids: vec!["q0".into()],
+            resultados: vec![None],
+            respuestas: vec![],
+            simulacro: true,
+            limite: Some(0),
+            desarrollo: None,
+        };
+        let restaurada = |r: &RondaGuardada| {
+            let g = Guardado { guardada: Timestamp::UNIX_EPOCH, ronda: Some(r.clone()), seleccion: None };
+            restaurar(&d, &g, TRAS, &mut Azar::new(1)).is_some()
+        };
+        assert!(!restaurada(&ronda));
+        ronda.simulacro = false;
+        assert!(restaurada(&ronda));
+    }
+
     fn cierre(preguntas: u32, resultados: &[Resultado]) -> Cierre {
         Cierre { preguntas, resultados: resultados.to_vec(), desarrollo: vec![] }
     }
 
-    fn con_penalizacion(penalizacion: f64) -> Materia {
-        Materia { examen: Examen { penalizacion, ..LN.examen }, ..LN }
+    fn con_penalizacion(penalizacion: f64) -> Prueba {
+        Prueba { penalizacion, ..PRUEBA }
     }
 
     #[test]
@@ -1053,7 +1168,7 @@ mod tests {
     #[test]
     fn la_nota_de_un_simulacro_mixto_escala_el_test_a_su_peso_y_suma_el_desarrollo() {
         use NotaDeFsrs::*;
-        let ps = Materia { examen: Examen { penalizacion: 0.5, pesos: Pesos { test: 5.0, desarrollo: 5.0 }, ..LN.examen }, ..LN };
+        let ps = Prueba { penalizacion: 0.5, pesos: Pesos { test: 5.0, desarrollo: 5.0 }, ..PRUEBA };
         let mixto = |desarrollo: Vec<Option<NotaDeFsrs>>| Cierre {
             preguntas: 4,
             resultados: vec![Resultado::Acierto, Resultado::Acierto, Resultado::Acierto, Resultado::Fallo],
@@ -1071,14 +1186,14 @@ mod tests {
     #[test]
     fn el_simulacro_saca_al_azar_las_preguntas_del_examen_con_su_reloj() {
         let banco: Vec<Pregunta> = (0..90).map(|i| pregunta(&format!("q{i}"), &format!("c{}", i / 3))).collect();
-        let s = simulacro(&datos(&banco, &[]), 0, &mut Azar::new(1));
+        let s = simulacro(&datos(&banco, &[]), 0, &mut Azar::new(1)).unwrap();
         assert_eq!((s.segundos, s.preguntas.len()), (25 * 60, 20));
-        let otro = simulacro(&datos(&banco, &[]), 0, &mut Azar::new(2));
+        let otro = simulacro(&datos(&banco, &[]), 0, &mut Azar::new(2)).unwrap();
         assert_ne!(
             s.preguntas.iter().map(|q| &q.id).collect::<Vec<_>>(),
             otro.preguntas.iter().map(|q| &q.id).collect::<Vec<_>>()
         );
-        assert_eq!(simulacro(&datos(&banco[..5], &[]), 0, &mut Azar::new(1)).preguntas.len(), 5);
+        assert_eq!(simulacro(&datos(&banco[..5], &[]), 0, &mut Azar::new(1)).unwrap().preguntas.len(), 5);
     }
 
     #[test]
@@ -1091,9 +1206,9 @@ mod tests {
         };
         for semilla in 0..20 {
             let grande: Vec<Pregunta> = (0..90).map(|i| pregunta(&format!("q{i}"), &format!("c{}", i / 3))).collect();
-            assert_eq!(conceptos_de(&simulacro(&datos(&grande, &[]), 0, &mut Azar::new(semilla))), 20);
+            assert_eq!(conceptos_de(&simulacro(&datos(&grande, &[]), 0, &mut Azar::new(semilla)).unwrap()), 20);
             let corto = &grande[..30];
-            let s = simulacro(&datos(corto, &[]), 0, &mut Azar::new(semilla));
+            let s = simulacro(&datos(corto, &[]), 0, &mut Azar::new(semilla)).unwrap();
             let mut ids: Vec<&str> = s.preguntas.iter().map(|q| q.id.as_str()).collect();
             ids.sort();
             ids.dedup();
@@ -1106,7 +1221,7 @@ mod tests {
         let banco = [pregunta("a1", "a"), pregunta("a2", "a")];
         let historial = [respuesta("a1", &minuto(0, 0), true)];
         let ahora = minuto(0, 0).parse::<Timestamp>().unwrap().as_second();
-        let s = simulacro(&datos(&banco, &historial), ahora, &mut Azar::new(1));
+        let s = simulacro(&datos(&banco, &historial), ahora, &mut Azar::new(1)).unwrap();
         let probabilidad = |id: &str| s.preguntas.iter().find(|q| q.id == id).unwrap().probabilidad.clone();
         assert_eq!((probabilidad("a1").as_str(), probabilidad("a2").as_str()), ("100 %", "sin ver"));
     }
@@ -1252,7 +1367,7 @@ mod tests {
         let Inicio::Listo { titulo, sesion, simulacro, .. } = inicio(&materia, &banco, &[], &[], None, 5.0, TRAS) else {
             panic!()
         };
-        assert_eq!((titulo.as_str(), sesion, simulacro), ("LN", 2, 3));
+        assert_eq!((titulo.as_str(), sesion, simulacro), ("LN", 2, Some(3)));
         assert_eq!(inicio(&materia, &[], &[], &[], None, 5.0, TRAS), Inicio::BancoVacio { titulo: "LN".into() });
     }
 
@@ -1311,7 +1426,7 @@ mod tests {
         else {
             panic!()
         };
-        assert_eq!((sesion, simulacro, tarjeta.sin_ver), (1, 2, 2));
+        assert_eq!((sesion, simulacro, tarjeta.sin_ver), (1, Some(2), 2));
         assert_eq!(parte.as_deref(), Some("Solo se muestran 1 de 2 temas"));
         assert_eq!(temas[1].apartados.iter().map(|a| a.marcado).collect::<Vec<_>>(), [true, false]);
         assert!(!temas[0].apartados[0].marcado);
@@ -1332,7 +1447,7 @@ mod tests {
         else {
             panic!()
         };
-        assert_eq!((sesion, simulacro, parte.as_deref()), (0, 0, Some("Solo se muestran 0 de 2 temas")));
+        assert_eq!((sesion, simulacro, parte.as_deref()), (0, Some(0), Some("Solo se muestran 0 de 2 temas")));
     }
 
     #[test]

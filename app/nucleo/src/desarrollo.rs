@@ -184,7 +184,7 @@ pub fn cifra_de_desarrollo(
         .collect();
     Some(CifraDeDesarrollo {
         sesion: TAMANO.min(elegidas.len()) as u32,
-        simulacro: materia.examen.preguntas_desarrollo.min(elegidas.len() as u32),
+        simulacro: materia.examen.prueba.map_or(0, |p| p.preguntas_desarrollo.min(elegidas.len() as u32)),
         sin_corregir: sin_corregir(historial).len() as u32,
         sabes: elegidas.iter().filter(|q| sabe(q)).count() as u32,
         hay: elegidas.len() as u32,
@@ -359,12 +359,14 @@ mod tests {
         Materia {
             titulo: String::new(),
             examen: crate::Examen {
-                preguntas_test: 20,
-                preguntas_desarrollo: 2,
                 opciones: 4,
-                minutos: 25,
-                penalizacion: 0.25,
-                pesos: crate::Pesos { test: 5.0, desarrollo: 5.0 },
+                prueba: Some(crate::Prueba {
+                    preguntas_test: 20,
+                    preguntas_desarrollo: 2,
+                    minutos: 25,
+                    penalizacion: 0.25,
+                    pesos: crate::Pesos { test: 5.0, desarrollo: 5.0 },
+                }),
             },
             retencion: 0.9,
             pdfs: [
@@ -678,10 +680,10 @@ mod tests {
     #[test]
     fn el_simulacro_mixto_saca_las_preguntas_de_desarrollo_de_la_materia_al_azar() {
         let d = datos(banco_de(8), vec![]);
-        let s = crate::simulacro(&d, 0, &mut Azar::new(1));
+        let s = crate::simulacro(&d, 0, &mut Azar::new(1)).unwrap();
         assert_eq!(s.desarrollo.len(), 2);
-        assert!((2..20).any(|k| ids(&crate::simulacro(&d, 0, &mut Azar::new(k)).desarrollo) != ids(&s.desarrollo)));
-        assert_eq!(crate::simulacro(&datos(banco_de(1), vec![]), 0, &mut Azar::new(1)).desarrollo.len(), 1);
+        assert!((2..20).any(|k| ids(&crate::simulacro(&d, 0, &mut Azar::new(k)).unwrap().desarrollo) != ids(&s.desarrollo)));
+        assert_eq!(crate::simulacro(&datos(banco_de(1), vec![]), 0, &mut Azar::new(1)).unwrap().desarrollo.len(), 1);
     }
 
     #[test]

@@ -951,14 +951,7 @@ mod tests {
         pdf(&dir.path().join("pdfs/1_Legislacion.pdf"), 5);
         let materia = Materia {
             titulo: "LN".into(),
-            examen: nucleo::Examen {
-                preguntas_test: 20,
-                preguntas_desarrollo: 0,
-                opciones: 4,
-                minutos: 25,
-                penalizacion: 0.25,
-                pesos: nucleo::Pesos { test: 10.0, desarrollo: 0.0 },
-            },
+            examen: nucleo::Examen { opciones: 4, prueba: None },
             retencion: 0.9,
             pdfs: BTreeMap::from([
                 ("1_Legislacion.pdf".into(), tema("Legislación", &["rgpd", "lssi"])),

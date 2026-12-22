@@ -17,7 +17,7 @@ const raiz = join(estudiantes, "gara");
 mkdirSync(raiz);
 const base = JSON.parse(readFileSync(join("prueba", "materia.json"), "utf8"));
 const mixtas = { ...base, examen: { ...base.examen, preguntas_desarrollo: 2, pesos: { test: 5, desarrollo: 5 } } };
-const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco"];
+const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco", "sin-examen"];
 const materiasMixtas = ["mixto-movil", "mixto-pc", "abandono"];
 const congeladas = ["movil", "pc"];
 for (const materia of [...materias, ...materiasMixtas]) {
@@ -365,6 +365,33 @@ async function sinSaber() {
   await page.close();
 }
 
+async function sinExamen() {
+  const page = await navegador.newPage({ viewport: { width: 390, height: 844 } });
+  const url = "http://127.0.0.1:8691/sin-examen/";
+  await page.goto(url);
+  await page.getByText(/^Simulacro/).click();
+  await page.getByRole("button", { name: "En blanco" }).filter({ visible: true }).click();
+  await hasta(async () => (await guardado(page, "sin-examen-ronda")).ronda.respuestas.length === 1);
+  const archivo = join(raiz, "sin-examen", "materia.json");
+  writeFileSync(archivo, JSON.stringify({ ...JSON.parse(readFileSync(archivo, "utf8")), examen: { opciones: 4 } }));
+  await page.reload();
+  await page.getByText(/^Tipo test \(/).waitFor();
+  await hasta(() => lineasDe("sin-examen", "respuestas.jsonl").length >= 1);
+  assert.equal(lineasDe("sin-examen", "respuestas.jsonl").length, 1, "un simulacro a medias que no vuelve deja sus respuestas en el historial");
+  assert.equal(await page.getByText(/^Simulacro/).count(), 0, "una materia sin examen no tiene simulacro");
+  assert.equal(await page.locator("input[type=range]").count(), 0, "una materia sin examen no tiene nota que sacar");
+  await page.screenshot({ path: "capturas/movil-sin-examen.png", fullPage: true });
+  await page.getByText(/^Tipo test \(/).click();
+  await rejilla(page).getByText("1 / 12").waitFor();
+  for (let k = 0; k < 12; k++) {
+    await contestar(page);
+    if (k < 11) await siguiente(page);
+  }
+  await page.getByRole("button", { name: "Terminar", exact: true }).filter({ visible: true }).click();
+  await page.getByText(/^Aciertos: \d+ de 12$/).waitFor();
+  await page.close();
+}
+
 async function abandonarMixto() {
   const page = await navegador.newPage({ viewport: { width: 1280, height: 800 } });
   await page.goto("http://127.0.0.1:8691/abandono/");
@@ -575,6 +602,7 @@ try {
     sinRed(),
     rondaGuardada(),
     sinSaber(),
+    sinExamen(),
     abandonarMixto(),
     enElMovil(),
     enElPc(),

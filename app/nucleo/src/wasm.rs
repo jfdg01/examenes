@@ -68,9 +68,9 @@ pub fn sesion(datos: Ts<Datos>, seleccion: Option<Vec<Ts<Par>>>, ahora: f64) -> 
 }
 
 #[wasm_bindgen]
-pub fn simulacro(datos: Ts<Datos>, seleccion: Option<Vec<Ts<Par>>>, ahora: f64) -> Js<Simulacro> {
+pub fn simulacro(datos: Ts<Datos>, seleccion: Option<Vec<Ts<Par>>>, ahora: f64) -> Result<Option<Ts<Simulacro>>, JsError> {
     let d = de_la_seleccion(datos, seleccion)?;
-    dar(crate::simulacro(&d, en_segundos(ahora), &mut azar(ahora)))
+    crate::simulacro(&d, en_segundos(ahora), &mut azar(ahora)).map(dar).transpose()
 }
 
 #[wasm_bindgen]
@@ -89,8 +89,9 @@ pub fn restante(limite: f64, ahora: f64) -> u32 {
 }
 
 #[wasm_bindgen]
-pub fn nota(cierre: Ts<Cierre>, materia: Ts<Materia>) -> Js<NotaDelSimulacro> {
-    dar(crate::nota_del_simulacro(&leer(cierre)?, &leer(materia)?))
+pub fn nota(cierre: Ts<Cierre>, materia: Ts<Materia>) -> Result<Option<Ts<NotaDelSimulacro>>, JsError> {
+    let cierre = leer(cierre)?;
+    leer(materia)?.examen.prueba.map(|p| dar(crate::nota_del_simulacro(&cierre, &p))).transpose()
 }
 
 #[wasm_bindgen]

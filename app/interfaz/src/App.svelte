@@ -1,6 +1,6 @@
 <script lang="ts">
   import * as nucleo from "./nucleo/nucleo.js";
-  import type { Columnas, Datos, Edicion, Guardado, Hecha, LineaDeDesarrollo, Nota, NotaDeFsrs, Pagina, Par, PreguntaDeDesarrolloDeSesion, PreguntaDeSesion, Respuesta, Resultado, Ronda } from "./nucleo/nucleo.js";
+  import type { Columnas, Datos, Edicion, Guardado, Hecha, LineaDeDesarrollo, Nota, NotaDeFsrs, Pagina, Par, PreguntaDeDesarrolloDeSesion, PreguntaDeSesion, Respuesta, Resultado, Ronda, RondaGuardada } from "./nucleo/nucleo.js";
   import { aviso, type Marca } from "./Cuadricula.svelte";
   import Desarrollo from "./Desarrollo.svelte";
   import DesarrolloDelSimulacro from "./DesarrolloDelSimulacro.svelte";
@@ -90,7 +90,7 @@
       return;
     }
     const r = nucleo.restaurar(datos, g, Date.now());
-    if (!r) return;
+    if (!r) return g.ronda && entregarSinPantalla(g.ronda);
     ({ preguntas, resultados, simulacro } = r);
     empezarElDesarrolloDelSimulacro(r.desarrollo, r.textos);
     elecciones = preguntas.map(() => null);
@@ -99,6 +99,15 @@
     seguir();
   }
   arrancar();
+
+  function entregarSinPantalla(r: RondaGuardada) {
+    guardar();
+    alHistorial(r.respuestas);
+    if (r.simulacro && r.desarrollo) {
+      const { ids, textos } = r.desarrollo;
+      alDesarrollo(ids.flatMap((id, k) => (textos[k].trim() ? nucleo.responder(id, textos[k], Date.now()) : [])));
+    }
+  }
 
   let notas = $state<Record<string, string>>({});
   // ADR-0007
@@ -199,6 +208,7 @@
     const ahora = Date.now();
     if (comoSimulacro) {
       const s = nucleo.simulacro(datos, seleccion, ahora);
+      if (!s) return;
       preguntas = s.preguntas;
       limite = ahora + s.segundos * 1000;
       empezarElDesarrolloDelSimulacro(s.desarrollo, s.desarrollo.map(() => ""));
@@ -285,9 +295,9 @@
   let desarrolloEntregado = false;
   let enDesarrollo = $state(-1);
   const nota = $derived(
-    final && datos
+    final && simulacro && datos
       ? nucleo.nota({ preguntas: preguntas.length, resultados: resultados.filter((r) => r !== undefined), desarrollo: notasDelSimulacro }, datos.materia)
-      : null,
+      : undefined,
   );
   const marcasDeLaRonda: Marca[] = $derived([...textosDelSimulacro.map((t): Marca => (t.trim() ? "contestada" : "blanco")), ...marcas]);
   function empezarElDesarrolloDelSimulacro(qs: PreguntaDeDesarrolloDeSesion[], ts: string[]) {
@@ -536,7 +546,6 @@
   <Final
     {simulacro}
     {nota}
-    preguntas={preguntas.length}
     desarrollo={desarrolloDelSimulacro.map((q, k) => ({ q, texto: textosDelSimulacro[k], nota: notasDelSimulacro[k] }))}
     oncorregir={corregirDelSimulacro}
     {error}

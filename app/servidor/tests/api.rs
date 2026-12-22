@@ -222,17 +222,17 @@ async fn un_campo_que_falta_en_el_examen_o_en_la_materia_da_un_error_que_lo_nomb
     let materia = raiz.path().join("ln/materia.json");
     let original: Value = serde_json::from_str(&fs::read_to_string(&materia).unwrap()).unwrap();
 
-    for (quitar, campo) in [
-        (&["examen", "pesos"][..], "pesos"),
-        (&["examen", "preguntas_desarrollo"][..], "preguntas_desarrollo"),
-        (&["retencion"][..], "retencion"),
+    for (quitar, error) in [
+        (&["examen", "pesos"][..], "le falta `pesos`"),
+        (&["examen", "opciones"][..], "missing field `opciones`"),
+        (&["retencion"][..], "missing field `retencion`"),
     ] {
         let mut m = original.clone();
         let (ultimo, padres) = quitar.split_last().unwrap();
         padres.iter().fold(&mut m, |v, p| &mut v[*p]).as_object_mut().unwrap().remove(*ultimo);
         fs::write(&materia, m.to_string()).unwrap();
         let texto = reqwest::get(format!("{url}/ln/api/inicio")).await.unwrap().text().await.unwrap();
-        assert!(texto.contains(&format!("missing field `{campo}`")), "{texto}");
+        assert!(texto.contains(error), "{texto}");
     }
 }
 

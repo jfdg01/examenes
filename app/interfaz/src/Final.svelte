@@ -3,12 +3,11 @@
   import Cuadricula, { type Marca } from "./Cuadricula.svelte";
   import Pomodoro from "./Pomodoro.svelte";
 
-  let { simulacro, nota, preguntas, desarrollo, error, onvolver, marcas, onrevisar, oncorregir }: {
+  let { simulacro, nota, desarrollo, error, onvolver, marcas, onrevisar, oncorregir }: {
     marcas: Marca[];
     onrevisar: (k: number) => void;
     simulacro: boolean;
-    nota: NotaDelSimulacro | null;
-    preguntas: number;
+    nota: NotaDelSimulacro | undefined;
     desarrollo: { q: PreguntaDeDesarrolloDeSesion; texto: string; nota: NotaDeFsrs | undefined }[];
     error: string;
     onvolver: () => void;
@@ -29,19 +28,17 @@
     <Pomodoro />
   </div>
   {#if nota}
-    {#if simulacro}
-      <p class={tarjeta}>Aciertos: {nota.aciertos} · Fallos: {nota.fallos} · En blanco: {nota.en_blanco}</p>
-      {#if nota.desarrollo && nota.total}
-        <p class={["nota-del-simulacro", tarjeta]}>
-          Test: {parte(nota.test)} · Desarrollo: {nota.desarrollo.nota ? parte(nota.desarrollo) : "sin corregir"}<br />
-          <b>Nota: {nota.total.nota ? parte(nota.total) : "desarrollo sin corregir"}</b>
-        </p>
-      {:else}
-        <p class={["nota-del-simulacro", tarjeta]}>Nota: {parte(nota.test)}.</p>
-      {/if}
+    <p class={tarjeta}>Aciertos: {nota.aciertos} · Fallos: {nota.fallos} · En blanco: {nota.en_blanco}</p>
+    {#if nota.desarrollo && nota.total}
+      <p class={["nota-del-simulacro", tarjeta]}>
+        Test: {parte(nota.test)} · Desarrollo: {nota.desarrollo.nota ? parte(nota.desarrollo) : "sin corregir"}<br />
+        <b>Nota: {nota.total.nota ? parte(nota.total) : "desarrollo sin corregir"}</b>
+      </p>
     {:else}
-      <p class={tarjeta}>Aciertos: {nota.aciertos} de {preguntas}</p>
+      <p class={["nota-del-simulacro", tarjeta]}>Nota: {parte(nota.test)}.</p>
     {/if}
+  {:else}
+    <p class={tarjeta}>Aciertos: {marcas.filter((m) => m === "acierto").length} de {marcas.length}</p>
   {/if}
   {#each desarrollo as d, k (d.q.id)}
     <section class={["correccion", tarjeta]}>

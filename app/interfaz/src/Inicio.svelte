@@ -70,35 +70,38 @@
             {/if}
           </dl>
           {#if inicio.parte}<p class="mt-1 text-[13px] text-aviso">{inicio.parte}. Puedes cambiar la selección abajo.</p>{/if}
-          <div class="my-3 rounded-xl bg-tarjeta p-3.5">
-            <label class="flex items-center gap-3">
-              <b class="text-[16px] whitespace-nowrap">Sacar más de <span class="inline-block w-[3ch] tabular-nums">{objetivo.toLocaleString("es")}</span></b>
-              <input
-                class="min-w-0 flex-1 accent-acento"
-                type="range"
-                min="0.5"
-                max="10"
-                step="0.5"
-                value={objetivo}
-                oninput={(e) => onobjetivo(Number(e.currentTarget.value))}
-              />
-            </label>
-            <div class="mt-3.5 grid grid-cols-[auto_1fr_auto] items-center gap-2.5 text-center">
-              {@render cifra(`${t.hoy} %`, t.sabes)}
-              <div>
-                <span class="text-[14px] font-bold text-aviso">{t.sesiones}</span>
-                <i
-                  class="relative mt-1 block h-0.5 bg-aviso after:absolute after:-top-[5px] after:-right-0.5 after:border-[6px] after:border-r-0 after:border-transparent after:border-l-aviso"
-                ></i>
+          {#if t.pronostico}
+            {@const p = t.pronostico}
+            <div class="my-3 rounded-xl bg-tarjeta p-3.5">
+              <label class="flex items-center gap-3">
+                <b class="text-[16px] whitespace-nowrap">Sacar más de <span class="inline-block w-[3ch] tabular-nums">{objetivo.toLocaleString("es")}</span></b>
+                <input
+                  class="min-w-0 flex-1 accent-acento"
+                  type="range"
+                  min="0.5"
+                  max="10"
+                  step="0.5"
+                  value={objetivo}
+                  oninput={(e) => onobjetivo(Number(e.currentTarget.value))}
+                />
+              </label>
+              <div class="mt-3.5 grid grid-cols-[auto_1fr_auto] items-center gap-2.5 text-center">
+                {@render cifra(`${p.hoy} %`, t.sabes)}
+                <div>
+                  <span class="text-[14px] font-bold text-aviso">{p.sesiones}</span>
+                  <i
+                    class="relative mt-1 block h-0.5 bg-aviso after:absolute after:-top-[5px] after:-right-0.5 after:border-[6px] after:border-r-0 after:border-transparent after:border-l-aviso"
+                  ></i>
+                </div>
+                {#if p.meta > t.sabes}{@render cifra("95 %", p.meta)}{:else}<div></div>{/if}
               </div>
-              {#if t.meta > t.sabes}{@render cifra("95 %", t.meta)}{:else}<div></div>{/if}
+              <div class="relative mt-3.5 h-5 overflow-hidden rounded-md bg-linea">
+                <i class="absolute inset-y-0 left-0 bg-acierto" style:width={parte(t.sabes)}></i>
+                <i class="absolute inset-y-0 bg-aviso" style:left={parte(t.sabes)} style:width={parte(p.meta - t.sabes)}></i>
+                <i class="absolute inset-y-0 -ml-px w-0.5 bg-texto" style:left={parte(p.meta)}></i>
+              </div>
             </div>
-            <div class="relative mt-3.5 h-5 overflow-hidden rounded-md bg-linea">
-              <i class="absolute inset-y-0 left-0 bg-acierto" style:width={parte(t.sabes)}></i>
-              <i class="absolute inset-y-0 bg-aviso" style:left={parte(t.sabes)} style:width={parte(t.meta - t.sabes)}></i>
-              <i class="absolute inset-y-0 -ml-px w-0.5 bg-texto" style:left={parte(t.meta)}></i>
-            </div>
-          </div>
+          {/if}
           {@const enteros = inicio.temas.filter((u) => u.apartados.every((a) => a.marcado)).length}
           <fieldset class="my-3 rounded-xl bg-tarjeta p-3.5 text-[14px]">
             <button class="plegar-temas flex w-full cursor-pointer items-center gap-2.5 text-left" aria-expanded={!plegados} onclick={plegar}>
@@ -180,12 +183,14 @@
           >
         {/if}
       </div>
-      <button
-        class="block w-full cursor-pointer rounded-xl border-2 border-linea bg-tarjeta p-4 text-[16px] font-semibold disabled:cursor-default disabled:opacity-50"
-        disabled={inicio.simulacro === 0}
-        onclick={() => onempezar(true)}
-        >Simulacro ({#if desarrollo?.simulacro}{desarrollo.simulacro} de desarrollo y {inicio.simulacro} de test{:else}{inicio.simulacro} preguntas{/if})</button
-      >
+      {#if inicio.simulacro !== undefined}
+        <button
+          class="block w-full cursor-pointer rounded-xl border-2 border-linea bg-tarjeta p-4 text-[16px] font-semibold disabled:cursor-default disabled:opacity-50"
+          disabled={inicio.simulacro === 0}
+          onclick={() => onempezar(true)}
+          >Simulacro ({#if desarrollo?.simulacro}{desarrollo.simulacro} de desarrollo y {inicio.simulacro} de test{:else}{inicio.simulacro} preguntas{/if})</button
+        >
+      {/if}
     </div>
   {/if}
 </main>
