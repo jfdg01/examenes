@@ -2,9 +2,10 @@ use std::collections::{BTreeMap, HashMap};
 use std::time::{Duration, Instant};
 
 use axum::http::{HeaderMap, StatusCode};
-use axum::response::{Html, IntoResponse, Response};
 use jsonwebtoken::jwk::JwkSet;
 use jsonwebtoken::{Algorithm, DecodingKey, Validation};
+
+use crate::Fallo;
 
 // ADR-0016
 pub struct Access {
@@ -70,23 +71,23 @@ impl Access {
         }
     }
 
-    pub(crate) async fn estudiante(&self, cabeceras: &HeaderMap) -> Result<String, Response> {
-        let no = || StatusCode::UNAUTHORIZED.into_response();
+    pub(crate) async fn estudiante(&self, cabeceras: &HeaderMap) -> Result<String, Fallo> {
+        let no = || Fallo::Estado(StatusCode::UNAUTHORIZED);
         let jwt = cabeceras.get("cf-access-jwt-assertion").and_then(|v| v.to_str().ok()).ok_or_else(no)?;
         let kid = jsonwebtoken::decode_header(jwt).map_err(|_| no())?.kid.ok_or_else(no)?;
         let clave = self.clave(&kid).await?.ok_or_else(no)?;
         let datos = jsonwebtoken::decode::<Claims>(jwt, &clave, &self.validacion).map_err(|_| no())?;
-        self.estudiantes.get(&datos.claims.email.to_lowercase()).cloned().ok_or_else(sin_estudiante)
+        self.estudiantes.get(&datos.claims.email.to_lowercase()).cloned().ok_or(Fallo::SinEstudiante)
     }
 
-    async fn clave(&self, kid: &str) -> Result<Option<DecodingKey>, Response> {
+    async fn clave(&self, kid: &str) -> Result<Option<DecodingKey>, Fallo> {
         let mut claves = self.claves.lock().await;
         let en = |set: &JwkSet| set.find(kid).and_then(|jwk| DecodingKey::from_jwk(jwk).ok());
         let clave = claves.as_ref().and_then(|(_, set)| en(set));
         if !descargar_otra_vez(claves.as_ref().map(|(cuando, _)| cuando.elapsed()), clave.is_some()) {
             return Ok(clave);
         }
-        let set = self.descargar().await.map_err(|_| StatusCode::SERVICE_UNAVAILABLE.into_response())?;
+        let set = self.descargar().await.map_err(|_| Fallo::Estado(StatusCode::SERVICE_UNAVAILABLE))?;
         let clave = en(&set);
         *claves = Some((Instant::now(), set));
         Ok(clave)
@@ -97,17 +98,9 @@ impl Access {
     }
 }
 
-fn sin_estudiante() -> Response {
-    (
-        StatusCode::FORBIDDEN,
-        Html(
-            "<!doctype html><meta charset=\"utf-8\"><title>Sin materias</title>\
-             <p>Este email no tiene materias.</p>\
-             <p><a href=\"/cdn-cgi/access/logout\">Entra con otro email</a>, o escribe a quien te dio acceso.</p>",
-        ),
-    )
-        .into_response()
-}
+pub(crate) const SIN_ESTUDIANTE: &str = "<!doctype html><meta charset=\"utf-8\"><title>Sin materias</title>\
+     <p>Este email no tiene materias.</p>\
+     <p><a href=\"/cdn-cgi/access/logout\">Entra con otro email</a>, o escribe a quien te dio acceso.</p>";
 
 #[cfg(test)]
 mod tests {

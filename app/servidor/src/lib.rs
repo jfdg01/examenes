@@ -1,5 +1,3 @@
-#![allow(clippy::result_large_err)]
-
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -31,6 +29,26 @@ struct Carpetas {
     cerrojos: std::sync::Mutex<HashMap<PathBuf, Arc<tokio::sync::Mutex<()>>>>,
 }
 
+enum Fallo {
+    Estado(StatusCode),
+    Banco(banco::Informe),
+    SinEstudiante,
+    Interno(String),
+}
+
+impl IntoResponse for Fallo {
+    fn into_response(self) -> Response {
+        match self {
+            Fallo::Estado(estado) => estado.into_response(),
+            Fallo::Banco(informe) => (StatusCode::UNPROCESSABLE_ENTITY, axum::Json(informe)).into_response(),
+            Fallo::SinEstudiante => (StatusCode::FORBIDDEN, Html(acceso::SIN_ESTUDIANTE)).into_response(),
+            Fallo::Interno(texto) => (StatusCode::INTERNAL_SERVER_ERROR, texto).into_response(),
+        }
+    }
+}
+
+const NO_ESTA: Fallo = Fallo::Estado(StatusCode::NOT_FOUND);
+
 type Estado = State<Arc<Carpetas>>;
 type Cerrojo = tokio::sync::OwnedMutexGuard<()>;
 
@@ -45,9 +63,9 @@ impl Carpetas {
 struct Estudiante(PathBuf);
 
 impl FromRequestParts<Arc<Carpetas>> for Estudiante {
-    type Rejection = Response;
+    type Rejection = Fallo;
 
-    async fn from_request_parts(partes: &mut axum::http::request::Parts, carpetas: &Arc<Carpetas>) -> Result<Self, Response> {
+    async fn from_request_parts(partes: &mut axum::http::request::Parts, carpetas: &Arc<Carpetas>) -> Result<Self, Fallo> {
         let nombre = match &carpetas.identidad {
             Identidad::Fija(nombre) => nombre.clone(),
             Identidad::Access(access) => access.estudiante(&partes.headers).await?,
@@ -91,29 +109,20 @@ fn un_nombre(nombre: &str) -> bool {
     uno && !nombre.starts_with('.')
 }
 
-async fn servir(
-    dir: Estudiante,
-    materia: String,
-    carpeta: &str,
-    archivo: String,
-    tipo: &'static str,
-) -> Result<Response, Response> {
+async fn servir(dir: Estudiante, materia: String, carpeta: &str, archivo: String, tipo: &'static str) -> Result<Response, Fallo> {
     leer_materia(&dir, &materia).await?;
     if !un_nombre(&archivo) {
-        return Err(StatusCode::NOT_FOUND.into_response());
+        return Err(NO_ESTA);
     }
-    let bytes = tokio::fs::read(dir.0.join(&materia).join(carpeta).join(archivo))
-        .await
-        .map_err(|_| StatusCode::NOT_FOUND.into_response())?;
+    let bytes = tokio::fs::read(dir.0.join(&materia).join(carpeta).join(archivo)).await.map_err(|_| NO_ESTA)?;
     Ok(([(axum::http::header::CONTENT_TYPE, tipo)], bytes).into_response())
 }
 
-async fn leer_materia(dir: &Estudiante, materia: &str) -> Result<Materia, Response> {
+async fn leer_materia(dir: &Estudiante, materia: &str) -> Result<Materia, Fallo> {
     if !un_nombre(materia) {
-        return Err(StatusCode::NOT_FOUND.into_response());
+        return Err(NO_ESTA);
     }
-    let texto =
-        tokio::fs::read(dir.0.join(materia).join("materia.json")).await.map_err(|_| StatusCode::NOT_FOUND.into_response())?;
+    let texto = tokio::fs::read(dir.0.join(materia).join("materia.json")).await.map_err(|_| NO_ESTA)?;
     serde_json::from_slice(&texto).map_err(error_interno)
 }
 
@@ -122,7 +131,7 @@ fn clave_alfabetica(texto: &str) -> String {
     texto.nfd().filter(|c| !is_combining_mark(*c)).flat_map(char::to_lowercase).collect()
 }
 
-async fn materias(dir: Estudiante) -> Result<axum::Json<Vec<MateriaDeLaLista>>, Response> {
+async fn materias(dir: Estudiante) -> Result<axum::Json<Vec<MateriaDeLaLista>>, Fallo> {
     let mut lista = Vec::new();
     let mut entradas = match tokio::fs::read_dir(&dir.0).await {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(axum::Json(lista)),
@@ -140,7 +149,7 @@ async fn materias(dir: Estudiante) -> Result<axum::Json<Vec<MateriaDeLaLista>>, 
     Ok(axum::Json(lista))
 }
 
-async fn la_interfaz(State(carpetas): Estado, _: Estudiante) -> Result<Html<Vec<u8>>, Response> {
+async fn la_interfaz(State(carpetas): Estado, _: Estudiante) -> Result<Html<Vec<u8>>, Fallo> {
     let html = (carpetas.interfaz)("index.html").ok_or_else(|| error_interno("falta index.html"))?;
     Ok(Html(html.data.into_owned()))
 }
@@ -154,12 +163,12 @@ async fn asset(State(carpetas): Estado, Path(ruta): Path<String>) -> Response {
     }
 }
 
-async fn pagina(e: Estado, dir: Estudiante, Path(materia): Path<String>) -> Result<Html<Vec<u8>>, Response> {
+async fn pagina(e: Estado, dir: Estudiante, Path(materia): Path<String>) -> Result<Html<Vec<u8>>, Fallo> {
     leer_materia(&dir, &materia).await?;
     la_interfaz(e, dir).await
 }
 
-async fn leer_si_existe(ruta: PathBuf) -> Result<Vec<u8>, Response> {
+async fn leer_si_existe(ruta: PathBuf) -> Result<Vec<u8>, Fallo> {
     match tokio::fs::read(ruta).await {
         Ok(texto) => Ok(texto),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
@@ -167,7 +176,7 @@ async fn leer_si_existe(ruta: PathBuf) -> Result<Vec<u8>, Response> {
     }
 }
 
-async fn leer_o<T: serde::de::DeserializeOwned>(ruta: PathBuf, defecto: T) -> Result<T, Response> {
+async fn leer_o<T: serde::de::DeserializeOwned>(ruta: PathBuf, defecto: T) -> Result<T, Fallo> {
     let texto = leer_si_existe(ruta).await?;
     if texto.is_empty() {
         return Ok(defecto);
@@ -175,7 +184,7 @@ async fn leer_o<T: serde::de::DeserializeOwned>(ruta: PathBuf, defecto: T) -> Re
     serde_json::from_slice(&texto).map_err(error_interno)
 }
 
-async fn escribir(ruta: PathBuf, texto: impl AsRef<[u8]>) -> Result<(), Response> {
+async fn escribir(ruta: PathBuf, texto: impl AsRef<[u8]>) -> Result<(), Fallo> {
     use tokio::io::AsyncWriteExt;
     let nombre = ruta.file_name().ok_or_else(|| error_interno("una ruta sin archivo"))?.to_string_lossy();
     let temporal = ruta.with_file_name(format!(".{nombre}.tmp"));
@@ -190,16 +199,16 @@ async fn editar(
     dir: Estudiante,
     Path(materia): Path<String>,
     axum::Json(nueva): axum::Json<Pregunta>,
-) -> Result<Response, Response> {
+) -> Result<Response, Fallo> {
     leer_materia(&dir, &materia).await?;
     let _cerrojo = carpetas.cerrojo(&dir, &materia).await;
     let datos = leer_materia(&dir, &materia).await?;
     let carpeta = dir.0.join(&materia);
     let mut preguntas: Vec<Pregunta> = leer_o(carpeta.join("preguntas.json"), Vec::new()).await?;
-    let q = preguntas.iter_mut().find(|q| q.id == nueva.id).ok_or_else(|| StatusCode::NOT_FOUND.into_response())?;
+    let q = preguntas.iter_mut().find(|q| q.id == nueva.id).ok_or(NO_ESTA)?;
     if (&q.concepto, &q.apartado, q.distractores.len()) != (&nueva.concepto, &nueva.apartado, nueva.distractores.len()) {
         let informe = banco::Informe { errores: vec!["solo cambian los textos".into()], avisos: Vec::new() };
-        return Err((StatusCode::UNPROCESSABLE_ENTITY, axum::Json(informe)).into_response());
+        return Err(Fallo::Banco(informe));
     }
     *q = nueva;
     let conceptos = leer_si_existe(carpeta.join("conceptos.json")).await?;
@@ -217,7 +226,7 @@ async fn editar(
     .map_err(error_interno)?;
     let informe = informe.map_err(error_interno)?;
     if !informe.errores.is_empty() {
-        return Err((StatusCode::UNPROCESSABLE_ENTITY, axum::Json(informe)).into_response());
+        return Err(Fallo::Banco(informe));
     }
     let texto = serde_json::to_string_pretty(&banco.preguntas).map_err(error_interno)? + "\n";
     escribir(carpeta.join("preguntas.json"), texto).await?;
@@ -268,13 +277,13 @@ async fn leer_historial<T: serde::de::DeserializeOwned>(
     dir: &Estudiante,
     materia: &str,
     archivo: &str,
-) -> Result<Vec<T>, Response> {
+) -> Result<Vec<T>, Fallo> {
     let texto = leer_si_existe(dir.0.join(materia).join(archivo)).await?;
     nucleo::lineas_enteras(&texto).map(|linea| serde_json::from_slice(linea).map_err(error_interno)).collect()
 }
 
 // ADR-0002
-async fn inicio(State(carpetas): Estado, dir: Estudiante, Path(materia): Path<String>) -> Result<axum::Json<Datos>, Response> {
+async fn inicio(State(carpetas): Estado, dir: Estudiante, Path(materia): Path<String>) -> Result<axum::Json<Datos>, Fallo> {
     let datos = leer_materia(&dir, &materia).await?;
     let _cerrojo = carpetas.cerrojo(&dir, &materia).await;
     let conceptos = leer_o(dir.0.join(&materia).join("conceptos.json"), Vec::new()).await?;
@@ -290,7 +299,7 @@ async fn responder(
     dir: Estudiante,
     Path(materia): Path<String>,
     axum::Json(respuestas): axum::Json<Vec<Respuesta>>,
-) -> Result<StatusCode, Response> {
+) -> Result<StatusCode, Fallo> {
     leer_materia(&dir, &materia).await?;
     let _cerrojo = carpetas.cerrojo(&dir, &materia).await;
     let viejas: Vec<Respuesta> = leer_historial(&_cerrojo, &dir, &materia, "respuestas.jsonl").await?;
@@ -302,7 +311,7 @@ async fn desarrollar(
     dir: Estudiante,
     Path(materia): Path<String>,
     axum::Json(lineas): axum::Json<Vec<LineaDeDesarrollo>>,
-) -> Result<StatusCode, Response> {
+) -> Result<StatusCode, Fallo> {
     leer_materia(&dir, &materia).await?;
     let _cerrojo = carpetas.cerrojo(&dir, &materia).await;
     let viejas: Vec<LineaDeDesarrollo> = leer_historial(&_cerrojo, &dir, &materia, "desarrollo.jsonl").await?;
@@ -321,7 +330,7 @@ async fn anadir<T: serde::Serialize, K: std::hash::Hash + Eq>(
     viejas: &[T],
     nuevas: &[T],
     clave: impl Fn(&T) -> K,
-) -> Result<StatusCode, Response> {
+) -> Result<StatusCode, Fallo> {
     let mut vistas: std::collections::HashSet<K> = viejas.iter().map(&clave).collect();
     let mut texto = String::new();
     for l in nuevas {
@@ -342,7 +351,7 @@ async fn anadir<T: serde::Serialize, K: std::hash::Hash + Eq>(
     Ok(StatusCode::NO_CONTENT)
 }
 
-async fn leer_guardado(ruta: PathBuf) -> Result<Guardado, Response> {
+async fn leer_guardado(ruta: PathBuf) -> Result<Guardado, Fallo> {
     leer_o(ruta, Guardado { guardada: jiff::Timestamp::UNIX_EPOCH, ronda: None, seleccion: None }).await
 }
 
@@ -350,7 +359,7 @@ async fn leer_ronda(
     State(carpetas): Estado,
     dir: Estudiante,
     Path(materia): Path<String>,
-) -> Result<axum::Json<Guardado>, Response> {
+) -> Result<axum::Json<Guardado>, Fallo> {
     leer_materia(&dir, &materia).await?;
     let _cerrojo = carpetas.cerrojo(&dir, &materia).await;
     leer_guardado(dir.0.join(&materia).join("ronda.json")).await.map(axum::Json)
@@ -361,7 +370,7 @@ async fn guardar_ronda(
     dir: Estudiante,
     Path(materia): Path<String>,
     axum::Json(guardado): axum::Json<Guardado>,
-) -> Result<StatusCode, Response> {
+) -> Result<StatusCode, Fallo> {
     leer_materia(&dir, &materia).await?;
     let ruta = dir.0.join(&materia).join("ronda.json");
     let _cerrojo = carpetas.cerrojo(&dir, &materia).await;
@@ -373,11 +382,7 @@ async fn guardar_ronda(
 
 type Notas = std::collections::BTreeMap<String, String>;
 
-async fn leer_notas(
-    State(carpetas): Estado,
-    dir: Estudiante,
-    Path(materia): Path<String>,
-) -> Result<axum::Json<Notas>, Response> {
+async fn leer_notas(State(carpetas): Estado, dir: Estudiante, Path(materia): Path<String>) -> Result<axum::Json<Notas>, Fallo> {
     leer_materia(&dir, &materia).await?;
     let _cerrojo = carpetas.cerrojo(&dir, &materia).await;
     leer_o(dir.0.join(&materia).join("notas.json"), Notas::new()).await.map(axum::Json)
@@ -388,7 +393,7 @@ async fn anotar(
     dir: Estudiante,
     Path(materia): Path<String>,
     axum::Json(nota): axum::Json<Nota>,
-) -> Result<StatusCode, Response> {
+) -> Result<StatusCode, Fallo> {
     leer_materia(&dir, &materia).await?;
     let ruta = dir.0.join(&materia).join("notas.json");
     let _cerrojo = carpetas.cerrojo(&dir, &materia).await;
@@ -403,6 +408,6 @@ async fn anotar(
     Ok(StatusCode::NO_CONTENT)
 }
 
-fn error_interno(e: impl std::fmt::Display) -> Response {
-    (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response()
+fn error_interno(e: impl std::fmt::Display) -> Fallo {
+    Fallo::Interno(e.to_string())
 }
