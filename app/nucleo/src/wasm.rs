@@ -4,9 +4,10 @@ use tsify::{Ts, Tsify};
 use wasm_bindgen::prelude::{JsError, wasm_bindgen};
 
 use crate::desarrollo::{CifraDeDesarrollo, DesarrolloAMedias, LineaDeDesarrollo, PreguntaDeDesarrolloDeSesion};
+use crate::repaso::Vuelta;
 use crate::{
     Cierre, Columnas, Correccion, Datos, Edicion, Editada, Guardado, Inicio, Materia, NotaDeFsrs, NotaDelSimulacro, Par,
-    PreguntaDeSesion, Respuesta, RondaAMedias, Simulacro, Tirador,
+    PreguntaDeSesion, Respuesta, RondaAMedias, RondaGuardada, Simulacro, Tirador,
 };
 
 type Js<T> = Result<Ts<T>, JsError>;
@@ -65,6 +66,23 @@ pub fn sesion(datos: Ts<Datos>, seleccion: Option<Vec<Ts<Par>>>, ahora: f64) -> 
         .into_iter()
         .map(dar)
         .collect()
+}
+
+#[wasm_bindgen]
+pub fn repaso(
+    datos: Ts<Datos>,
+    seleccion: Option<Vec<Ts<Par>>>,
+    solo: Option<Vec<String>>,
+    ahora: f64,
+) -> Result<Vec<Ts<PreguntaDeSesion>>, JsError> {
+    let d = de_la_seleccion(datos, seleccion)?;
+    crate::repaso::repaso(&d, solo.as_deref(), en_segundos(ahora), &mut azar(ahora)).into_iter().map(dar).collect()
+}
+
+#[wasm_bindgen]
+pub fn vuelta(datos: Ts<Datos>, ronda: Ts<RondaGuardada>, i: usize, ahora: f64) -> Result<Option<Ts<Vuelta>>, JsError> {
+    let r = leer(ronda)?;
+    crate::repaso::vuelta(&leer(datos)?, &r.ids, &r.resultados, i, en_segundos(ahora), &mut azar(ahora)).map(dar).transpose()
 }
 
 #[wasm_bindgen]

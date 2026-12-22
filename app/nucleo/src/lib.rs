@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use tsify::Tsify;
 
 pub mod desarrollo;
+pub mod repaso;
 pub mod wasm;
 
 #[derive(Deserialize, Serialize, Tsify, Clone)]
@@ -360,6 +361,7 @@ pub enum Inicio {
         titulo: String,
         sesion: u32,
         simulacro: Option<u32>,
+        falladas: u32,
         tarjeta: Tarjeta,
         temas: Vec<TemaDelInicio>,
         parte: Option<String>,
@@ -463,7 +465,8 @@ pub fn inicio(
     let tarjeta = tarjeta(materia, &banco, historial, objetivo, ahora);
     let sesion = distintos(&banco).min(TAMANO_SESION as u32);
     let simulacro = materia.examen.prueba.map(|p| p.preguntas_test.min(banco.len() as u32));
-    Inicio::Listo { titulo, sesion, simulacro, tarjeta, temas, parte }
+    let falladas = repaso::falladas(&banco, historial).len() as u32;
+    Inicio::Listo { titulo, sesion, simulacro, falladas, tarjeta, temas, parte }
 }
 
 const TAMANO_SESION: usize = 12;
@@ -677,6 +680,8 @@ pub struct RondaGuardada {
     pub resultados: Vec<Option<Resultado>>,
     pub respuestas: Vec<Respuesta>,
     pub simulacro: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub repaso: bool,
     pub limite: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub desarrollo: Option<desarrollo::RondaDeDesarrollo>,
@@ -707,6 +712,7 @@ pub struct RondaAMedias {
     pub resultados: Vec<Option<Resultado>>,
     pub respuestas: Vec<Respuesta>,
     pub simulacro: bool,
+    pub repaso: bool,
     pub limite: Option<u64>,
     pub desarrollo: Vec<desarrollo::PreguntaDeDesarrolloDeSesion>,
     pub textos: Vec<String>,
@@ -738,6 +744,7 @@ pub fn restaurar(d: &Datos, guardado: &Guardado, ahora: i64, azar: &mut Azar) ->
         resultados,
         respuestas: r.respuestas.clone(),
         simulacro: r.simulacro,
+        repaso: r.repaso,
         limite: r.limite,
         desarrollo,
         textos,
@@ -1128,6 +1135,7 @@ mod tests {
             resultados: vec![None],
             respuestas: vec![],
             simulacro: true,
+            repaso: false,
             limite: Some(0),
             desarrollo: None,
         };
@@ -1667,6 +1675,7 @@ mod tests {
                 resultados: resultados.to_vec(),
                 respuestas: vec![],
                 simulacro: false,
+                repaso: false,
                 limite: None,
                 desarrollo: None,
             }),

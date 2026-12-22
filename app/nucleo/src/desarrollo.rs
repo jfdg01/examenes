@@ -617,6 +617,7 @@ mod tests {
                 resultados: vec![],
                 respuestas: vec![],
                 simulacro,
+                repaso: false,
                 limite: None,
                 desarrollo,
             }),

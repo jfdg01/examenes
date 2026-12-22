@@ -3,10 +3,13 @@
   import Cuadricula, { type Marca } from "./Cuadricula.svelte";
   import Pomodoro from "./Pomodoro.svelte";
 
-  let { simulacro, nota, desarrollo, error, onvolver, marcas, onrevisar, oncorregir }: {
+  let { simulacro, repaso, falladas, onrepasar, nota, desarrollo, error, onvolver, marcas, onrevisar, oncorregir }: {
     marcas: Marca[];
     onrevisar: (k: number) => void;
     simulacro: boolean;
+    repaso: boolean;
+    falladas: number;
+    onrepasar: () => void;
     nota: NotaDelSimulacro | undefined;
     desarrollo: { q: PreguntaDeDesarrolloDeSesion; texto: string; nota: NotaDeFsrs | undefined }[];
     error: string;
@@ -24,7 +27,7 @@
 
 <main class={["mx-auto p-4", desarrollo.length ? "max-w-[1100px]" : "max-w-[560px]"]}>
   <div class="flex items-start justify-between gap-3">
-    <h1 class="mt-2 mb-1 text-[24px] font-bold">{simulacro ? "El simulacro ha terminado" : "La sesión ha terminado"}</h1>
+    <h1 class="mt-2 mb-1 text-[24px] font-bold">{simulacro ? "El simulacro ha terminado" : repaso ? "El repaso ha terminado" : "La sesión ha terminado"}</h1>
     <Pomodoro />
   </div>
   {#if nota}
@@ -74,6 +77,11 @@
   <div class="mx-auto max-w-[560px]">
     <p class="mt-4 mb-2 text-[13px] text-tenue">Toca un número para ver su pregunta corregida.</p>
     <Cuadricula {marcas} i={-1} onir={onrevisar} />
+    {#if falladas}
+      <button class="mt-3 block w-full cursor-pointer rounded-xl border-2 border-linea bg-tarjeta p-4 text-[16px] font-semibold" onclick={onrepasar}
+        >{falladas === 1 ? "Repasar la fallada" : `Repasar las ${falladas} falladas`}</button
+      >
+    {/if}
     <button class="my-3 block w-full cursor-pointer rounded-xl bg-acento p-4 text-[16px] font-semibold text-sobre-acento" onclick={onvolver}
       >Volver al inicio</button
     >

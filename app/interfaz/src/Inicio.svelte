@@ -9,7 +9,7 @@
     objetivo: number;
     error: string;
     onobjetivo: (objetivo: number) => void;
-    onempezar: (simulacro: boolean) => void;
+    onempezar: (tipo: "sesion" | "simulacro" | "repaso") => void;
     ondesarrollo: () => void;
     onseleccion: (seleccion: Par[]) => void;
   } = $props();
@@ -173,7 +173,7 @@
         <button
           class="flex-1 cursor-pointer rounded-xl bg-acento p-4 text-[16px] font-semibold text-sobre-acento disabled:cursor-default disabled:opacity-50"
           disabled={inicio.sesion === 0}
-          onclick={() => onempezar(false)}>Tipo test ({inicio.sesion})</button
+          onclick={() => onempezar("sesion")}>Tipo test ({inicio.sesion})</button
         >
         {#if desarrollo}
           <button
@@ -183,11 +183,17 @@
           >
         {/if}
       </div>
+      {#if inicio.falladas}
+        <button
+          class="block w-full cursor-pointer rounded-xl border-2 border-linea bg-tarjeta p-4 text-[16px] font-semibold"
+          onclick={() => onempezar("repaso")}>Repasar falladas ({inicio.falladas})</button
+        >
+      {/if}
       {#if inicio.simulacro !== undefined}
         <button
           class="block w-full cursor-pointer rounded-xl border-2 border-linea bg-tarjeta p-4 text-[16px] font-semibold disabled:cursor-default disabled:opacity-50"
           disabled={inicio.simulacro === 0}
-          onclick={() => onempezar(true)}
+          onclick={() => onempezar("simulacro")}
           >Simulacro ({#if desarrollo?.simulacro}{desarrollo.simulacro} de desarrollo y {inicio.simulacro} de test{:else}{inicio.simulacro} preguntas{/if})</button
         >
       {/if}

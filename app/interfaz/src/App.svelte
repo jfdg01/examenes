@@ -92,7 +92,7 @@
     }
     const r = nucleo.restaurar(datos, g, Date.now());
     if (!r) return g.ronda && entregarSinPantalla(g.ronda);
-    ({ preguntas, resultados, simulacro } = r);
+    ({ preguntas, resultados, simulacro, repaso } = r);
     empezarElDesarrolloDelSimulacro(r.desarrollo, r.textos);
     elecciones = preguntas.map(() => null);
     respuestas = preguntas.map((q) => r.respuestas.find((x) => x.id === q.id) ?? null);
@@ -158,13 +158,20 @@
       const ids = desarrollo.map((q) => q.id);
       return enviar({ guardada, ronda: { ids, resultados: [], respuestas: [], simulacro: false, limite: undefined, desarrollo: { ids, textos, hechas } }, seleccion }, alServidor);
     }
-    const aMedias = ronda.estado === "Pregunta";
-    const ids = preguntas.map((q) => q.id);
+    enviar({ guardada, ronda: ronda.estado === "Pregunta" ? aGuardar() : undefined, seleccion }, alServidor);
+  }
+
+  function aGuardar(): RondaGuardada {
     const conDesarrollo = desarrolloDelSimulacro.length ? { ids: desarrolloDelSimulacro.map((q) => q.id), textos: textosDelSimulacro, hechas: [] } : undefined;
-    enviar(
-      { guardada, ronda: aMedias ? { ids, resultados, respuestas: respuestas.filter((r) => r !== null), simulacro, limite: simulacro ? limite : undefined, desarrollo: conDesarrollo } : undefined, seleccion },
-      alServidor,
-    );
+    return {
+      ids: preguntas.map((q) => q.id),
+      resultados,
+      respuestas: respuestas.filter((r) => r !== null),
+      simulacro,
+      repaso,
+      limite: simulacro ? limite : undefined,
+      desarrollo: conDesarrollo,
+    };
   }
 
   let ronda = $state<Ronda>({ estado: "Inicio" });
@@ -174,6 +181,11 @@
   let respuestas: (Respuesta | null)[] = [];
   const eleccion = $derived(elecciones[i] ?? null);
   let simulacro = $state(false);
+  let repaso = $state(false);
+  const quedan = $derived(repaso ? new Set(preguntas.filter((_, k) => resultados[k] === undefined).map((p) => p.id)).size : undefined);
+  const delSimulacro = $derived(
+    simulacro ? preguntas.filter((_, k) => resultados[k] === "Fallo" || resultados[k] === "Blanco").map((p) => p.id) : [],
+  );
   let resultados = $state<(Resultado | undefined)[]>([]);
   let revisando = $state(false);
   const final = $derived(ronda.estado === "Final");
@@ -210,20 +222,21 @@
     });
   });
 
-  function empezar(comoSimulacro: boolean) {
+  function empezar(tipo: "sesion" | "simulacro" | "repaso", solo?: string[]) {
     if (!datos) return;
     const ahora = Date.now();
-    if (comoSimulacro) {
+    if (tipo === "simulacro") {
       const s = nucleo.simulacro(datos, seleccion, ahora);
       if (!s) return;
       preguntas = s.preguntas;
       limite = ahora + s.segundos * 1000;
       empezarElDesarrolloDelSimulacro(s.desarrollo, s.desarrollo.map(() => ""));
     } else {
-      preguntas = nucleo.sesion(datos, seleccion, ahora);
+      preguntas = tipo === "repaso" ? nucleo.repaso(datos, seleccion, solo, ahora) : nucleo.sesion(datos, seleccion, ahora);
       empezarElDesarrolloDelSimulacro([], []);
     }
-    simulacro = comoSimulacro;
+    simulacro = tipo === "simulacro";
+    repaso = tipo === "repaso";
     resultados = preguntas.map(() => undefined);
     elecciones = preguntas.map(() => null);
     respuestas = preguntas.map(() => null);
@@ -266,8 +279,19 @@
     ronda = { estado: "Pregunta", contestada: true };
     resultados[i] = respuesta.resultado;
     if (simulacro) respuestas[i] = respuesta;
+    const envio = simulacro ? undefined : alHistorial([respuesta]);
+    if (repaso) volverAPreguntar();
     guardar();
-    if (!simulacro) await alHistorial([respuesta]);
+    await envio;
+  }
+
+  function volverAPreguntar() {
+    const v = nucleo.vuelta(datos!, aGuardar(), i, Date.now());
+    if (!v) return;
+    preguntas = [...preguntas.slice(0, v.sitio), v.pregunta, ...preguntas.slice(v.sitio)];
+    resultados.splice(v.sitio, 0, undefined);
+    elecciones.splice(v.sitio, 0, null);
+    respuestas.splice(v.sitio, 0, null);
   }
 
   async function alHistorial(nuevas: Respuesta[]) {
@@ -442,7 +466,7 @@
       return;
     }
     if (revisando) return void (revisando = false);
-    const que = simulacro ? "el simulacro" : "la sesión";
+    const que = simulacro ? "el simulacro" : repaso ? "el repaso" : "la sesión";
     if (confirm(`¿Abandonar ${que}? Las respuestas quedan en el historial.`)) volver();
   }
 </script>
@@ -518,6 +542,7 @@
       i={antes + i}
       total={antes + preguntas.length}
       {simulacro}
+      {quedan}
       {restante}
       {eleccion}
       {contestada}
@@ -543,7 +568,7 @@
       onterminar={intentarTerminar}
       {etiqueta}
     >
-      <Hoja {q} vuelve={contestada && (!simulacro || final) ? (eleccion?.correccion.vuelve ?? q.vuelve) : undefined} onsiguiente={siguiente} {etiqueta} />
+      <Hoja {q} vuelve={!contestada || (simulacro && !final) ? undefined : preguntas.some((p, k) => k > i && p.id === q.id) ? "vuelve en este repaso" : (eleccion?.correccion.vuelve ?? q.vuelve)} onsiguiente={siguiente} {etiqueta} />
     </Pregunta>
     {/key}
     <Tiradores
@@ -555,6 +580,9 @@
 {:else}
   <Final
     {simulacro}
+    {repaso}
+    falladas={delSimulacro.length}
+    onrepasar={() => empezar("repaso", delSimulacro)}
     {nota}
     desarrollo={desarrolloDelSimulacro.map((q, k) => ({ q, texto: textosDelSimulacro[k], nota: notasDelSimulacro[k] }))}
     oncorregir={corregirDelSimulacro}

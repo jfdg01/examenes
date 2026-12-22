@@ -18,6 +18,7 @@
     i,
     total,
     simulacro,
+    quedan,
     restante,
     eleccion,
     contestada,
@@ -48,6 +49,7 @@
     i: number;
     total: number;
     simulacro: boolean;
+    quedan: number | undefined;
     restante: number;
     eleccion: Eleccion | null;
     contestada: boolean;
@@ -341,7 +343,7 @@
         onclick={() => {
           cuadricula = false;
           onterminar();
-        }}>Terminar {simulacro ? "el simulacro" : "la sesión"}</button
+        }}>Terminar {simulacro ? "el simulacro" : quedan === undefined ? "la sesión" : "el repaso"}</button
       >
       {#if faltan}
         <p class="mt-2 mb-0 text-center text-[12px] text-aviso">
@@ -369,7 +371,7 @@
     onclick={() => (cuadricula = true)}
   >
     {@render icono(18, "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z")}
-    {i + 1} / {total}
+    {quedan === undefined || revision ? `${i + 1} / ${total}` : `Quedan ${quedan}`}
   </button>
 {/snippet}
 

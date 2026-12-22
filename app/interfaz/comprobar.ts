@@ -17,7 +17,7 @@ const raiz = join(estudiantes, "gara");
 mkdirSync(raiz);
 const base = JSON.parse(readFileSync(join("prueba", "materia.json"), "utf8"));
 const mixtas = { ...base, examen: { ...base.examen, preguntas_desarrollo: 2, pesos: { test: 5, desarrollo: 5 } } };
-const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco", "sin-examen", "teclas"];
+const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco", "sin-examen", "teclas", "repaso"];
 const materiasMixtas = ["mixto-movil", "mixto-pc", "abandono"];
 const congeladas = ["movil", "pc"];
 for (const materia of [...materias, ...materiasMixtas]) {
@@ -365,6 +365,73 @@ async function sinSaber() {
   await page.close();
 }
 
+async function conRepaso() {
+  const page = await abrir("repaso", 390, 844);
+  const enunciado = () => page.locator("p.font-semibold").first().innerText();
+  const quedan = (n: number) => rejilla(page).getByText(`Quedan ${n}`, { exact: true }).waitFor();
+  const correctas = new Map<string, string>();
+  const { banco } = await page.evaluate(() => fetch("api/inicio").then((r) => r.json()));
+  for (const q of banco as { pregunta: string; correcta: { texto: string } }[]) correctas.set(q.pregunta, q.correcta.texto);
+  const responder = async (acierta: boolean) => {
+    const texto = correctas.get(await enunciado())!;
+    const opciones = page.locator(".opcion");
+    const textos = await opciones.evaluateAll((os) => os.map((o) => o.querySelector("button")!.innerText));
+    const buena = textos.findIndex((t) => t.includes(texto));
+    await opciones.nth(acierta ? buena : (buena + 1) % textos.length).locator("button").first().click();
+  };
+  const siguiente = () => page.getByRole("button", { name: /^(Siguiente|Terminar)$/ }).filter({ visible: true }).click();
+
+  for (let k = 0; k < 5; k++) {
+    await responder(false);
+    await siguiente();
+  }
+  page.once("dialog", (d) => d.accept());
+  await page.getByTitle("Abandonar").click();
+  await page.getByText("Repasar falladas (5)").waitFor();
+  await page.screenshot({ path: "capturas/movil-inicio-repaso.png" });
+  await page.getByText("Repasar falladas (5)").click();
+  await quedan(5);
+  const primera = await enunciado();
+  await responder(false);
+  await page.getByText(/ · vuelve en este repaso$/).waitFor();
+  await quedan(5);
+  await page.screenshot({ path: "capturas/movil-repaso.png" });
+  await siguiente();
+  for (let k = 0; k < 3; k++) {
+    assert.notEqual(await enunciado(), primera, "la fallada no vuelve antes de otras 3");
+    await responder(true);
+    await siguiente();
+  }
+  assert.equal(await enunciado(), primera, "la fallada vuelve tras otras 3");
+  await page.reload();
+  await quedan(5);
+  assert.equal(await enunciado(), primera, "el repaso sigue tras recargar");
+  let respuestas = 4;
+  for (; !(await page.getByText("El repaso ha terminado").isVisible()); respuestas++) {
+    assert(respuestas < 20, "el repaso acaba");
+    await page.waitForTimeout(350);
+    await responder(true);
+    await siguiente();
+  }
+  assert.equal(respuestas, 10, "cada pregunta sale con 2 aciertos, y la última de la cola con 1");
+  await page.screenshot({ path: "capturas/movil-repaso-final.png" });
+  await hasta(() => lineasDe("repaso", "respuestas.jsonl").length >= 5 + respuestas);
+  await page.getByText("Volver al inicio").click();
+  await page.getByText(/^Simulacro/).waitFor();
+  assert.equal(await page.getByText(/^Repasar falladas/).count(), 0, "sin falladas no hay botón de repaso");
+  await page.getByText(/^Simulacro/).click();
+  for (let k = 0; k < 20; k++) {
+    if (k < 2) await responder(false);
+    else if (k === 2) await page.getByRole("button", { name: "En blanco" }).click();
+    else await responder(true);
+    if (k < 19) await siguiente();
+  }
+  await page.getByRole("button", { name: "Terminar", exact: true }).filter({ visible: true }).click();
+  await page.getByText("Repasar las 3 falladas").click();
+  await quedan(3);
+  await page.close();
+}
+
 async function conTeclas() {
   const page = await abrir("teclas", 1280, 800);
   const opciones = page.locator(".opcion");
@@ -693,6 +760,7 @@ try {
     sinSaber(),
     sinExamen(),
     conTeclas(),
+    conRepaso(),
     abandonarMixto(),
     enElMovil(),
     enElPc(),
