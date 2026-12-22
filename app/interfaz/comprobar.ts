@@ -17,7 +17,7 @@ const raiz = join(estudiantes, "gara");
 mkdirSync(raiz);
 const base = JSON.parse(readFileSync(join("prueba", "materia.json"), "utf8"));
 const mixtas = { ...base, examen: { ...base.examen, preguntas_desarrollo: 2, pesos: { test: 5, desarrollo: 5 } } };
-const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco", "sin-examen"];
+const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco", "sin-examen", "teclas"];
 const materiasMixtas = ["mixto-movil", "mixto-pc", "abandono"];
 const congeladas = ["movil", "pc"];
 for (const materia of [...materias, ...materiasMixtas]) {
@@ -365,6 +365,53 @@ async function sinSaber() {
   await page.close();
 }
 
+async function conTeclas() {
+  const page = await abrir("teclas", 1280, 800);
+  const opciones = page.locator(".opcion");
+  const elegida = () => page.locator(".icono").count();
+  await page.keyboard.press("Space");
+  await rejilla(page).getByText("1 / 12").waitFor();
+  assert.equal(await elegida(), 0, "el espacio no salta una pregunta sin contestar");
+  await page.keyboard.press("5");
+  await page.keyboard.press("Control+c");
+  assert.equal(await elegida(), 0, "una tecla sin opción o con Control no contesta");
+  await page.locator(".nota").fill("1 z");
+  assert.equal(await elegida(), 0, "escribir una nota no contesta");
+  await page.locator(".nota").blur();
+  await page.keyboard.press("x");
+  await page.locator(".icono").first().waitFor();
+  assert.match((await opciones.nth(1).getAttribute("class"))!, /border-(acierto|fallo) /, "la X elige la segunda opción");
+  await page.getByTitle("Mostrar u ocultar la nota").focus();
+  await page.keyboard.press("Space");
+  await rejilla(page).getByText("2 / 12").waitFor();
+  await page.getByTitle("Tapar las opciones").click();
+  assert.equal(await opciones.count(), 0, "las opciones salen tapadas");
+  assert(await page.getByRole("button", { name: "No la sé" }).isVisible(), "«No la sé» sigue a la vista");
+  await page.screenshot({ path: "capturas/pc-tapadas.png" });
+  await page.keyboard.press("1");
+  await opciones.first().waitFor();
+  assert.equal(await elegida(), 0, "la primera tecla destapa, y no contesta");
+  await page.keyboard.press("1");
+  await page.locator(".icono").first().waitFor();
+  await page.reload();
+  await rejilla(page).getByText("3 / 12").waitFor();
+  await page.getByRole("button", { name: "Ver las opciones" }).click();
+  await opciones.first().waitFor();
+  page.once("dialog", (d) => d.accept());
+  await page.getByTitle("Abandonar").click();
+  await page.getByText(/^Simulacro/).click();
+  await opciones.first().waitFor();
+  for (let k = 0; k < 20; k++) {
+    await page.keyboard.press("1");
+    if (k < 19) await page.keyboard.press("Space");
+  }
+  await rejilla(page).getByText("20 / 20").waitFor();
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(200);
+  assert(!(await page.getByText("El simulacro ha terminado").isVisible()), "el espacio no termina el simulacro");
+  await page.close();
+}
+
 async function sinExamen() {
   const page = await navegador.newPage({ viewport: { width: 390, height: 844 } });
   const url = "http://127.0.0.1:8691/sin-examen/";
@@ -645,6 +692,7 @@ try {
     rondaGuardada(),
     sinSaber(),
     sinExamen(),
+    conTeclas(),
     abandonarMixto(),
     enElMovil(),
     enElPc(),

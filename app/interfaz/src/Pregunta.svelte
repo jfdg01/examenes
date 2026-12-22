@@ -2,6 +2,8 @@
   import type { Correccion, Edicion, PreguntaDeSesion } from "./nucleo/nucleo.js";
   import Pomodoro from "./Pomodoro.svelte";
 
+  const OJO_CERRADO = "M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2";
+
   export type Eleccion = { opcion: number | null; correccion: Correccion };
 </script>
 
@@ -22,6 +24,9 @@
     abiertas,
     nota,
     notasVisibles,
+    tapar,
+    ontapar,
+    teclado,
     error,
     children,
     onabandonar,
@@ -49,6 +54,9 @@
     abiertas: boolean;
     nota: string;
     notasVisibles: boolean;
+    tapar: boolean;
+    ontapar: () => void;
+    teclado: boolean;
     error: string;
     children: Snippet;
     onabandonar: () => void;
@@ -99,10 +107,25 @@
   const pc = new MediaQuery("(min-width: 900px)");
   const quieto = new MediaQuery("(prefers-reduced-motion: reduce)");
   const despliegue = $derived(quieto.current ? 0 : 220);
+  let destapadas = $state(false);
+  const tapadas = $derived(tapar && !destapadas && !contestada && !simulacro);
+
+  const teclas = ["1z", "2x", "3c", "4v", "5b"];
+  function pulsar(ev: KeyboardEvent) {
+    if (!teclado || borrador || cuadricula || ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+    if ((ev.target as HTMLElement).closest("input, textarea")) return;
+    const k = teclas.findIndex((t) => t.includes(ev.key.toLowerCase()));
+    const elige = k >= 0 && k < q.opciones.length;
+    if (ev.key !== " " && !elige) return;
+    ev.preventDefault();
+    if (tapadas) destapadas = true;
+    else if (elige) !fija && oncontestar(k);
+    else if (contestada && !(simulacro && etiqueta === "Terminar")) onsiguiente();
+  }
   const otras = $derived(q.opciones.length - (eleccion?.opcion == null || eleccion.opcion === q.correcta ? 1 : 2));
 </script>
 
-<svelte:window onclick={(ev) => mas && !menu.contains(ev.target as Node) && (mas = false)} />
+<svelte:window onclick={(ev) => mas && !menu.contains(ev.target as Node) && (mas = false)} onkeydown={pulsar} />
 
 <div class="pc:sticky pc:top-0 pc:z-5 pc:-mt-4 pc:bg-fondo pc:pt-4 pc:pb-3 pc:[grid-area:cabeza]">
   <p
@@ -141,6 +164,16 @@
     >
       {@render icono(14, "M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5zM15 3v4a2 2 0 0 0 2 2h4M7 13h7M7 17h4")}
     </button>
+    {#if !simulacro && !revision}
+      <button
+        class={[accion, tapar ? "border-acento text-acento" : "border-linea text-tenue"]}
+        title="Tapar las opciones"
+        aria-pressed={tapar}
+        onclick={ontapar}
+      >
+        {@render icono(14, OJO_CERRADO)}
+      </button>
+    {/if}
     <button
       class={["copiar", accion, copiada ? "border-acierto text-acierto" : "border-linea text-tenue"]}
       title="Copiar la pregunta y las opciones"
@@ -186,7 +219,13 @@
       {#if errorDeLaEdicion}<p class="m-0 mb-3 text-[12px] whitespace-pre-line text-aviso">{errorDeLaEdicion}</p>{/if}
     {:else}
     <p class="mt-1 mb-3.5 text-[16px]/[1.4] font-semibold pc:mt-1.5 pc:mb-[18px] pc:text-[19px]/[1.5]">{q.pregunta}</p>
-    {#each q.opciones as opcion, k (k)}
+    {#if tapadas}
+      <button
+        class="mb-2 w-full cursor-pointer rounded-[10px] border-2 border-linea bg-tarjeta px-3 py-10 text-[14px] pc:mb-2.5 pc:rounded-xl pc:text-[15px]"
+        onclick={() => (destapadas = true)}>Ver las opciones</button
+      >
+    {/if}
+    {#each tapadas ? [] : q.opciones as opcion, k (k)}
       {@const marca = !contestada ? "" : !corregida ? (k === eleccion?.opcion ? "elegida" : "") : k === q.correcta ? "acierto" : k === eleccion?.opcion ? "fallo" : ""}
       {@const resto = contestada && corregida && !marca}
       {@const explicada = fija && (!resto || abiertas || vistas.includes(k))}
@@ -223,7 +262,7 @@
             title={vista ? "Ocultar la explicación" : "Ver la explicación"}
             onclick={() => (vistas = vista ? vistas.filter((v) => v !== k) : [...vistas, k])}
           >
-            {@render icono(20, vista ? "M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" : "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6")}
+            {@render icono(20, vista ? OJO_CERRADO : "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6")}
           </button>
         {:else}
           <span class="flex w-12 shrink-0 items-center justify-center pc:w-16">
@@ -321,7 +360,7 @@
 {/snippet}
 
 <!-- ADR-0011 -->
-{#snippet ayuda()}Si la sabes, toca la respuesta.<br />Si no la sabes, toca «{enBlancoTexto}».{/snippet}
+{#snippet ayuda()}{#if tapadas}Intenta recordarla antes de ver las opciones.{:else}Si la sabes, toca la respuesta{pc.current ? " o pulsa su número" : ""}.{/if}<br />Si no la sabes, toca «{enBlancoTexto}».{/snippet}
 
 {#snippet rejilla()}
   <button

@@ -19,6 +19,7 @@
   const clavePendientesDeDesarrollo = `${carpeta}-pendientes-desarrollo`;
   const claveColumnas = `${carpeta}-columnas`;
   const claveNotasVisibles = `${carpeta}-notas-visibles`;
+  const claveTapar = `${carpeta}-tapar`;
   let objetivo = $state(Number(localStorage.getItem(claveObjetivo) ?? 5));
   let datos = $state.raw<Datos | null>(null);
   let error = $state("");
@@ -121,6 +122,12 @@
   function alternarNotas() {
     notasVisibles = !notasVisibles;
     localStorage.setItem(claveNotasVisibles, notasVisibles ? "si" : "no");
+  }
+
+  let tapar = $state(localStorage.getItem(claveTapar) === "si");
+  function alternarTapar() {
+    tapar = !tapar;
+    localStorage.setItem(claveTapar, tapar ? "si" : "no");
   }
 
   const temporizadores: Record<string, ReturnType<typeof setTimeout>> = {};
@@ -517,6 +524,9 @@
       {abiertas}
       nota={notas[q.id] ?? ""}
       {notasVisibles}
+      {tapar}
+      ontapar={alternarTapar}
+      teclado={!pagina}
       error={error || (avisar && faltan ? aviso(faltan) : "")}
       onabandonar={abandonar}
       oncontestar={contestar}
