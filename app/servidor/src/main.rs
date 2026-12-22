@@ -8,8 +8,8 @@ use servidor::{Access, Identidad};
 #[allow_missing = true]
 struct Dist;
 
-const USO: &str =
-    "uso: servidor [raiz] [direccion] (--estudiante <nombre> | --equipo <url> --aud <aud>) | servidor comprobar <raiz>";
+const USO: &str = "uso: servidor <raiz> [direccion] (--estudiante <nombre> | --equipo <url> --aud <aud>) | servidor comprobar <raiz> \
+     | servidor copiar <raiz>/<estudiante>/<materia> <raiz>/<otro-estudiante>";
 
 #[tokio::main]
 async fn main() {
@@ -17,6 +17,12 @@ async fn main() {
     if args.first().is_some_and(|a| a == "comprobar") {
         let [_, raiz] = args.as_slice() else { salir(USO) };
         std::process::exit(if servidor::comprobar(std::path::Path::new(raiz)) { 0 } else { 1 });
+    }
+    if args.first().is_some_and(|a| a == "copiar") {
+        let [_, materia, estudiante] = args.as_slice() else { salir(USO) };
+        let copia = servidor::copiar(std::path::Path::new(materia), std::path::Path::new(estudiante));
+        println!("{}", copia.unwrap_or_else(|e| salir(&e)).display());
+        return;
     }
     let corte = args.iter().position(|a| a.starts_with("--")).unwrap_or(args.len());
     let (posicionales, opciones) = args.split_at(corte);
@@ -27,7 +33,7 @@ async fn main() {
             _ => salir(USO),
         })
         .collect();
-    let raiz = PathBuf::from(posicionales.first().map_or("../estudiantes", String::as_str));
+    let raiz = PathBuf::from(posicionales.first().unwrap_or_else(|| salir(USO)));
     let direccion = posicionales.get(1).map_or("127.0.0.1:8602", String::as_str);
 
     let identidad = match (opciones.get("--estudiante"), opciones.get("--equipo"), opciones.get("--aud"), opciones.len()) {

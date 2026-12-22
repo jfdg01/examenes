@@ -272,6 +272,54 @@ pub fn comprobar(raiz: &std::path::Path) -> bool {
     rotas.is_empty()
 }
 
+const DEL_BANCO: [&str; 4] = ["conceptos.json", "desarrollo.json", "materia.json", "preguntas.json"];
+const DEL_TEMARIO: [&str; 3] = ["paginas", "pdfs", "texto"];
+
+pub fn copiar(materia: &std::path::Path, estudiante: &std::path::Path) -> Result<PathBuf, String> {
+    let nombre = materia.file_name().and_then(|n| n.to_str()).filter(|n| un_nombre(n)).ok_or("la materia no tiene nombre")?;
+    let destino = estudiante.join(nombre);
+    if !materia.join("materia.json").is_file() {
+        return Err(format!("{} no es una materia", materia.display()));
+    }
+    if !estudiante.is_dir() {
+        return Err(format!("{} no es la carpeta de un estudiante", estudiante.display()));
+    }
+    if destino.exists() {
+        return Err(format!("{} ya existe", destino.display()));
+    }
+    let temporal = estudiante.join(format!(".{nombre}.tmp"));
+    if temporal.exists() {
+        std::fs::remove_dir_all(&temporal).map_err(|e| format!("{}: {e}", temporal.display()))?;
+    }
+    copiar_a(materia, &temporal).and_then(|()| std::fs::rename(&temporal, &destino)).map_err(|e| e.to_string())?;
+    Ok(destino)
+}
+
+fn copiar_a(materia: &std::path::Path, copia: &std::path::Path) -> std::io::Result<()> {
+    std::fs::create_dir(copia)?;
+    for archivo in DEL_BANCO.iter().filter(|a| materia.join(a).is_file()) {
+        std::fs::copy(materia.join(archivo), copia.join(archivo))?;
+    }
+    for carpeta in DEL_TEMARIO.iter().filter(|c| materia.join(c).is_dir()) {
+        copiar_carpeta(&materia.join(carpeta), &copia.join(carpeta))?;
+    }
+    Ok(())
+}
+
+fn copiar_carpeta(de: &std::path::Path, a: &std::path::Path) -> std::io::Result<()> {
+    std::fs::create_dir(a)?;
+    for entrada in std::fs::read_dir(de)? {
+        let entrada = entrada?;
+        let destino = a.join(entrada.file_name());
+        if entrada.path().is_dir() {
+            copiar_carpeta(&entrada.path(), &destino)?;
+        } else {
+            std::fs::copy(entrada.path(), destino)?;
+        }
+    }
+    Ok(())
+}
+
 async fn leer_historial<T: serde::de::DeserializeOwned>(
     _cerrojo: &Cerrojo,
     dir: &Estudiante,

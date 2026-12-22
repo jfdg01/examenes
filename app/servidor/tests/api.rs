@@ -322,7 +322,7 @@ async fn la_materia_sirve_las_imagenes_de_las_paginas_y_los_pdfs() {
     crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
     let ln = raiz.path().join("ln");
     fs::create_dir(ln.join("paginas")).unwrap();
-    fs::create_dir(ln.join("pdfs")).unwrap();
+    fs::create_dir_all(ln.join("pdfs/practicas")).unwrap();
     fs::write(ln.join("paginas/2A _Teoría-7.webp"), "webp").unwrap();
     fs::write(ln.join("pdfs/2A _Teoría.pdf"), "pdf").unwrap();
     let url = arrancar(raiz.path()).await;
@@ -548,6 +548,34 @@ fn comprobar_falla_con_una_materia_rota_o_ilegible() {
     fs::write(raiz.path().join("rota/materia.json"), "{").unwrap();
     assert!(!servidor::comprobar(estudiantes));
     assert!(!servidor::comprobar(&estudiantes.join("no-esta")));
+}
+
+#[test]
+fn una_copia_lleva_el_banco_y_el_temario_sin_el_historial() {
+    let raiz = Raiz::new();
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    let ln = raiz.path().join("ln");
+    fs::create_dir_all(ln.join("pdfs/practicas")).unwrap();
+    fs::write(ln.join("pdfs/practicas/a.pdf"), "pdf").unwrap();
+    for del_estudiante in ["respuestas.jsonl", "desarrollo.jsonl", "ronda.json", "notas.json"] {
+        fs::write(ln.join(del_estudiante), "").unwrap();
+    }
+    let ana = raiz.path().with_file_name("ana");
+    assert!(servidor::copiar(&ln, &ana).unwrap_err().contains("no es la carpeta de un estudiante"));
+    fs::create_dir(&ana).unwrap();
+    fs::create_dir_all(ana.join(".ln.tmp/pdfs")).unwrap();
+
+    let copia = servidor::copiar(&ln, &ana).unwrap();
+    let mut archivos: Vec<_> = fs::read_dir(&copia).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+    archivos.sort();
+    assert_eq!(archivos, ["materia.json", "pdfs", "preguntas.json"]);
+    assert_eq!(fs::read_to_string(copia.join("pdfs/practicas/a.pdf")).unwrap(), "pdf");
+    assert_eq!(fs::read_dir(&ana).unwrap().count(), 1);
+
+    fs::write(copia.join("respuestas.jsonl"), "historial de ana").unwrap();
+    assert!(servidor::copiar(&ln, &ana).unwrap_err().contains("ya existe"));
+    assert_eq!(fs::read_to_string(copia.join("respuestas.jsonl")).unwrap(), "historial de ana");
+    assert!(servidor::copiar(raiz.path(), &ana).unwrap_err().contains("no es una materia"));
 }
 
 fn crear_prueba(raiz: &Path) -> std::path::PathBuf {
