@@ -71,13 +71,14 @@ app/target/debug/banco importar estudiantes/gara/ps/trabajo/ciclo-de-vida test c
 
 ## El comprobador
 
-`banco comprobar <carpeta>` falla con cada pregunta que rompe el formato: un `id` repetido, un `concepto` que no está en `conceptos.json` o de otro apartado, un apartado sin nombre, un número de distractores distinto de `opciones` − 1, un distractor igual a la correcta, y un `concepto` con menos de 3 preguntas o con más de 3. Un `concepto` que empieza por `sigla-` tiene una sola pregunta. Un apartado sin preguntas de test acepta conceptos sin preguntas. Falla también con una opción sin explicación. También avisa, sin fallar, de estas cosas:
+`banco comprobar <carpeta>` falla con cada pregunta que rompe el formato: un `id` repetido, un `concepto` que no está en `conceptos.json` o de otro apartado, un apartado sin nombre, un número de distractores distinto de `opciones` − 1, un distractor igual a la correcta, y un `concepto` con 1 pregunta, con 2 o con más de 3. Un `concepto` que empieza por `sigla-` tiene una sola pregunta. Falla también con una opción sin explicación. También avisa, sin fallar, de estas cosas:
 
 - un "siempre", un "nunca" o un "solo" de un distractor que la correcta no dice;
 - una correcta que es la opción más larga, o la más corta, en más de 1 de cada 3 preguntas, sin contar las siglas;
 - una explicación de la correcta de menos de 8 palabras;
 - dos explicaciones de distractores del mismo apartado con el mismo texto;
 - una respuesta del historial con un `id` fuera del banco;
+- un `concepto` sin preguntas en un apartado que ya tiene preguntas de test, para guardar un apartado por tandas;
 - un `concepto` con menos de 3 preguntas o con más de 3, en una materia con `"congelado": true` en `materia.json`. Un banco congelado no sigue esa regla, y no se reescribe.
 
 Un aviso de una pista o de una explicación lo juzga el revisor: un absoluto que no delata al distractor se queda.
