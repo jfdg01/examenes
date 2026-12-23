@@ -4,6 +4,7 @@ use tsify::{Ts, Tsify};
 use wasm_bindgen::prelude::{JsError, wasm_bindgen};
 
 use crate::desarrollo::{CifraDeDesarrollo, DesarrolloAMedias, LineaDeDesarrollo, PreguntaDeDesarrolloDeSesion};
+use crate::progreso::Progreso;
 use crate::repaso::Vuelta;
 use crate::tarjeta::Ganado;
 use crate::{
@@ -74,6 +75,11 @@ pub fn repaso(
 ) -> Result<Vec<Ts<PreguntaDeSesion>>, JsError> {
     let d = de_la_seleccion(datos, seleccion)?;
     crate::repaso::repaso(&d, solo.as_deref(), en_segundos(ahora), &mut azar(ahora)).into_iter().map(dar).collect()
+}
+
+#[wasm_bindgen]
+pub fn progreso(datos: Ts<Datos>, seleccion: Option<Vec<Ts<Par>>>, desfase_minutos: i32, ahora: f64) -> Js<Progreso> {
+    dar(crate::progreso::progreso(&de_la_seleccion(datos, seleccion)?, desfase_minutos, en_segundos(ahora)))
 }
 
 #[wasm_bindgen]

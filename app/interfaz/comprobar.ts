@@ -434,6 +434,13 @@ async function conRepaso() {
   await page.getByText("Faltan 10 días para el examen").waitFor();
   assert.match(await page.locator(".hitos").innerText(), /\+3 sesiones/, "el inicio dice la probabilidad en unas sesiones más");
   await page.screenshot({ path: "capturas/movil-hitos.png", fullPage: true });
+  assert.equal(await page.locator(".del-dia").innerText(), "Hoy: 15 respuestas, 9 aciertos", "el progreso cuenta las respuestas de hoy");
+  assert.deepEqual(
+    (await page.locator(".flojo > span").allInnerTexts()).map((t) => t.split(" últimas")[0]),
+    ["2 de 4", "1 de 2"],
+    "los conceptos flojos salen con sus aciertos",
+  );
+  await page.locator(".progreso").screenshot({ path: "capturas/movil-progreso.png" });
   await page.getByText(/^Simulacro/).click();
   for (let k = 0; k < 20; k++) {
     if (k < 2) await responder(false);

@@ -2,11 +2,13 @@
   import Fuera from "./Fuera.svelte";
   import Pdfs from "./Pdfs.svelte";
   import Pomodoro from "./Pomodoro.svelte";
+  import Progreso from "./Progreso.svelte";
   import { cuandoEsElExamen } from "./examen";
-  import type { CifraDeDesarrollo, Inicio, Par, TemaDelInicio } from "./nucleo/nucleo.js";
+  import type { CifraDeDesarrollo, Inicio, Par, Progreso as DatosDelProgreso, TemaDelInicio } from "./nucleo/nucleo.js";
 
-  let { inicio, desarrollo, objetivo, error, onobjetivo, onempezar, ondesarrollo, onseleccion }: {
+  let { inicio, progreso, desarrollo, objetivo, error, onobjetivo, onempezar, ondesarrollo, onseleccion }: {
     inicio: Inicio | null;
+    progreso: DatosDelProgreso | null;
     desarrollo: CifraDeDesarrollo | undefined;
     objetivo: number;
     error: string;
@@ -113,7 +115,7 @@
                   onchange={(e) => marcar(inicio.temas, tema, tema.apartados.map((a) => a.apartado), e.currentTarget.checked)}
                 />
                 <span class="min-w-0 flex-1">
-                  <span class="block font-semibold">{tema.nombre.replace(/^(\S+\.) /, "$1\u00a0")}</span>
+                  <span class="block font-semibold">{tema.nombre.replace(". ", ".\u00a0")}</span>
                   <span class="block text-[13px] text-tenue tabular-nums">{tema.sabes}/{tema.preguntas} preguntas{deDesarrollo(
                       tema.pdf,
                       tema.apartados.map((a) => a.apartado),
@@ -150,6 +152,7 @@
               {/if}
             {/each}
           </fieldset>
+          {#if progreso?.dias.some((d) => d.respuestas) || progreso?.flojos.length}<Progreso {progreso} />{/if}
         {/if}
         <Pdfs />
       {/if}

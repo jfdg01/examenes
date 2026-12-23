@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use tsify::Tsify;
 
 pub mod desarrollo;
+pub mod progreso;
 pub mod repaso;
 pub mod tarjeta;
 pub mod wasm;
@@ -1177,7 +1178,7 @@ pub(crate) mod tests {
         assert!(editar(&banco, &q, &e).is_none());
     }
 
-    fn concepto(id: &str, pdf: &str, pagina: u32) -> Concepto {
+    pub(crate) fn concepto(id: &str, pdf: &str, pagina: u32) -> Concepto {
         Concepto {
             id: id.into(),
             apartado: "rgpd".into(),

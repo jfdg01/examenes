@@ -26,6 +26,7 @@
   let error = $state("");
   let seleccion = $state.raw<Par[] | undefined>(undefined);
   const inicio = $derived(datos && nucleo.inicio(datos, seleccion, objetivo, Date.now()));
+  const progreso = $derived(datos && nucleo.progreso(datos, seleccion, new Date().getTimezoneOffset(), Date.now()));
   const cifraDeDesarrollo = $derived(datos ? nucleo.cifra_de_desarrollo(datos, seleccion, Date.now()) : undefined);
 
   const pendientes = <T,>(clave: string): T[] => JSON.parse(localStorage.getItem(clave) ?? "[]");
@@ -509,6 +510,7 @@
 {:else if ronda.estado === "Inicio"}
   <Inicio
     {inicio}
+    {progreso}
     desarrollo={cifraDeDesarrollo}
     ondesarrollo={empezarDesarrollo}
     {objetivo}
