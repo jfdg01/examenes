@@ -17,13 +17,14 @@ const raiz = join(estudiantes, "gara");
 mkdirSync(raiz);
 const base = JSON.parse(readFileSync(join("prueba", "materia.json"), "utf8"));
 const mixtas = { ...base, examen: { ...base.examen, preguntas_desarrollo: 2, pesos: { test: 5, desarrollo: 5 } } };
+const conFecha = { ...base, examen: { ...base.examen, fecha: new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10) } };
 const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco", "sin-examen", "teclas", "repaso"];
 const materiasMixtas = ["mixto-movil", "mixto-pc", "abandono"];
 const congeladas = ["movil", "pc"];
 for (const materia of [...materias, ...materiasMixtas]) {
   mkdirSync(join(raiz, materia));
   for (const f of ["preguntas.json", "conceptos.json", "desarrollo.json", "pdfs"]) cpSync(join("prueba", f), join(raiz, materia, f), { recursive: true });
-  const datos = materiasMixtas.includes(materia) ? mixtas : base;
+  const datos = materiasMixtas.includes(materia) ? mixtas : materia === "repaso" ? conFecha : base;
   writeFileSync(join(raiz, materia, "materia.json"), JSON.stringify({ ...datos, congelado: congeladas.includes(materia) }));
 }
 const servidor = spawn("../target/debug/servidor", [estudiantes, "127.0.0.1:8691", "--estudiante", "gara"], { stdio: "ignore" });
@@ -414,11 +415,19 @@ async function conRepaso() {
     await siguiente();
   }
   assert.equal(respuestas, 10, "cada pregunta sale con 2 aciertos, y la última de la cola con 1");
+  assert.match(
+    await page.locator(".ganado").innerText(),
+    /^Sabes \d+ preguntas \(\+\d+\)\nSacar más de 5: (del \d+ % al )?\d+ %$/,
+    "el final dice lo que ganas con la ronda",
+  );
   await page.screenshot({ path: "capturas/movil-repaso-final.png" });
   await hasta(() => lineasDe("repaso", "respuestas.jsonl").length >= 5 + respuestas);
   await page.getByText("Volver al inicio").click();
   await page.getByText(/^Simulacro/).waitFor();
   assert.equal(await page.getByText(/^Repasar falladas/).count(), 0, "sin falladas no hay botón de repaso");
+  await page.getByText("Faltan 10 días para el examen").waitFor();
+  assert.match(await page.locator(".hitos").innerText(), /\+3 sesiones/, "el inicio dice la probabilidad en unas sesiones más");
+  await page.screenshot({ path: "capturas/movil-hitos.png", fullPage: true });
   await page.getByText(/^Simulacro/).click();
   for (let k = 0; k < 20; k++) {
     if (k < 2) await responder(false);
@@ -503,6 +512,7 @@ async function sinExamen() {
   }
   await page.getByRole("button", { name: "Terminar", exact: true }).filter({ visible: true }).click();
   await page.getByText(/^Aciertos: \d+ de 12$/).waitFor();
+  assert.match(await page.locator(".ganado").innerText(), /^Sabes \d+ preguntas( \(\+\d+\))?$/, "sin examen, el final dice solo las preguntas que sabes");
   await page.close();
 }
 

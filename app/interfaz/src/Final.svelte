@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { NotaDeFsrs, NotaDelSimulacro, Parte, PreguntaDeDesarrolloDeSesion } from "./nucleo/nucleo.js";
+  import type { Ganado, NotaDeFsrs, NotaDelSimulacro, Parte, PreguntaDeDesarrolloDeSesion } from "./nucleo/nucleo.js";
   import Cuadricula, { type Marca } from "./Cuadricula.svelte";
   import Pomodoro from "./Pomodoro.svelte";
 
-  let { simulacro, repaso, falladas, onrepasar, nota, desarrollo, error, onvolver, marcas, onrevisar, oncorregir }: {
+  let { simulacro, repaso, falladas, onrepasar, nota, ganado, objetivo, desarrollo, error, onvolver, marcas, onrevisar, oncorregir }: {
     marcas: Marca[];
     onrevisar: (k: number) => void;
     simulacro: boolean;
@@ -11,6 +11,8 @@
     falladas: number;
     onrepasar: () => void;
     nota: NotaDelSimulacro | undefined;
+    ganado: Ganado | undefined;
+    objetivo: number;
     desarrollo: { q: PreguntaDeDesarrolloDeSesion; texto: string; nota: NotaDeFsrs | undefined }[];
     error: string;
     onvolver: () => void;
@@ -42,6 +44,18 @@
     {/if}
   {:else}
     <p class={tarjeta}>Aciertos: {marcas.filter((m) => m === "acierto").length} de {marcas.length}</p>
+  {/if}
+  {#if ganado}
+    {@const { antes, despues } = ganado}
+    {@const mas = despues.sabes - antes.sabes}
+    <p class={["ganado", tarjeta]}>
+      <b>Sabes {despues.sabes} preguntas</b>{mas > 0 ? ` (+${mas})` : mas < 0 ? ` (−${-mas})` : ""}
+      {#if antes.pronostico && despues.pronostico}
+        <br />Sacar más de {objetivo.toLocaleString("es")}: {antes.pronostico.hoy === despues.pronostico.hoy
+          ? `${despues.pronostico.hoy} %`
+          : `del ${antes.pronostico.hoy} % al ${despues.pronostico.hoy} %`}
+      {/if}
+    </p>
   {/if}
   {#each desarrollo as d, k (d.q.id)}
     <section class={["correccion", tarjeta]}>

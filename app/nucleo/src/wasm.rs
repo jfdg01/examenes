@@ -5,6 +5,7 @@ use wasm_bindgen::prelude::{JsError, wasm_bindgen};
 
 use crate::desarrollo::{CifraDeDesarrollo, DesarrolloAMedias, LineaDeDesarrollo, PreguntaDeDesarrolloDeSesion};
 use crate::repaso::Vuelta;
+use crate::tarjeta::Ganado;
 use crate::{
     Cierre, Columnas, Correccion, Datos, Edicion, Editada, Guardado, Inicio, Materia, NotaDeFsrs, NotaDelSimulacro, Par,
     PreguntaDeSesion, Respuesta, RondaAMedias, RondaGuardada, Simulacro, Tirador,
@@ -47,16 +48,12 @@ fn azar(ahora: f64) -> crate::Azar {
 
 #[wasm_bindgen]
 pub fn inicio(datos: Ts<Datos>, seleccion: Option<Vec<Ts<Par>>>, objetivo: f64, ahora: f64) -> Js<Inicio> {
-    let d = leer(datos)?;
-    dar(crate::inicio(
-        &d.materia,
-        &d.banco,
-        &d.conceptos,
-        &d.historial,
-        pares(seleccion)?.as_deref(),
-        objetivo,
-        en_segundos(ahora),
-    ))
+    dar(crate::inicio(&leer(datos)?, pares(seleccion)?.as_deref(), objetivo, en_segundos(ahora)))
+}
+
+#[wasm_bindgen]
+pub fn ganado(datos: Ts<Datos>, seleccion: Option<Vec<Ts<Par>>>, respuestas: usize, objetivo: f64, ahora: f64) -> Js<Ganado> {
+    dar(crate::tarjeta::ganado(de_la_seleccion(datos, seleccion)?, respuestas, objetivo, en_segundos(ahora)))
 }
 
 #[wasm_bindgen]

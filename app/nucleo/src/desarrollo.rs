@@ -65,7 +65,7 @@ pub fn unir_desarrollo(a: &[LineaDeDesarrollo], b: &[LineaDeDesarrollo]) -> Vec<
 
 type Estados<'a> = std::collections::HashMap<&'a str, Estado>;
 
-fn estados<'a>(desarrollo: &'a [PreguntaDeDesarrollo], historial: &[LineaDeDesarrollo]) -> Estados<'a> {
+pub(crate) fn estados<'a>(desarrollo: &'a [PreguntaDeDesarrollo], historial: &[LineaDeDesarrollo]) -> Estados<'a> {
     let mut nota: std::collections::BTreeMap<(Timestamp, &str), &CorreccionDeDesarrollo> = Default::default();
     for l in historial {
         if let LineaDeDesarrollo::Correccion(c) = l {
@@ -351,7 +351,7 @@ pub fn restaurar_desarrollo(d: &crate::Datos, guardado: &crate::Guardado, ahora:
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::{Fuente, Tema};
 
@@ -366,6 +366,7 @@ mod tests {
                     minutos: 25,
                     penalizacion: 0.25,
                     pesos: crate::Pesos { test: 5.0, desarrollo: 5.0 },
+                    fecha: None,
                 }),
             },
             retencion: 0.9,
@@ -380,7 +381,7 @@ mod tests {
         }
     }
 
-    fn banco_de(n: usize) -> Vec<PreguntaDeDesarrollo> {
+    pub(crate) fn banco_de(n: usize) -> Vec<PreguntaDeDesarrollo> {
         (0..n).map(|i| pregunta(&format!("d{i}"), "ssh", &format!("c{i}"))).collect()
     }
 
@@ -410,7 +411,7 @@ mod tests {
         Timestamp::from_second(s).unwrap()
     }
 
-    fn corregida(id: &str, ts: i64, nota: NotaDeFsrs, corregida: i64) -> Vec<LineaDeDesarrollo> {
+    pub(crate) fn corregida(id: &str, ts: i64, nota: NotaDeFsrs, corregida: i64) -> Vec<LineaDeDesarrollo> {
         vec![
             LineaDeDesarrollo::Respuesta(RespuestaDeDesarrollo { id: id.into(), ts: hora(ts), texto: "mi texto".into() }),
             LineaDeDesarrollo::Correccion(CorreccionDeDesarrollo {

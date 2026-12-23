@@ -50,7 +50,6 @@
           <p class="my-3 rounded-xl bg-tarjeta p-3.5">El banco no tiene preguntas</p>
         {:else}
           {@const t = inicio.tarjeta}
-          {@const parte = (n: number) => `${(100 * n) / (t.sabes + t.no_sabes + t.sin_ver)}%`}
           <div class="mt-3.5 flex h-5 overflow-hidden rounded-md">
             <i class="bg-acierto" style:flex={t.sabes}></i>
             <i class="bg-aviso" style:flex={t.no_sabes}></i>
@@ -85,21 +84,15 @@
                   oninput={(e) => onobjetivo(Number(e.currentTarget.value))}
                 />
               </label>
-              <div class="mt-3.5 grid grid-cols-[auto_1fr_auto] items-center gap-2.5 text-center">
-                {@render cifra(`${p.hoy} %`, t.sabes)}
-                <div>
-                  <span class="text-[14px] font-bold text-aviso">{p.sesiones}</span>
-                  <i
-                    class="relative mt-1 block h-0.5 bg-aviso after:absolute after:-top-[5px] after:-right-0.5 after:border-[6px] after:border-r-0 after:border-transparent after:border-l-aviso"
-                  ></i>
-                </div>
-                {#if p.meta > t.sabes}{@render cifra("95 %", p.meta)}{:else}<div></div>{/if}
+              <div class="hitos mt-3.5 flex justify-between gap-2.5 text-center">
+                {@render cifra("Hoy", p.hoy, t.sabes)}
+                {#each p.hitos as h (h.sesiones)}{@render cifra(`+${h.sesiones} sesiones`, h.probabilidad, h.sabes)}{/each}
               </div>
-              <div class="relative mt-3.5 h-5 overflow-hidden rounded-md bg-linea">
-                <i class="absolute inset-y-0 left-0 bg-acierto" style:width={parte(t.sabes)}></i>
-                <i class="absolute inset-y-0 bg-aviso" style:left={parte(t.sabes)} style:width={parte(p.meta - t.sabes)}></i>
-                <i class="absolute inset-y-0 -ml-px w-0.5 bg-texto" style:left={parte(p.meta)}></i>
-              </div>
+              {#if p.faltan !== undefined}
+                <p class="mt-3 text-[13px] text-tenue">
+                  {p.faltan === 0 ? "El examen es hoy" : p.faltan === 1 ? "Falta 1 día para el examen" : `Faltan ${p.faltan} días para el examen`}
+                </p>
+              {/if}
             </div>
           {/if}
           {@const enteros = inicio.temas.filter((u) => u.apartados.every((a) => a.marcado)).length}
@@ -205,9 +198,10 @@
   <i class={["block w-4 text-center text-tenue not-italic transition-transform", abierta && "rotate-90"]}>›</i>
 {/snippet}
 
-{#snippet cifra(cifra: string, n: number)}
+{#snippet cifra(cuando: string, probabilidad: number, n: number)}
   <div>
-    <b class="block text-[26px]/[1.1] text-acento">{cifra}</b>
-    <span class="text-[12px] text-tenue">con {n} preguntas</span>
+    <span class="text-[13px] font-semibold whitespace-nowrap">{cuando}</span>
+    <b class="block text-[26px]/[1.1] text-acento">{probabilidad} %</b>
+    <span class="text-[12px] text-tenue">sabes {n}</span>
   </div>
 {/snippet}

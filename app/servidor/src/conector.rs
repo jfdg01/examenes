@@ -117,7 +117,7 @@ struct DeCrear {
     materia: String,
     titulo: String,
     #[schemars(
-        description = r#"{"opciones": 4} si la materia no tiene examen. Con examen lleva también preguntas_test, preguntas_desarrollo, minutos, penalizacion (lo que resta un fallo, en preguntas) y pesos {"test": 6, "desarrollo": 4}"#
+        description = r#"{"opciones": 4} si la materia no tiene examen. Con examen lleva también preguntas_test, preguntas_desarrollo, minutos, penalizacion (lo que resta un fallo, en preguntas) y pesos {"test": 6, "desarrollo": 4}, y si el estudiante sabe el día, fecha "2027-01-20""#
     )]
     examen: Elemento,
 }

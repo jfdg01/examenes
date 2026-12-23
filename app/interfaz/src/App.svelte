@@ -330,6 +330,11 @@
       ? nucleo.nota({ preguntas: preguntas.length, resultados: resultados.filter((r) => r !== undefined), desarrollo: notasDelSimulacro }, datos.materia)
       : undefined,
   );
+  const ganado = $derived(
+    final && !simulacro && datos
+      ? nucleo.ganado(datos, seleccion, resultados.filter((r) => r !== undefined).length, objetivo, Date.now())
+      : undefined,
+  );
   const marcasDeLaRonda: Marca[] = $derived([...textosDelSimulacro.map((t): Marca => (t.trim() ? "contestada" : "blanco")), ...marcas]);
   function empezarElDesarrolloDelSimulacro(qs: PreguntaDeDesarrolloDeSesion[], ts: string[]) {
     desarrolloDelSimulacro = qs;
@@ -584,6 +589,8 @@
     falladas={delSimulacro.length}
     onrepasar={() => empezar("repaso", delSimulacro)}
     {nota}
+    {ganado}
+    {objetivo}
     desarrollo={desarrolloDelSimulacro.map((q, k) => ({ q, texto: textosDelSimulacro[k], nota: notasDelSimulacro[k] }))}
     oncorregir={corregirDelSimulacro}
     {error}
