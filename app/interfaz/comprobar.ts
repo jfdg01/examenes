@@ -18,7 +18,7 @@ mkdirSync(raiz);
 const base = JSON.parse(readFileSync(join("prueba", "materia.json"), "utf8"));
 const mixtas = { ...base, examen: { ...base.examen, preguntas_desarrollo: 2, pesos: { test: 5, desarrollo: 5 } } };
 const conFecha = { ...base, examen: { ...base.examen, fecha: new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10) } };
-const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco", "sin-examen", "teclas", "repaso"];
+const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco", "sin-examen", "teclas", "repaso", "avion"];
 const materiasMixtas = ["mixto-movil", "mixto-pc", "abandono"];
 const congeladas = ["movil", "pc"];
 for (const materia of [...materias, ...materiasMixtas]) {
@@ -27,23 +27,25 @@ for (const materia of [...materias, ...materiasMixtas]) {
   const datos = materiasMixtas.includes(materia) ? mixtas : materia === "repaso" ? conFecha : base;
   writeFileSync(join(raiz, materia, "materia.json"), JSON.stringify({ ...datos, congelado: congeladas.includes(materia) }));
 }
-const servidor = spawn("../target/debug/servidor", [estudiantes, "127.0.0.1:8691", "--estudiante", "gara"], { stdio: "ignore" });
+const servir = () => spawn("../target/debug/servidor", [estudiantes, "127.0.0.1:8691", "--estudiante", "gara"], { stdio: "ignore" });
+let servidor = servir();
 
 async function hasta(condicion: () => boolean | Promise<boolean>, ms = 5000) {
   const fin = Date.now() + ms;
   while (!(await condicion()) && Date.now() < fin) await new Promise((r) => setTimeout(r, 50));
 }
-await hasta(() => fetch("http://127.0.0.1:8691/api/materias").then((r) => r.ok, () => false));
+const responde = () => fetch("http://127.0.0.1:8691/api/materias").then((r) => r.ok, () => false);
+await hasta(responde);
 const guardadoEn = (page: Page, ruta: string, texto: string) =>
   page.waitForResponse((r) => r.url().endsWith(ruta) && r.request().method() !== "GET" && (r.request().postData() ?? "").includes(texto));
 
 const navegador = await chromium.launch();
-const hoja = await (await navegador.newPage({ viewport: { width: 600, height: 800 } })).screenshot();
+const hoja = await (await navegador.newPage({ serviceWorkers: "block", viewport: { width: 600, height: 800 } })).screenshot();
 mkdirSync("capturas", { recursive: true });
 
 const pedidas = new Map<Page, Set<string>>();
 async function abrir(materia: string, width: number, height: number) {
-  const page = await navegador.newPage({ viewport: { width, height } });
+  const page = await navegador.newPage({ serviceWorkers: "block", viewport: { width, height } });
   pedidas.set(page, new Set());
   await page.route("**/paginas/**", (r) => {
     pedidas.get(page)!.add(r.request().url());
@@ -159,7 +161,7 @@ async function navegar(page: Page, nombre: string) {
 
 async function desarrollar(nombre: string, width: number, height: number) {
   const materia = `desarrollo-${nombre}`;
-  const page = await navegador.newPage({ viewport: { width, height } });
+  const page = await navegador.newPage({ serviceWorkers: "block", viewport: { width, height } });
   await page.route("**/paginas/**", (r) => r.fulfill({ contentType: "image/png", body: hoja }));
   await page.goto(`http://127.0.0.1:8691/${materia}/`);
   const boton = page.locator("button.desarrollo");
@@ -214,7 +216,7 @@ async function desarrollar(nombre: string, width: number, height: number) {
 }
 
 async function mixto(materia: string, width: number, height: number) {
-  const page = await navegador.newPage({ viewport: { width, height } });
+  const page = await navegador.newPage({ serviceWorkers: "block", viewport: { width, height } });
   await page.goto(`http://127.0.0.1:8691/${materia}/`);
   await page.getByText("Simulacro (2 de desarrollo y 20 de test)").click();
   await page.locator(".desarrollo-del-simulacro").getByText(/ · desarrollo$/).waitFor();
@@ -255,7 +257,7 @@ async function mixto(materia: string, width: number, height: number) {
 const siguiente = (page: Page) => page.getByRole("button", { name: /^Siguiente/ }).filter({ visible: true }).last().click();
 const lineasDe = (materia: string, archivo: string) => {
   const ruta = join(raiz, materia, archivo);
-  return existsSync(ruta) ? readFileSync(ruta, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
+  return existsSync(ruta) ? readFileSync(ruta, "utf8").split("\n").slice(0, -1).map((l) => JSON.parse(l)) : [];
 };
 const guardado = (page: Page, clave: string) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null"), clave);
 
@@ -289,7 +291,7 @@ async function sinRed() {
   assert.equal(await page.getByText(aviso).count(), 0, "con todas enviadas, el aviso desaparece");
   await page.close();
 
-  const dev = await navegador.newPage({ viewport: { width: 1280, height: 800 } });
+  const dev = await navegador.newPage({ serviceWorkers: "block", viewport: { width: 1280, height: 800 } });
   await dev.route("**/api/desarrollo", (r) => r.abort());
   await dev.goto("http://127.0.0.1:8691/red-desarrollo/");
   await dev.locator("button.desarrollo").click();
@@ -308,14 +310,14 @@ async function rondaGuardada() {
   await rejilla(a).getByText("1 / 12").waitFor();
   await hasta(() => existsSync(join(raiz, "ronda", "ronda.json")));
   const ronda = await guardado(a, "ronda-ronda");
-  const b = await navegador.newPage({ viewport: { width: 390, height: 844 } });
+  const b = await navegador.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
   await b.goto(url);
   await rejilla(b).getByText("1 / 12").waitFor();
   assert.deepEqual((await guardado(b, "ronda-ronda")).ronda.ids, ronda.ronda.ids, "la ronda más nueva del servidor vuelve al cargar y queda en localStorage");
   await a.close();
   await b.close();
 
-  const d = await navegador.newPage({ viewport: { width: 390, height: 844 } });
+  const d = await navegador.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
   let liberar!: () => void;
   const espera = new Promise<void>((r) => (liberar = r));
   await d.route("**/api/ronda", async (r) => {
@@ -334,7 +336,7 @@ async function rondaGuardada() {
   await simulacroEnElServidor;
   await d.close();
 
-  const c = await navegador.newPage({ viewport: { width: 390, height: 844 } });
+  const c = await navegador.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
   await c.goto(url);
   await rejilla(c).getByText("1 / 20").waitFor();
   await c.evaluate(() => {
@@ -489,7 +491,7 @@ async function conTeclas() {
 }
 
 async function sinExamen() {
-  const page = await navegador.newPage({ viewport: { width: 390, height: 844 } });
+  const page = await navegador.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
   const url = "http://127.0.0.1:8691/sin-examen/";
   await page.goto(url);
   await page.getByText(/^Simulacro/).click();
@@ -517,7 +519,7 @@ async function sinExamen() {
 }
 
 async function abandonarMixto() {
-  const page = await navegador.newPage({ viewport: { width: 1280, height: 800 } });
+  const page = await navegador.newPage({ serviceWorkers: "block", viewport: { width: 1280, height: 800 } });
   await page.goto("http://127.0.0.1:8691/abandono/");
   await page.getByText("Simulacro (2 de desarrollo y 20 de test)").click();
   const borrador = guardadoEn(page, "/api/ronda", "Mi desarrollo");
@@ -537,7 +539,7 @@ async function abandonarMixto() {
 }
 
 async function listar(nombre: string, width: number, height: number) {
-  const lista = await navegador.newPage({ viewport: { width, height } });
+  const lista = await navegador.newPage({ serviceWorkers: "block", viewport: { width, height } });
   await lista.goto("http://127.0.0.1:8691/");
   await lista.locator(".materia").first().waitFor();
   assert.equal(await lista.locator(".materia").count(), materias.length + materiasMixtas.length - congeladas.length, "la lista lleva cada materia sin congelar de la raíz");
@@ -584,7 +586,7 @@ async function listar(nombre: string, width: number, height: number) {
 }
 
 async function pomodoro() {
-  const contexto = await navegador.newContext({ viewport: { width: 1280, height: 800 }, permissions: ["notifications"] });
+  const contexto = await navegador.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 800 }, permissions: ["notifications"] });
   await contexto.addInitScript(() => {
     const avisos: string[] = [];
     const sonidos: number[] = [];
@@ -756,6 +758,45 @@ async function enElPc() {
   await navegar(pc, "pc");
 }
 
+async function abrirSinServidor() {
+  const paginas = join(raiz, "avion", "paginas");
+  mkdirSync(paginas);
+  for (const { fuente } of JSON.parse(readFileSync(join("prueba", "conceptos.json"), "utf8")))
+    writeFileSync(join(paginas, `${fuente.pdf.replace(".pdf", "")}-${fuente.pagina}.webp`), hoja);
+  const contexto = await navegador.newContext({ viewport: { width: 390, height: 844 } });
+  contexto.setDefaultTimeout(8000);
+  const page = await contexto.newPage();
+  await page.goto("http://127.0.0.1:8691/");
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  await page.locator(".materia[href='/avion/']").click();
+  await page.getByText(/^Tipo test \(/).click();
+  await page.waitForFunction(async () => (await (await caches.open("datos")).keys()).some((r) => r.url.includes("/paginas/")));
+  await contestar(page);
+  await hasta(() => lineasDe("avion", "respuestas.jsonl").length === 1);
+
+  servidor.kill();
+  await hasta(async () => !(await responde()));
+  await page.goto("http://127.0.0.1:8691/");
+  await page.locator(".materia[href='/avion/']").click();
+  await rejilla(page).getByText("2 / 12").waitFor();
+  await contestar(page);
+  await page.getByText("Sin red: la respuesta se envía al volver la red.").waitFor();
+  await page.locator(".ver-pagina").click();
+  await page.waitForFunction(() => document.querySelector<HTMLImageElement>(".pagina img")?.naturalWidth);
+  await page.screenshot({ path: "capturas/movil-sin-servidor.png" });
+  await page.reload();
+  await rejilla(page).getByText("3 / 12").waitFor();
+  assert.equal((await guardado(page, "avion-pendientes")).length, 1, "una recarga sin servidor conserva la respuesta");
+  assert.equal(await page.evaluate(() => fetch("pdfs/nada.pdf").then(() => "llega", () => "falla")), "falla", "un PDF no sale de la copia");
+
+  servidor = servir();
+  await hasta(responde);
+  await page.reload();
+  await hasta(() => lineasDe("avion", "respuestas.jsonl").length === 2);
+  assert.equal(lineasDe("avion", "respuestas.jsonl").length, 2, "la respuesta llega al volver el servidor");
+  await contexto.close();
+}
+
 try {
   await Promise.all([
     listar("movil", 390, 844),
@@ -775,6 +816,7 @@ try {
     enElMovil(),
     enElPc(),
   ]);
+  await abrirSinServidor();
   console.log("Todas las pantallas pasan.");
 } finally {
   await navegador.close();

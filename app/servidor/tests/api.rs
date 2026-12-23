@@ -440,6 +440,15 @@ async fn un_asset_sale_con_su_tipo_y_uno_que_falta_da_404() {
 }
 
 #[tokio::test]
+async fn el_service_worker_no_se_queda_en_una_cache() {
+    let raiz = Raiz::new();
+    let url = arrancar(raiz.path()).await;
+
+    let sw = reqwest::get(format!("{url}/sw.js")).await.unwrap();
+    assert_eq!((sw.status().as_u16(), &sw.headers()["cache-control"]), (200, &"no-cache".parse().unwrap()));
+}
+
+#[tokio::test]
 async fn la_lista_va_en_orden_alfabetico_sin_tildes_ni_mayusculas() {
     let raiz = Raiz::new();
     for (carpeta, titulo) in [("z", "Zeta"), ("b", "bases"), ("o", "Óptica"), ("a", "Álgebra"), ("n", "Nubes")] {

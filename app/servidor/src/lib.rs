@@ -107,6 +107,7 @@ pub fn app(raiz: PathBuf, interfaz: Interfaz, identidad: Identidad) -> Router {
             get(|e: Estudiante, Path((materia, archivo))| servir(e, materia, "pdfs", archivo, "application/pdf")),
         )
         .route("/assets/{*ruta}", get(asset))
+        .route("/sw.js", get(service_worker))
         .with_state(carpetas)
         .layer(CompressionLayer::new().gzip(true))
 }
@@ -162,13 +163,21 @@ async fn la_interfaz(State(carpetas): Estado, _: Estudiante) -> Result<Html<Vec<
     Ok(Html(html.data.into_owned()))
 }
 
-async fn asset(State(carpetas): Estado, Path(ruta): Path<String>) -> Response {
-    match (carpetas.interfaz)(&format!("assets/{ruta}")) {
+async fn asset(e: Estado, Path(ruta): Path<String>) -> Response {
+    archivo_de_la_interfaz(e, &format!("assets/{ruta}"))
+}
+
+fn archivo_de_la_interfaz(State(carpetas): Estado, ruta: &str) -> Response {
+    match (carpetas.interfaz)(ruta) {
         Some(archivo) => {
             ([(axum::http::header::CONTENT_TYPE, archivo.metadata.mimetype().to_owned())], archivo.data).into_response()
         }
         None => StatusCode::NOT_FOUND.into_response(),
     }
+}
+
+async fn service_worker(e: Estado) -> Response {
+    ([(axum::http::header::CACHE_CONTROL, "no-cache")], archivo_de_la_interfaz(e, "sw.js")).into_response()
 }
 
 async fn pagina(e: Estado, dir: Estudiante, Path(materia): Path<String>) -> Result<Html<Vec<u8>>, Fallo> {

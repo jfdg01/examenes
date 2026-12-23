@@ -20,6 +20,7 @@
   const claveColumnas = `${carpeta}-columnas`;
   const claveNotasVisibles = `${carpeta}-notas-visibles`;
   const claveTapar = `${carpeta}-tapar`;
+  const SIN_RED = "Sin red: el inicio usa el historial de este dispositivo.";
   let objetivo = $state(Number(localStorage.getItem(claveObjetivo) ?? 5));
   let datos = $state.raw<Datos | null>(null);
   let error = $state("");
@@ -63,8 +64,9 @@
         historial_de_desarrollo: nucleo.unir_desarrollo(d.historial_de_desarrollo, pendientes(clavePendientesDeDesarrollo)),
       };
       document.title = datos.materia.titulo;
+      if (r.headers.has("x-sin-red")) error ||= SIN_RED;
     } catch (e) {
-      error = datos ? "Sin red: el inicio usa el historial de este dispositivo." : (e as Error).message;
+      error = datos ? SIN_RED : (e as Error).message;
     }
   }
 
