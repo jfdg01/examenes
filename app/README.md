@@ -3,7 +3,7 @@
 Un servidor de Rust y una interfaz de Svelte 5. Las decisiones del stack están en [el ADR 0001](../docs/adr/0001-en-que-lenguajes-va-la-app.md), y dónde corre la lógica está en [el ADR 0002](../docs/adr/0002-donde-corre-la-logica-de-la-app.md).
 
 - `nucleo/`: toda la lógica, sin leer archivos ni la red. Corre en el navegador como WASM, y el servidor usa sus tipos para validar.
-- `servidor/`: el servidor de `axum`. Guarda y sirve los archivos de cada materia, con gzip.
+- `servidor/`: el servidor de `axum`. Guarda y sirve los archivos de cada materia, con gzip. La subida de un PDF usa los mismos programas que `banco paginas`.
 - `banco/`: las herramientas del banco de una materia, para su dueño, con las reglas de [`CONCEPTOS.md`](../docs/CONCEPTOS.md), [`TEST.md`](../docs/TEST.md), [`DESARROLLO.md`](../docs/DESARROLLO.md) y [`FUENTES.md`](../docs/FUENTES.md). `comprobar` necesita `pdfinfo`, de poppler. `paginas` necesita `pdfinfo`, `pdftoppm` y `pdftotext`, de poppler, y `ffmpeg`, con `libwebp`.
 - `interfaz/`: la interfaz de Svelte 5, con Vite, TypeScript y Tailwind 4. `main.ts` monta `Lista.svelte` en `/` y `App.svelte` en `/<carpeta>/`. Cada pantalla lleva en su línea de arriba `Pomodoro.svelte`, el botón del cronómetro de pausas, menos en un simulacro.
 
