@@ -743,3 +743,23 @@ async fn un_pdf_sube_a_trozos_y_sale_con_sus_paginas() {
     assert_eq!(fs::read_dir(materia.join(".subidas")).unwrap().count(), 0);
     assert_eq!(subir("Teor%C3%ADa.pdf", 0, total, &pdf).await, 409);
 }
+
+#[tokio::test]
+async fn una_subida_que_corta_un_reinicio_sale_como_fallo() {
+    let raiz = Raiz::new();
+    crear_materia(raiz.path(), "ln", "LN", None);
+    let taller = raiz.path().join("ln/.subidas/a.pdf");
+    fs::create_dir_all(taller.join("pdfs")).unwrap();
+    fs::write(taller.join("pdfs/a.pdf"), "%PDF-").unwrap();
+    let url = arrancar(raiz.path()).await;
+
+    let sueltos = || async { reqwest::get(format!("{url}/ln/api/pdfs")).await.unwrap().json::<Value>().await.unwrap() };
+    assert_eq!(sueltos().await, json!([{ "nombre": "a.pdf", "estado": { "tipo": "Fallo" } }]));
+    assert!(!taller.exists());
+
+    let pdf = fs::read("tests/datos/prueba/pdfs/1_Redes.pdf").unwrap();
+    let total = pdf.len();
+    let otra = reqwest::Client::new().put(format!("{url}/ln/pdfs/a.pdf?desde=0&total={total}")).body(pdf).send().await.unwrap();
+    assert_eq!(otra.status(), 202);
+    assert_ne!(sueltos().await[0]["estado"]["tipo"], "Fallo");
+}
