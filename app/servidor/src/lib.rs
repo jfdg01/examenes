@@ -124,7 +124,8 @@ async fn servir(dir: Estudiante, materia: String, carpeta: &str, archivo: String
         return Err(NO_ESTA);
     }
     let bytes = tokio::fs::read(dir.carpeta.join(&materia).join(carpeta).join(archivo)).await.map_err(|_| NO_ESTA)?;
-    Ok(([(axum::http::header::CONTENT_TYPE, tipo)], bytes).into_response())
+    use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
+    Ok(([(CONTENT_TYPE, tipo), (CACHE_CONTROL, "private")], bytes).into_response())
 }
 
 async fn leer_materia(dir: &Estudiante, materia: &str) -> Result<Materia, Fallo> {
