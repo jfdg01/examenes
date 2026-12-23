@@ -87,12 +87,13 @@ pub fn app(raiz: PathBuf, interfaz: Interfaz, identidad: Identidad) -> Router {
     if let Identidad::Fija(nombre) = &identidad {
         assert!(un_nombre(nombre), "`{nombre}` no es un nombre de carpeta");
     }
+    let subidas = subida::cortadas(&raiz).into();
     let carpetas = Arc::new(Carpetas {
         raiz,
         interfaz,
         identidad,
         cerrojos: Default::default(),
-        subidas: Default::default(),
+        subidas,
         turno: tokio::sync::Semaphore::new(1),
     });
     Router::new()

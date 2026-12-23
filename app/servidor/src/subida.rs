@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -18,6 +19,19 @@ const TOPE: u64 = 200 << 20;
 pub(crate) struct Subida {
     paginas: u32,
     fallo: bool,
+}
+
+pub(crate) fn cortadas(raiz: &std::path::Path) -> HashMap<PathBuf, Subida> {
+    let entradas = |carpeta: PathBuf| std::fs::read_dir(carpeta).into_iter().flatten().flatten().map(|e| e.path());
+    let materias = entradas(raiz.to_path_buf()).flat_map(entradas);
+    let mut cortadas = HashMap::new();
+    for taller in materias.flat_map(|materia| entradas(materia.join(".subidas"))) {
+        if let Err(e) = std::fs::remove_dir_all(&taller) {
+            eprintln!("{}: {e}", taller.display());
+        }
+        cortadas.insert(taller, Subida { paginas: 0, fallo: true });
+    }
+    cortadas
 }
 
 #[derive(Deserialize)]
