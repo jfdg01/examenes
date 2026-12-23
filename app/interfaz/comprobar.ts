@@ -392,6 +392,10 @@ async function conRepaso() {
   await page.getByTitle("Abandonar").click();
   await page.getByText("Repasar falladas (5)").waitFor();
   await page.screenshot({ path: "capturas/movil-inicio-repaso.png" });
+  await page.locator(".volver").click();
+  await page.locator(".materia[href='/repaso/']").getByText("5 vencidas Faltan 10 días para el examen").waitFor();
+  await page.screenshot({ path: "capturas/movil-materias.png" });
+  await page.locator(".materia[href='/repaso/']").click();
   await page.getByText("Repasar falladas (5)").click();
   await quedan(5);
   const primera = await enunciado();

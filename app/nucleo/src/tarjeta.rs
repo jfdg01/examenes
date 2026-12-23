@@ -73,9 +73,8 @@ pub fn tarjeta(d: &Datos, banco: &[Pregunta], desarrollo: &[PreguntaDeDesarrollo
     let sabe = |q: &Pregunta| estado.get(q.id.as_str()).is_some_and(|e| !e.vencida(ahora, retencion));
     let (sabidas, resto): (Vec<&Pregunta>, Vec<&Pregunta>) = banco.iter().partition(|q| sabe(q));
     let pronostico = d.materia.examen.prueba.map(|prueba| {
-        let hoy = ahora.div_euclid(SEGUNDOS_DE_UN_DIA);
-        let dia = prueba.fecha.map(dia_del_examen).filter(|&dia| dia >= hoy);
-        let momento = dia.map_or(ahora, |dia| ahora.max(dia * SEGUNDOS_DE_UN_DIA + HORA_DEL_EXAMEN));
+        let faltan = faltan(&prueba, ahora);
+        let momento = faltan.map_or(ahora, |f| ahora.max((dia(ahora) + f as i64) * SEGUNDOS_DE_UN_DIA + HORA_DEL_EXAMEN));
 
         let azar = 1.0 / d.materia.examen.opciones as f64;
         let suma = |preguntas: &[&Pregunta]| {
@@ -104,7 +103,7 @@ pub fn tarjeta(d: &Datos, banco: &[Pregunta], desarrollo: &[PreguntaDeDesarrollo
             .map(|(sesiones, ganadas)| Hito { sesiones, sabes: (sabidas.len() + ganadas) as u32, probabilidad: con(ganadas) })
             .collect();
         hitos.dedup_by_key(|h| h.sabes);
-        Pronostico { hoy: con(0), hitos, faltan: dia.map(|dia| (dia - hoy) as u32) }
+        Pronostico { hoy: con(0), hitos, faltan }
     });
     Tarjeta {
         sabes: sabidas.len() as u32,
@@ -121,8 +120,13 @@ pub fn ganado(mut d: Datos, respuestas: usize, objetivo: f64, ahora: i64) -> Gan
     Ganado { antes: tarjeta(&d, &d.banco, &d.desarrollo, objetivo, ahora), despues }
 }
 
-fn dia_del_examen(fecha: jiff::civil::Date) -> i64 {
-    fecha.duration_since(jiff::civil::date(1970, 1, 1)).as_secs() / SEGUNDOS_DE_UN_DIA
+fn dia(ahora: i64) -> i64 {
+    ahora.div_euclid(SEGUNDOS_DE_UN_DIA)
+}
+
+pub(crate) fn faltan(prueba: &Prueba, ahora: i64) -> Option<u32> {
+    let desde_1970 = prueba.fecha?.duration_since(jiff::civil::date(1970, 1, 1)).as_secs();
+    u32::try_from(dia(desde_1970) - dia(ahora)).ok()
 }
 
 fn ritmo(banco: &[Pregunta], historial: &[Respuesta], sabes: usize, retencion: f64, ahora: i64) -> f64 {

@@ -154,7 +154,7 @@ fn clave_alfabetica(texto: &str) -> String {
     texto.nfd().filter(|c| !is_combining_mark(*c)).flat_map(char::to_lowercase).collect()
 }
 
-async fn materias(dir: Estudiante) -> Result<axum::Json<Vec<MateriaDeLaLista>>, Fallo> {
+async fn materias(State(carpetas): Estado, dir: Estudiante) -> Result<axum::Json<Vec<MateriaDeLaLista>>, Fallo> {
     let mut lista = Vec::new();
     let mut entradas = match tokio::fs::read_dir(&dir.carpeta).await {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(axum::Json(lista)),
@@ -164,7 +164,15 @@ async fn materias(dir: Estudiante) -> Result<axum::Json<Vec<MateriaDeLaLista>>, 
         let Ok(carpeta) = entrada.file_name().into_string() else { continue };
         match leer_materia(&dir, &carpeta).await {
             Ok(materia) if materia.congelado => {}
-            Ok(materia) => lista.push(MateriaDeLaLista { carpeta, titulo: materia.titulo }),
+            Ok(materia) => {
+                let banco: Vec<Pregunta> =
+                    leer_o(dir.carpeta.join(&carpeta).join("preguntas.json"), Vec::new()).await.unwrap_or_default();
+                let cerrojo = carpetas.cerrojo(&dir, &carpeta).await;
+                let historial: Vec<Respuesta> =
+                    leer_historial(&cerrojo, &dir, &carpeta, "respuestas.jsonl").await.unwrap_or_default();
+                let ahora = jiff::Timestamp::now().as_second();
+                lista.push(MateriaDeLaLista::new(carpeta, materia, &banco, &historial, ahora));
+            }
             Err(_) => {}
         }
     }

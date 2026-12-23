@@ -51,6 +51,10 @@ fn crear_materia(raiz: &Path, carpeta: &str, titulo: &str, banco: Option<&str>) 
     }
 }
 
+fn de_la_lista(carpeta: &str, titulo: &str, vencidas: u32) -> Value {
+    json!({ "carpeta": carpeta, "titulo": titulo, "vencidas": vencidas, "faltan": null })
+}
+
 #[derive(rust_embed::Embed)]
 #[folder = "tests/datos/interfaz"]
 struct Interfaz;
@@ -400,9 +404,21 @@ async fn la_lista_da_cada_materia_por_su_titulo() {
     let url = arrancar(raiz.path()).await;
     let lista = || async { reqwest::get(format!("{url}/api/materias")).await.unwrap().json::<Value>().await.unwrap() };
 
-    assert_eq!(lista().await, json!([{ "carpeta": "ln", "titulo": "LN" }, { "carpeta": "ps", "titulo": "PS" }]));
+    assert_eq!(lista().await, json!([de_la_lista("ln", "LN", 0), de_la_lista("ps", "PS", 0)]));
     crear_materia(raiz.path(), "asn", "ASN", None);
-    assert_eq!(lista().await[0], json!({ "carpeta": "asn", "titulo": "ASN" }));
+    assert_eq!(lista().await[0], de_la_lista("asn", "ASN", 0));
+}
+
+#[tokio::test]
+async fn la_lista_cuenta_las_vencidas_y_sigue_con_un_banco_ilegible() {
+    let raiz = Raiz::new();
+    crear_materia(raiz.path(), "ln", "LN", Some(BANCO_LN));
+    crear_materia(raiz.path(), "ps", "PS", Some("["));
+    let url = arrancar(raiz.path()).await;
+    responder(&url, "ln", &json!([{ "id": "rgpd-001", "ts": "2026-11-21T10:50:00Z", "resultado": "Fallo" }])).await;
+
+    let lista: Value = reqwest::get(format!("{url}/api/materias")).await.unwrap().json().await.unwrap();
+    assert_eq!(lista, json!([de_la_lista("ln", "LN", 1), de_la_lista("ps", "PS", 0)]));
 }
 
 #[tokio::test]
@@ -417,7 +433,7 @@ async fn la_lista_deja_fuera_una_materia_congelada() {
     let url = arrancar(raiz.path()).await;
 
     let lista: Value = reqwest::get(format!("{url}/api/materias")).await.unwrap().json().await.unwrap();
-    assert_eq!(lista, json!([{ "carpeta": "ps", "titulo": "PS" }]));
+    assert_eq!(lista, json!([de_la_lista("ps", "PS", 0)]));
 }
 
 #[tokio::test]
@@ -541,7 +557,7 @@ async fn la_lista_salta_una_materia_ilegible() {
     let url = arrancar(raiz.path()).await;
 
     let lista: Value = reqwest::get(format!("{url}/api/materias")).await.unwrap().json().await.unwrap();
-    assert_eq!(lista, json!([{ "carpeta": "ps", "titulo": "PS" }]));
+    assert_eq!(lista, json!([de_la_lista("ps", "PS", 0)]));
 }
 
 #[test]

@@ -357,7 +357,7 @@ impl Conector {
 
     #[tool(description = "Lista las materias del estudiante.", annotations(read_only_hint = true))]
     async fn listar_materias(&self, Extension(partes): Partes) -> Result<String, String> {
-        let axum::Json(lista) = crate::materias(quien(&partes)?.clone()).await?;
+        let axum::Json(lista) = crate::materias(axum::extract::State(self.carpetas.clone()), quien(&partes)?.clone()).await?;
         Ok(json!(lista.iter().map(|m| json!({ "materia": m.carpeta, "titulo": m.titulo })).collect::<Vec<_>>()).to_string())
     }
 

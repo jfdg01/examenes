@@ -2,6 +2,7 @@
   import Fuera from "./Fuera.svelte";
   import Pdfs from "./Pdfs.svelte";
   import Pomodoro from "./Pomodoro.svelte";
+  import { cuandoEsElExamen } from "./examen";
   import type { CifraDeDesarrollo, Inicio, Par, TemaDelInicio } from "./nucleo/nucleo.js";
 
   let { inicio, desarrollo, objetivo, error, onobjetivo, onempezar, ondesarrollo, onseleccion }: {
@@ -90,9 +91,7 @@
                 {#each p.hitos as h (h.sesiones)}{@render cifra(`+${h.sesiones} sesiones`, h.probabilidad, h.sabes)}{/each}
               </div>
               {#if p.faltan !== undefined}
-                <p class="mt-3 text-[13px] text-tenue">
-                  {p.faltan === 0 ? "El examen es hoy" : p.faltan === 1 ? "Falta 1 día para el examen" : `Faltan ${p.faltan} días para el examen`}
-                </p>
+                <p class="mt-3 text-[13px] text-tenue">{cuandoEsElExamen(p.faltan)}</p>
               {/if}
             </div>
           {/if}

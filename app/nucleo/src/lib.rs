@@ -117,6 +117,19 @@ pub struct Tema {
 pub struct MateriaDeLaLista {
     pub carpeta: String,
     pub titulo: String,
+    pub vencidas: u32,
+    pub faltan: Option<u32>,
+}
+
+impl MateriaDeLaLista {
+    pub fn new(carpeta: String, materia: Materia, banco: &[Pregunta], historial: &[Respuesta], ahora: i64) -> MateriaDeLaLista {
+        MateriaDeLaLista {
+            carpeta,
+            vencidas: estados(banco, historial).values().filter(|e| e.vencida(ahora, materia.retencion)).count() as u32,
+            faltan: materia.examen.prueba.and_then(|p| tarjeta::faltan(&p, ahora)),
+            titulo: materia.titulo,
+        }
+    }
 }
 
 #[derive(Serialize, Tsify)]
@@ -941,6 +954,19 @@ pub(crate) mod tests {
             historial: historial.to_vec(),
             historial_de_desarrollo: vec![],
         }
+    }
+
+    #[test]
+    fn la_lista_cuenta_las_vencidas_y_los_dias_que_faltan() {
+        let el = |ahora| {
+            let prueba = Prueba { fecha: Some("1970-01-31".parse().unwrap()), ..PRUEBA };
+            let materia = Materia { examen: Examen { prueba: Some(prueba), ..LN.examen }, ..LN };
+            let m = MateriaDeLaLista::new("ln".into(), materia, &banco_de(4), &historial_de(&[(0, true), (1, false)]), ahora);
+            (m.vencidas, m.faltan)
+        };
+        assert_eq!(el(TRAS), (1, Some(30)));
+        assert_eq!(el(30 * 86_400 + TRAS), (2, Some(0)));
+        assert_eq!(el(31 * 86_400), (2, None));
     }
 
     #[test]
