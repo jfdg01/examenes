@@ -6,7 +6,7 @@ use std::sync::Arc;
 use axum::Router;
 use axum::extract::Request;
 use axum::middleware::Next;
-use axum::response::Response;
+use axum::response::{IntoResponse, Response};
 use banco::{Banco, DeUnApartado};
 use base64::Engine;
 use nucleo::{Concepto, Examen, Materia, Pregunta, PreguntaDeDesarrollo, Tema};
@@ -60,6 +60,8 @@ const DESARROLLO: &str = include_str!("../../../docs/DESARROLLO.md");
 struct Conector {
     carpetas: Arc<Carpetas>,
 }
+
+const EXAMEN: &str = r#"{"opciones": 4} si la materia no tiene examen. Con examen lleva también preguntas_test, preguntas_desarrollo, minutos, penalizacion (lo que resta un fallo, en preguntas) y pesos {"test": 6, "desarrollo": 4}, y si el estudiante sabe el día, fecha "2027-01-20""#;
 
 type Partes = Extension<axum::http::request::Parts>;
 type Elemento = Map<String, Value>;
@@ -117,7 +119,7 @@ struct DeCrear {
     materia: String,
     titulo: String,
     #[schemars(
-        description = r#"{"opciones": 4} si la materia no tiene examen. Con examen lleva también preguntas_test, preguntas_desarrollo, minutos, penalizacion (lo que resta un fallo, en preguntas) y pesos {"test": 6, "desarrollo": 4}, y si el estudiante sabe el día, fecha "2027-01-20""#
+        description = EXAMEN
     )]
     examen: Elemento,
 }
@@ -128,7 +130,7 @@ struct DeTemario {
     #[schemars(description = "La version que da leer_materia")]
     version: String,
     titulo: Option<String>,
-    #[schemars(description = "Los campos de crear_materia")]
+    #[schemars(description = EXAMEN)]
     examen: Option<Elemento>,
     #[schemars(
         description = r#"Todos los PDFs de la materia: {"1_Redes.pdf": {"nombre": "Redes", "apartados": ["ssh", "tls"]}}"#
@@ -449,10 +451,7 @@ impl Conector {
         annotations(read_only_hint = true)
     )]
     async fn ver_pagina(&self, Extension(partes): Partes, Parameters(p): Parameters<DePagina>) -> Result<ContentBlock, String> {
-        let pdf = self.pdf(quien(&partes)?, &p.materia, &p.pdf).await?;
-        let nombre = Path::new(&p.pdf).file_stem().unwrap_or_default().to_string_lossy();
-        let ruta = pdf.with_file_name("..").join("paginas").join(format!("{nombre}-{}.webp", p.pagina));
-        let imagen = tokio::fs::read(ruta).await.map_err(|_| format!("No hay imagen de la página {} de {}.", p.pagina, p.pdf))?;
+        let imagen = self.imagen(quien(&partes)?, &p).await?;
         Ok(ContentBlock::image(base64::engine::general_purpose::STANDARD.encode(imagen), "image/webp"))
     }
 
@@ -483,7 +482,7 @@ impl Conector {
         let quien = quien(&partes)?;
         let nombre = p.materia;
         let valido = nombre.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
-        if nombre.is_empty() || !valido || ["api", "assets", "mcp", "salud", "cdn-cgi"].contains(&nombre.as_str()) {
+        if nombre.is_empty() || !valido || ["api", "assets", "claude", "mcp", "salud", "cdn-cgi"].contains(&nombre.as_str()) {
             return Err(format!("`{nombre}` no vale: usa minúsculas sin tilde, números y guiones, como `redes-2`."));
         }
         let materia = Materia {
@@ -630,6 +629,61 @@ impl Conector {
         }
         Ok(ruta)
     }
+
+    async fn imagen(&self, quien: &Estudiante, p: &DePagina) -> Result<Vec<u8>, String> {
+        let pdf = self.pdf(quien, &p.materia, &p.pdf).await?;
+        let nombre = Path::new(&p.pdf).file_stem().unwrap_or_default().to_string_lossy();
+        let ruta = pdf.with_file_name("..").join("paginas").join(format!("{nombre}-{}.webp", p.pagina));
+        tokio::fs::read(ruta).await.map_err(|_| format!("No hay imagen de la página {} de {}.", p.pagina, p.pdf))
+    }
+
+    async fn llamar(&self, herramienta: &str, partes: Partes, entrada: Value) -> Result<Vec<u8>, String> {
+        fn leer<T: serde::de::DeserializeOwned>(entrada: Value) -> Result<Parameters<T>, String> {
+            serde_json::from_value(entrada).map(Parameters).map_err(|e| format!("La entrada no vale: {e}"))
+        }
+        let texto = match herramienta {
+            "leer_guia" => self.leer_guia(leer(entrada)?).await,
+            "leer_materia" => self.leer_materia(partes, leer(entrada)?).await?,
+            "leer_texto" => self.leer_texto(partes, leer(entrada)?).await?,
+            "leer_banco" => self.leer_banco(partes, leer(entrada)?).await?,
+            "guardar_temario" => self.guardar_temario(partes, leer(entrada)?).await?,
+            "guardar_apartado" => self.guardar_apartado(partes, leer(entrada)?).await?,
+            "ver_pagina" => return self.imagen(quien(&partes.0)?, &leer(entrada)?.0).await,
+            _ => return Err(format!("No hay una herramienta {herramienta}. Son: {}.", CON_LLAVE.join(", "))),
+        };
+        Ok(texto.into_bytes())
+    }
+}
+
+const CON_LLAVE: [&str; 7] =
+    ["leer_guia", "leer_materia", "leer_texto", "ver_pagina", "leer_banco", "guardar_temario", "guardar_apartado"];
+
+async fn guion() -> String {
+    let herramientas: Vec<String> = Conector::tool_router()
+        .list_all()
+        .into_iter()
+        .filter(|t| CON_LLAVE.contains(&t.name.as_ref()))
+        .map(|t| format!("## {}\n{}\n{}\n", t.name, t.description.unwrap_or_default(), json!(t.input_schema)))
+        .collect();
+    format!("{}{INSTRUCCIONES}\n\n# Las herramientas\n\n{}", include_str!("guion.txt"), herramientas.join("\n"))
+}
+
+async fn con_llave(
+    axum::extract::State(carpetas): axum::extract::State<Arc<Carpetas>>,
+    axum::extract::Path(herramienta): axum::extract::Path<String>,
+    mut partes: axum::http::request::Parts,
+    axum::Json(mut entrada): axum::Json<Elemento>,
+) -> Response {
+    let (estudiante, materia) = match crate::llave::abrir(&carpetas, &partes.headers).await {
+        Ok(abierta) => abierta,
+        Err(fallo) => return fallo.into_response(),
+    };
+    partes.extensions.insert(estudiante);
+    entrada.insert("materia".into(), materia.into());
+    match (Conector { carpetas }).llamar(&herramienta, Extension(partes), Value::Object(entrada)).await {
+        Ok(salida) => salida.into_response(),
+        Err(error) => (axum::http::StatusCode::UNPROCESSABLE_ENTITY, error).into_response(),
+    }
 }
 
 fn titulo(titulo: String) -> Result<String, String> {
@@ -655,5 +709,9 @@ pub(crate) fn rutas(carpetas: Arc<Carpetas>) -> Router<Arc<Carpetas>> {
     };
     let conector = Conector { carpetas: carpetas.clone() };
     let mcp = StreamableHttpService::new(move || Ok(conector.clone()), Arc::new(NeverSessionManager::default()), config);
-    Router::new().nest_service("/mcp", mcp).layer(axum::middleware::from_fn_with_state(carpetas, con_estudiante))
+    Router::new()
+        .nest_service("/mcp", mcp)
+        .layer(axum::middleware::from_fn_with_state(carpetas, con_estudiante))
+        .route("/claude/guion", axum::routing::get(guion))
+        .route("/claude/{herramienta}", axum::routing::post(con_llave))
 }

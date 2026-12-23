@@ -201,3 +201,42 @@ async fn la_salud_responde_sin_jwt() {
 
     assert_eq!(reqwest::get(format!("{url}/salud")).await.unwrap().status(), 200);
 }
+
+async fn con_llave(url: &str, llave: &str, herramienta: &str, entrada: Value) -> reqwest::Response {
+    let peticion = reqwest::Client::new().post(format!("{url}/claude/{herramienta}")).bearer_auth(llave);
+    peticion.json(&entrada).send().await.unwrap()
+}
+
+#[tokio::test]
+async fn una_llave_abre_solo_su_materia() {
+    let (raiz, equipo) = (TempDir::new().unwrap(), equipo(false).await);
+    let url = arrancar(&raiz, &equipo).await;
+    let ps = raiz.path().join("gara/ps");
+    fs::create_dir_all(&ps).unwrap();
+    fs::write(
+        ps.join("materia.json"),
+        include_str!("datos/prueba/materia.json").replace("\"titulo\": \"", "\"titulo\": \"Ajena "),
+    )
+    .unwrap();
+    let crear = || reqwest::Client::new().post(format!("{url}/ln/api/llave"));
+    let bueno = jwt(&equipo, json!({}), "prueba", Algorithm::RS256);
+
+    assert_eq!(crear().send().await.unwrap().status(), 401);
+    assert_eq!(con_llave(&url, "falsa", "leer_materia", json!({})).await.status(), 401);
+    let vieja: String = crear().header("Cf-Access-Jwt-Assertion", &bueno).send().await.unwrap().json().await.unwrap();
+    let suya = con_llave(&url, &vieja, "leer_materia", json!({})).await;
+    assert_eq!(suya.status(), 200);
+    let suya = suya.text().await.unwrap();
+    assert!(!suya.contains("Ajena"));
+    assert_eq!(con_llave(&url, &vieja, "leer_materia", json!({ "materia": "ps" })).await.text().await.unwrap(), suya);
+    assert_eq!(con_llave(&url, &vieja, "crear_materia", json!({})).await.status(), 422);
+    assert_eq!(reqwest::Client::new().get(format!("{url}/api/materias")).bearer_auth(&vieja).send().await.unwrap().status(), 401);
+
+    let nueva: String = crear().header("Cf-Access-Jwt-Assertion", &bueno).send().await.unwrap().json().await.unwrap();
+    assert_eq!(con_llave(&url, &vieja, "leer_materia", json!({})).await.status(), 401);
+    let llaves = raiz.path().join("llaves.json");
+    let mut guardadas: Value = serde_json::from_str(&fs::read_to_string(&llaves).unwrap()).unwrap();
+    guardadas[&nueva]["caduca"] = json!("2020-01-01T00:00:00Z");
+    fs::write(&llaves, guardadas.to_string()).unwrap();
+    assert_eq!(con_llave(&url, &nueva, "leer_materia", json!({})).await.status(), 401);
+}

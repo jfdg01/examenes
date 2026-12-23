@@ -14,6 +14,7 @@ use tower_http::compression::CompressionLayer;
 mod acceso;
 mod conector;
 mod escritura;
+mod llave;
 mod subida;
 
 pub use acceso::{Access, leer_estudiantes};
@@ -32,6 +33,7 @@ struct Carpetas {
     cerrojos: std::sync::Mutex<HashMap<PathBuf, Arc<tokio::sync::Mutex<()>>>>,
     subidas: std::sync::Mutex<HashMap<PathBuf, subida::Subida>>,
     turno: tokio::sync::Semaphore,
+    llaves: tokio::sync::Mutex<()>,
 }
 
 enum Fallo {
@@ -94,6 +96,7 @@ pub fn app(raiz: PathBuf, interfaz: Interfaz, identidad: Identidad) -> Router {
         cerrojos: Default::default(),
         subidas: Default::default(),
         turno: tokio::sync::Semaphore::new(1),
+        llaves: Default::default(),
     });
     Router::new()
         .merge(conector::rutas(carpetas.clone()))
@@ -108,6 +111,7 @@ pub fn app(raiz: PathBuf, interfaz: Interfaz, identidad: Identidad) -> Router {
         .route("/{materia}/api/preguntas", axum::routing::put(editar))
         .route("/{materia}/api/notas", get(leer_notas).post(anotar))
         .route("/{materia}/api/pdfs", get(subida::sueltos))
+        .route("/{materia}/api/llave", axum::routing::post(llave::crear))
         .route("/{materia}/api/ronda", get(leer_ronda).put(guardar_ronda))
         .route(
             "/{materia}/paginas/{archivo}",

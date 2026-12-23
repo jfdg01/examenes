@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Claude from "./Claude.svelte";
   import Fuera from "./Fuera.svelte";
   import Pdfs from "./Pdfs.svelte";
   import Pomodoro from "./Pomodoro.svelte";
@@ -154,6 +155,7 @@
           </fieldset>
           {#if progreso?.dias.some((d) => d.respuestas) || progreso?.flojos.length}<Progreso {progreso} />{/if}
         {/if}
+        <Claude />
         <Pdfs />
       {/if}
       {#if error}<p class="my-3 text-aviso">{error}</p>{/if}
