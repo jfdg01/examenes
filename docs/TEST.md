@@ -42,6 +42,7 @@ Las reglas siguen la revisión de Haladyna, Downing y Rodriguez (2002) y la guí
 6. **El enunciado es afirmativo**, y pregunta qué es, qué hace o por qué.
 7. **Cada opción lleva su explicación.** La de la correcta dice el mecanismo o la razón que la hace cierta, sin repetir el enunciado ni la correcta. La de un distractor nombra su matiz.
 8. **Un concepto de sigla tiene una sola pregunta:** el enunciado da la sigla y pide su significado, con 2 desarrollos plausibles como distractores.
+9. **El código va en un bloque** entre dos líneas ` ``` `, en el enunciado, en una opción o en una explicación. Una pregunta de qué imprime o de si compila sale de un programa que el creador compila y corre antes, con el `rustc` de `rust-toolchain.toml` si es Rust. Un bloque ocupa varias líneas, y el borrador no lo admite: la pregunta se escribe por el conector o en `preguntas.json`.
 
 Una pregunta que pasa a preguntar otra idea lleva un `id` nuevo. Una pregunta que cambia de forma o de distractores conserva su `id`, como en una edición a mano del JSON.
 
