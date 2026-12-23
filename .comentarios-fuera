@@ -2,3 +2,4 @@ app/servidor/tests/datos/clave.pem
 despliegue/52estudio-cloudflared
 despliegue/copia/destinos
 despliegue/copia/versiones
+app/interfaz/public/assets/icono.svg

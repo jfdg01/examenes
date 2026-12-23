@@ -805,6 +805,9 @@ async function abrirSinServidor() {
   const page = await contexto.newPage();
   await page.goto("http://127.0.0.1:8691/");
   await page.waitForFunction(() => navigator.serviceWorker.controller);
+  const chrome = await contexto.newCDPSession(page);
+  const { installabilityErrors } = await chrome.send("Page.getInstallabilityErrors");
+  assert.deepEqual(installabilityErrors.map((e) => e.errorId).filter((e) => e !== "in-incognito"), [], "el móvil puede instalar la app");
   await page.locator(".materia[href='/avion/']").click();
   await page.getByText(/^Tipo test \(/).click();
   await page.waitForFunction(async () => (await (await caches.open("datos")).keys()).some((r) => r.url.includes("/paginas/")));
