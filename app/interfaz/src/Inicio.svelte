@@ -51,7 +51,20 @@
       {#if inicio}
         <h1 class="mt-2 mb-1 text-[24px] font-bold">{inicio.titulo}</h1>
         {#if inicio.estado === "BancoVacio"}
-          <p class="my-3 rounded-xl bg-tarjeta p-3.5">El banco no tiene preguntas</p>
+          <section class="my-3 rounded-xl bg-tarjeta p-3.5">
+            <p>El banco no tiene preguntas</p>
+            {#if inicio.temas.length}
+              <p class="mt-3 text-[14px] font-bold">PDFs del temario</p>
+              <ul class="text-[14px]">
+                {#each inicio.temas as tema (tema.pdf)}
+                  <li class="pdf-del-temario flex items-center gap-2.5 py-1.5">
+                    <span class="min-w-0 flex-1 font-semibold">{tema.nombre.replace(". ", ".\u00a0")}</span>
+                    <Fuera clase="text-[13px]" href="pdfs/{tema.pdf}">PDF</Fuera>
+                  </li>
+                {/each}
+              </ul>
+            {/if}
+          </section>
         {:else}
           {@const t = inicio.tarjeta}
           <div class="mt-3.5 flex h-5 overflow-hidden rounded-md">

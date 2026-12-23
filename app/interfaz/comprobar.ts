@@ -18,7 +18,7 @@ mkdirSync(raiz);
 const base = JSON.parse(readFileSync(join("prueba", "materia.json"), "utf8"));
 const mixtas = { ...base, examen: { ...base.examen, preguntas_desarrollo: 2, pesos: { test: 5, desarrollo: 5 } } };
 const conFecha = { ...base, examen: { ...base.examen, fecha: new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10) } };
-const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco", "sin-examen", "teclas", "repaso", "avion", "codigo", "subida"];
+const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco", "sin-examen", "teclas", "repaso", "avion", "codigo", "subida", "vacia"];
 const materiasMixtas = ["mixto-movil", "mixto-pc", "abandono"];
 const congeladas = ["movil", "pc"];
 for (const materia of [...materias, ...materiasMixtas]) {
@@ -494,6 +494,17 @@ async function conSubida() {
   await page.close();
 }
 
+async function conBancoVacio() {
+  for (const f of ["preguntas.json", "desarrollo.json"]) writeFileSync(join(raiz, "vacia", f), "[]");
+  const page = await navegador.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
+  await page.goto("http://127.0.0.1:8691/vacia/");
+  await page.getByText("El banco no tiene preguntas").waitFor();
+  const enlaces = await page.locator(".pdf-del-temario a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  assert.deepEqual(enlaces, Object.keys(base.pdfs).map((pdf) => `pdfs/${pdf}`), "un banco vacío enseña los PDFs del temario");
+  await page.screenshot({ path: "capturas/movil-vacia.png" });
+  await page.close();
+}
+
 async function conTeclas() {
   const page = await abrir("teclas", 1280, 800);
   const opciones = page.locator(".opcion");
@@ -867,6 +878,7 @@ try {
     conTeclas(),
     conCodigo(),
     conSubida(),
+    conBancoVacio(),
     conRepaso(),
     abandonarMixto(),
     enElMovil(),

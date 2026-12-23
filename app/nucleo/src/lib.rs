@@ -390,6 +390,7 @@ fn recorrer<'a>(
 pub enum Inicio {
     BancoVacio {
         titulo: String,
+        temas: Vec<TemaDelInicio>,
     },
     Listo {
         titulo: String,
@@ -456,9 +457,6 @@ pub enum Ronda {
 pub fn inicio(d: &Datos, seleccion: Option<&[Par]>, objetivo: f64, ahora: i64) -> Inicio {
     let Datos { materia, banco, conceptos, historial, .. } = d;
     let titulo = materia.titulo.clone();
-    if banco.is_empty() {
-        return Inicio::BancoVacio { titulo };
-    }
     let estado = estados(banco, historial);
     let sabe = |q: &&Pregunta| estado.get(q.id.as_str()).is_some_and(|e| !e.vencida(ahora, materia.retencion));
     let paginas = Paginas::new(materia, conceptos);
@@ -483,6 +481,9 @@ pub fn inicio(d: &Datos, seleccion: Option<&[Par]>, objetivo: f64, ahora: i64) -
                 .collect(),
         })
         .collect();
+    if banco.is_empty() {
+        return Inicio::BancoVacio { titulo, temas };
+    }
     let con = temas.iter().filter(|t| t.apartados.iter().any(|a| a.marcado)).count();
     let parte = temas
         .iter()
@@ -1239,7 +1240,15 @@ pub(crate) mod tests {
         let materia = Materia { titulo: "LN".into(), ..LN };
         let Inicio::Listo { titulo, sesion, simulacro, .. } = inicio_de(&materia, &banco, &[], &[], None) else { panic!() };
         assert_eq!((titulo.as_str(), sesion, simulacro), ("LN", 2, Some(3)));
-        assert_eq!(inicio_de(&materia, &[], &[], &[], None), Inicio::BancoVacio { titulo: "LN".into() });
+    }
+
+    #[test]
+    fn el_inicio_de_un_banco_vacio_da_los_pdfs_del_temario() {
+        let tema = Tema { nombre: "1. Uno".into(), apartados: vec!["a".into()] };
+        let materia = Materia { titulo: "LN".into(), pdfs: [("uno.pdf".into(), tema)].into(), ..LN };
+        let Inicio::BancoVacio { titulo, temas } = inicio_de(&materia, &[], &[], &[], None) else { panic!() };
+        let pdfs: Vec<_> = temas.iter().map(|t| (t.pdf.as_str(), t.nombre.as_str())).collect();
+        assert_eq!((titulo.as_str(), pdfs), ("LN", vec![("uno.pdf", "1. Uno")]));
     }
 
     fn par(pdf: &str, apartado: &str) -> Par {
