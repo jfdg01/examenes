@@ -26,7 +26,7 @@ pub(crate) struct Trozo {
     total: u64,
 }
 
-fn no_vale(estado: StatusCode, texto: &'static str) -> Result<Response, Fallo> {
+fn no_vale(estado: StatusCode, texto: impl IntoResponse) -> Result<Response, Fallo> {
     Ok((estado, texto).into_response())
 }
 
@@ -75,10 +75,42 @@ pub(crate) async fn subir(
         borrar(&taller).await?;
         return no_vale(StatusCode::UNPROCESSABLE_ENTITY, "No es un PDF, o pide una contraseña");
     };
+    if let Some(igual) = el_mismo(&carpetas, &carpeta, &taller).await? {
+        borrar(&taller).await?;
+        return no_vale(StatusCode::CONFLICT, format!("La materia ya tiene este PDF, con el nombre {igual}"));
+    }
     carpetas.subidas.lock().unwrap().insert(taller.clone(), Subida { paginas, fallo: false });
     drop(cerrojo);
     tokio::spawn(procesar(carpetas, dir, materia, taller));
     Ok(StatusCode::ACCEPTED.into_response())
+}
+
+async fn el_mismo(carpetas: &Carpetas, materia: &std::path::Path, taller: &std::path::Path) -> Result<Option<String>, Fallo> {
+    let dentro = |taller: &std::path::Path| Some(taller.join("pdfs").join(taller.file_name()?));
+    let nuevo = dentro(taller);
+    let talleres = materia.join(".subidas");
+    let mut otros: Vec<PathBuf> =
+        carpetas.subidas.lock().unwrap().keys().filter(|t| t.starts_with(&talleres)).filter_map(|t| dentro(t)).collect();
+    let pdfs = materia.join("pdfs");
+    tokio::task::spawn_blocking(move || {
+        let Some(nuevo) = nuevo else { return Ok(None) };
+        otros.extend(std::fs::read_dir(pdfs).into_iter().flatten().flatten().map(|e| e.path()));
+        let largo = std::fs::metadata(&nuevo)?.len();
+        otros.retain(|otro| std::fs::metadata(otro).is_ok_and(|m| m.is_file() && m.len() == largo));
+        if otros.is_empty() {
+            return Ok(None);
+        }
+        let bytes = std::fs::read(&nuevo)?;
+        for otro in otros {
+            if std::fs::read(&otro)? == bytes {
+                return Ok(otro.file_name().map(|n| n.to_string_lossy().into_owned()));
+            }
+        }
+        Ok(None)
+    })
+    .await
+    .map_err(error_interno)?
+    .map_err(|e: std::io::Error| error_interno(e))
 }
 
 async fn anadir(pdf: &std::path::Path, bytes: &[u8]) -> Result<(), Fallo> {

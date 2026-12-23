@@ -758,4 +758,12 @@ async fn un_pdf_sube_a_trozos_y_sale_con_sus_paginas() {
     assert!(materia.join("texto/Teoría.txt").is_file());
     assert_eq!(fs::read_dir(materia.join(".subidas")).unwrap().count(), 0);
     assert_eq!(subir("Teor%C3%ADa.pdf", 0, total, &pdf).await, 409);
+
+    let copia = cliente.put(format!("{url}/ln/pdfs/copia.pdf?desde=0&total={total}")).body(pdf.clone()).send().await.unwrap();
+    assert_eq!(copia.status(), 409);
+    assert_eq!(copia.text().await.unwrap(), "La materia ya tiene este PDF, con el nombre Teoría.pdf");
+    let mut otro = pdf.clone();
+    otro.push(b'\n');
+    assert_eq!(subir("otro.pdf", 0, otro.len(), &otro).await, 202);
+    assert_eq!(subir("copia.pdf", 0, otro.len(), &otro).await, 409);
 }

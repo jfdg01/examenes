@@ -401,6 +401,8 @@ pub fn informe(carpeta: &Path) -> Result<bool, String> {
     Ok(errores.is_empty())
 }
 
+const PAGINAS_A_LA_VEZ: u32 = 4;
+
 pub fn sacar(carpeta: &Path) -> Result<(), String> {
     let destino = carpeta.join("paginas");
     let textos = carpeta.join("texto");
@@ -421,34 +423,50 @@ pub fn sacar(carpeta: &Path) -> Result<(), String> {
                 return Err(format!("pdftotext falla en {}", pdf.display()));
             }
         }
-        for pagina in 1..=paginas(&pdf)? {
-            let nombre = destino.join(format!("{base}-{pagina}"));
-            if nombre.with_added_extension("webp").exists() {
-                continue;
-            }
-            let n = pagina.to_string();
-            let estado = Command::new("pdftoppm")
-                .args(["-png", "-r", "200", "-f", &n, "-l", &n, "-singlefile"])
-                .arg(&pdf)
-                .arg(&nombre)
-                .status()
-                .map_err(|e| format!("pdftoppm: {e}"))?;
-            if !estado.success() {
-                return Err(format!("pdftoppm falla en la página {pagina} de {}", pdf.display()));
-            }
-            let png = nombre.with_added_extension("png");
-            let estado = Command::new("ffmpeg")
-                .args(["-v", "error", "-y", "-i"])
-                .arg(&png)
-                .args(["-c:v", "libwebp", "-quality", "60"])
-                .arg(nombre.with_added_extension("webp"))
-                .status()
-                .map_err(|e| format!("ffmpeg: {e}"))?;
-            fs::remove_file(&png).map_err(|e| format!("{}: {e}", png.display()))?;
-            if !estado.success() {
-                return Err(format!("ffmpeg falla en la página {pagina} de {}", pdf.display()));
-            }
-        }
+        let total = paginas(&pdf)?;
+        std::thread::scope(|hilos| {
+            let hilos: Vec<_> = (1..=PAGINAS_A_LA_VEZ)
+                .map(|desde| {
+                    let (pdf, destino, base) = (&pdf, &destino, &base);
+                    hilos.spawn(move || {
+                        (desde..=total)
+                            .step_by(PAGINAS_A_LA_VEZ as usize)
+                            .try_for_each(|pagina| sacar_pagina(pdf, pagina, &destino.join(format!("{base}-{pagina}"))))
+                    })
+                })
+                .collect();
+            hilos.into_iter().try_for_each(|hilo| hilo.join().unwrap())
+        })?;
+    }
+    Ok(())
+}
+
+fn sacar_pagina(pdf: &Path, pagina: u32, nombre: &Path) -> Result<(), String> {
+    let webp = nombre.with_added_extension("webp");
+    if webp.exists() {
+        return Ok(());
+    }
+    let n = pagina.to_string();
+    let estado = Command::new("pdftoppm")
+        .args(["-r", "200", "-f", &n, "-l", &n, "-singlefile"])
+        .arg(pdf)
+        .arg(nombre)
+        .status()
+        .map_err(|e| format!("pdftoppm: {e}"))?;
+    if !estado.success() {
+        return Err(format!("pdftoppm falla en la página {pagina} de {}", pdf.display()));
+    }
+    let ppm = nombre.with_added_extension("ppm");
+    let estado = Command::new("ffmpeg")
+        .args(["-nostdin", "-v", "error", "-y", "-i"])
+        .arg(&ppm)
+        .args(["-c:v", "libwebp", "-quality", "60"])
+        .arg(webp)
+        .status()
+        .map_err(|e| format!("ffmpeg: {e}"))?;
+    fs::remove_file(&ppm).map_err(|e| format!("{}: {e}", ppm.display()))?;
+    if !estado.success() {
+        return Err(format!("ffmpeg falla en la página {pagina} de {}", pdf.display()));
     }
     Ok(())
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, type Page } from "playwright";
@@ -475,14 +475,17 @@ async function conCodigo() {
 async function conSubida() {
   const page = await navegador.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
   await page.goto("http://127.0.0.1:8691/subida/");
-  const bueno = readFileSync(join("prueba", "pdfs", readdirSync(join("prueba", "pdfs"))[0]));
+  const repetido = readFileSync(join("prueba", "pdfs", "1_Legislacion.pdf"));
+  const bueno = Buffer.concat([repetido, Buffer.from("\n")]);
   const grande = Buffer.concat([bueno, Buffer.alloc(21 * 2 ** 20, "\n")]);
   await page.locator(".pdfs input").setInputFiles([
     { name: "Apuntes nuevos.PDF", mimeType: "application/pdf", buffer: bueno },
     { name: "falso.pdf", mimeType: "application/pdf", buffer: Buffer.from("hola") },
     { name: "a trozos.pdf", mimeType: "application/pdf", buffer: grande },
+    { name: "otra vez.pdf", mimeType: "application/pdf", buffer: repetido },
   ]);
   await page.getByText("falso.pdf: No es un PDF, o pide una contraseña").waitFor();
+  await page.getByText("otra vez.pdf: La materia ya tiene este PDF, con el nombre 1_Legislacion.pdf").waitFor();
   await page.locator(".suelto", { hasText: "Apuntes nuevos.pdf" }).getByText("Pide a Claude que lo añada al temario").waitFor();
   await page.locator(".suelto", { hasText: "a trozos.pdf" }).getByText("Pide a Claude que lo añada al temario").waitFor();
   assert.equal(readFileSync(join(raiz, "subida", "pdfs", "a trozos.pdf")).length, grande.length, "un PDF de 2 trozos llega entero");
