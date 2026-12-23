@@ -14,6 +14,7 @@ use tower_http::compression::CompressionLayer;
 mod acceso;
 mod conector;
 mod escritura;
+mod subida;
 
 pub use acceso::{Access, leer_estudiantes};
 
@@ -29,6 +30,8 @@ struct Carpetas {
     interfaz: Interfaz,
     identidad: Identidad,
     cerrojos: std::sync::Mutex<HashMap<PathBuf, Arc<tokio::sync::Mutex<()>>>>,
+    subidas: std::sync::Mutex<HashMap<PathBuf, subida::Subida>>,
+    turno: tokio::sync::Semaphore,
 }
 
 enum Fallo {
@@ -84,7 +87,14 @@ pub fn app(raiz: PathBuf, interfaz: Interfaz, identidad: Identidad) -> Router {
     if let Identidad::Fija(nombre) = &identidad {
         assert!(un_nombre(nombre), "`{nombre}` no es un nombre de carpeta");
     }
-    let carpetas = Arc::new(Carpetas { raiz, interfaz, identidad, cerrojos: Default::default() });
+    let carpetas = Arc::new(Carpetas {
+        raiz,
+        interfaz,
+        identidad,
+        cerrojos: Default::default(),
+        subidas: Default::default(),
+        turno: tokio::sync::Semaphore::new(1),
+    });
     Router::new()
         .merge(conector::rutas(carpetas.clone()))
         .route("/salud", get(|| async { "ok" }))
@@ -97,6 +107,7 @@ pub fn app(raiz: PathBuf, interfaz: Interfaz, identidad: Identidad) -> Router {
         .route("/{materia}/api/desarrollo", axum::routing::post(desarrollar))
         .route("/{materia}/api/preguntas", axum::routing::put(editar))
         .route("/{materia}/api/notas", get(leer_notas).post(anotar))
+        .route("/{materia}/api/pdfs", get(subida::sueltos))
         .route("/{materia}/api/ronda", get(leer_ronda).put(guardar_ronda))
         .route(
             "/{materia}/paginas/{archivo}",
@@ -104,7 +115,9 @@ pub fn app(raiz: PathBuf, interfaz: Interfaz, identidad: Identidad) -> Router {
         )
         .route(
             "/{materia}/pdfs/{archivo}",
-            get(|e: Estudiante, Path((materia, archivo))| servir(e, materia, "pdfs", archivo, "application/pdf")),
+            get(|e: Estudiante, Path((materia, archivo))| servir(e, materia, "pdfs", archivo, "application/pdf"))
+                .put(subida::subir)
+                .layer(axum::extract::DefaultBodyLimit::max(subida::TROZO)),
         )
         .route("/assets/{*ruta}", get(asset))
         .route("/sw.js", get(service_worker))

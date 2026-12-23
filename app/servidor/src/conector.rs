@@ -33,7 +33,7 @@ Una materia tiene un temario y un banco. El temario son los PDFs y sus apartados
 - desarrollo: preguntas que juntan de 4 a 8 conceptos.
 
 Para generar un apartado:
-1. Llama a leer_materia. Da los apartados, sus cuentas y las páginas de cada PDF. Una materia nueva empieza con crear_materia, y sus apartados los pone guardar_temario.
+1. Llama a leer_materia. Da los apartados, sus cuentas y las páginas de cada PDF. Una materia nueva empieza con crear_materia. El estudiante sube sus PDFs en la página de la materia, y guardar_temario pone los apartados de cada PDF.
 2. Llama a leer_guia con el tipo, antes de escribir el primer elemento de ese tipo. La guía manda sobre tu forma habitual de escribir preguntas.
 3. Lee cada página del apartado con leer_texto. Mira con ver_pagina las páginas con un diagrama, una tabla o poco texto.
 4. Escribe primero los conceptos, y marca con guardar_temario la razón de cada página sin concepto. Después escribe el test, y al final el desarrollo.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, type Page } from "playwright";
@@ -18,7 +18,7 @@ mkdirSync(raiz);
 const base = JSON.parse(readFileSync(join("prueba", "materia.json"), "utf8"));
 const mixtas = { ...base, examen: { ...base.examen, preguntas_desarrollo: 2, pesos: { test: 5, desarrollo: 5 } } };
 const conFecha = { ...base, examen: { ...base.examen, fecha: new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10) } };
-const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco", "sin-examen", "teclas", "repaso", "avion", "codigo"];
+const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco", "sin-examen", "teclas", "repaso", "avion", "codigo", "subida"];
 const materiasMixtas = ["mixto-movil", "mixto-pc", "abandono"];
 const congeladas = ["movil", "pc"];
 for (const materia of [...materias, ...materiasMixtas]) {
@@ -461,6 +461,25 @@ async function conCodigo() {
   await page.close();
 }
 
+async function conSubida() {
+  const page = await navegador.newPage({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
+  await page.goto("http://127.0.0.1:8691/subida/");
+  const bueno = readFileSync(join("prueba", "pdfs", readdirSync(join("prueba", "pdfs"))[0]));
+  const grande = Buffer.concat([bueno, Buffer.alloc(21 * 2 ** 20, "\n")]);
+  await page.locator(".pdfs input").setInputFiles([
+    { name: "Apuntes nuevos.PDF", mimeType: "application/pdf", buffer: bueno },
+    { name: "falso.pdf", mimeType: "application/pdf", buffer: Buffer.from("hola") },
+    { name: "a trozos.pdf", mimeType: "application/pdf", buffer: grande },
+  ]);
+  await page.getByText("falso.pdf: No es un PDF, o pide una contraseña").waitFor();
+  await page.locator(".suelto", { hasText: "Apuntes nuevos.pdf" }).getByText("Pide a Claude que lo añada al temario").waitFor();
+  await page.locator(".suelto", { hasText: "a trozos.pdf" }).getByText("Pide a Claude que lo añada al temario").waitFor();
+  assert.equal(readFileSync(join(raiz, "subida", "pdfs", "a trozos.pdf")).length, grande.length, "un PDF de 2 trozos llega entero");
+  await page.locator(".pdfs").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "capturas/movil-subida.png" });
+  await page.close();
+}
+
 async function conTeclas() {
   const page = await abrir("teclas", 1280, 800);
   const opciones = page.locator(".opcion");
@@ -830,6 +849,7 @@ try {
     sinExamen(),
     conTeclas(),
     conCodigo(),
+    conSubida(),
     conRepaso(),
     abandonarMixto(),
     enElMovil(),

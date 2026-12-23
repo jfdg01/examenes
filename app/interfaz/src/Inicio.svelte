@@ -1,5 +1,6 @@
 <script lang="ts">
   import Fuera from "./Fuera.svelte";
+  import Pdfs from "./Pdfs.svelte";
   import Pomodoro from "./Pomodoro.svelte";
   import type { CifraDeDesarrollo, Inicio, Par, TemaDelInicio } from "./nucleo/nucleo.js";
 
@@ -151,6 +152,7 @@
             {/each}
           </fieldset>
         {/if}
+        <Pdfs />
       {/if}
       {#if error}<p class="my-3 text-aviso">{error}</p>{/if}
     </div>

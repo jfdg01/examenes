@@ -699,3 +699,47 @@ async fn un_estudiante_no_llega_a_la_materia_de_otro() {
     }
     assert_eq!(reqwest::get(format!("{url}/api/materias")).await.unwrap().json::<Value>().await.unwrap(), json!([]));
 }
+
+#[tokio::test]
+async fn un_pdf_sube_a_trozos_y_sale_con_sus_paginas() {
+    let raiz = Raiz::new();
+    crear_materia(raiz.path(), "ln", "LN", None);
+    let url = arrancar(raiz.path()).await;
+    let cliente = reqwest::Client::new();
+    let pdf = fs::read("tests/datos/prueba/pdfs/1_Redes.pdf").unwrap();
+    let total = pdf.len();
+    let subir = |nombre: &str, desde: usize, total: usize, trozo: &[u8]| {
+        let peticion = cliente.put(format!("{url}/ln/pdfs/{nombre}?desde={desde}&total={total}")).body(trozo.to_vec());
+        async move { peticion.send().await.unwrap().status().as_u16() }
+    };
+    let sueltos = || async { reqwest::get(format!("{url}/ln/api/pdfs")).await.unwrap().json::<Value>().await.unwrap() };
+
+    assert_eq!(subir("a%23b.pdf", 0, total, &pdf).await, 400);
+    assert_eq!(subir("..%2Fa.pdf", 0, total, &pdf).await, 400);
+    assert_eq!(subir("a.txt", 0, total, &pdf).await, 400);
+    assert_eq!(subir("a.pdf", 0, 201 << 20, &pdf).await, 413);
+    assert_eq!(subir("a.pdf", 0, 5, b"%PDF-").await, 422);
+
+    let (uno, dos) = pdf.split_at(total / 2);
+    assert_eq!(subir("Teori%CC%81a.pdf", 0, total, uno).await, 204);
+    assert_eq!(subir("Teori%CC%81a.pdf", 5, total, dos).await, 409);
+    assert_eq!(sueltos().await, json!([]));
+    assert_eq!(subir("Teori%CC%81a.pdf", uno.len(), total, dos).await, 202);
+    let mut lista = sueltos().await;
+    for _ in 0..600 {
+        if lista[0]["estado"]["tipo"] != "Procesando" {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        lista = sueltos().await;
+    }
+    assert_eq!(lista, json!([{ "nombre": "Teoría.pdf", "estado": { "tipo": "Listo" } }]));
+    let materia = raiz.path().join("ln");
+    assert_eq!(fs::read(materia.join("pdfs/Teoría.pdf")).unwrap(), pdf);
+    for pagina in 1..=3 {
+        assert!(materia.join(format!("paginas/Teoría-{pagina}.webp")).is_file());
+    }
+    assert!(materia.join("texto/Teoría.txt").is_file());
+    assert_eq!(fs::read_dir(materia.join(".subidas")).unwrap().count(), 0);
+    assert_eq!(subir("Teor%C3%ADa.pdf", 0, total, &pdf).await, 409);
+}

@@ -14,7 +14,7 @@ echo "deb [signed-by=/etc/apt/keyrings/cloudflare.gpg] https://pkg.cloudflare.co
 echo "deb [signed-by=/etc/apt/keyrings/githubcli.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list
 install -m 644 "$here/52estudio-cloudflared" /etc/apt/apt.conf.d/
 apt-get update -q
-apt-get install -yq cloudflared gh jq curl bzip2 poppler-utils
+apt-get install -yq cloudflared gh jq curl bzip2 ffmpeg poppler-utils
 . "$here/copia/binarios.sh"
 instalar_restic
 

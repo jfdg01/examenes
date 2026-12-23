@@ -119,6 +119,20 @@ pub struct MateriaDeLaLista {
     pub titulo: String,
 }
 
+#[derive(Serialize, Tsify)]
+pub struct PdfSuelto {
+    pub nombre: String,
+    pub estado: EstadoDelPdf,
+}
+
+#[derive(Serialize, Tsify)]
+#[serde(tag = "tipo")]
+pub enum EstadoDelPdf {
+    Procesando { hechas: u32, paginas: u32 },
+    Listo,
+    Fallo,
+}
+
 #[derive(Deserialize, Serialize, Tsify, Clone, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Pregunta {
