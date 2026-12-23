@@ -18,7 +18,7 @@ mkdirSync(raiz);
 const base = JSON.parse(readFileSync(join("prueba", "materia.json"), "utf8"));
 const mixtas = { ...base, examen: { ...base.examen, preguntas_desarrollo: 2, pesos: { test: 5, desarrollo: 5 } } };
 const conFecha = { ...base, examen: { ...base.examen, fecha: new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10) } };
-const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco", "sin-examen", "teclas", "repaso", "avion"];
+const materias = ["movil", "pc", "lista-movil", "lista-pc", "desarrollo-movil", "desarrollo-pc", "red", "red-desarrollo", "ronda", "blanco", "sin-examen", "teclas", "repaso", "avion", "codigo"];
 const materiasMixtas = ["mixto-movil", "mixto-pc", "abandono"];
 const congeladas = ["movil", "pc"];
 for (const materia of [...materias, ...materiasMixtas]) {
@@ -443,6 +443,24 @@ async function conRepaso() {
   await page.close();
 }
 
+async function conCodigo() {
+  const programa = "fn main() {\n    let s = String::from(\"hola\");\n    println!(\"{s}, un texto largo que no cabe en el móvil\");\n}";
+  const ruta = join(raiz, "codigo", "preguntas.json");
+  const conPrograma = JSON.parse(readFileSync(ruta, "utf8")).map((q: { correcta: object }) => ({
+    ...q,
+    pregunta: `¿Qué imprime este programa?\n\`\`\`rust\n${programa}\n\`\`\``,
+    correcta: { ...q.correcta, texto: "```\nhola\n  mundo\n```" },
+  }));
+  writeFileSync(ruta, JSON.stringify(conPrograma));
+  const page = await abrir("codigo", 390, 844);
+  assert.equal(await page.locator("p > .codigo").textContent(), programa, "el bloque conserva las líneas y la sangría, sin el lenguaje");
+  await page.locator(".opcion .codigo").click();
+  assert.equal(await page.locator(".icono").count(), 1, "un clic en el código de una opción contesta");
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "una línea larga no ensancha la página");
+  await page.screenshot({ path: "capturas/movil-codigo.png" });
+  await page.close();
+}
+
 async function conTeclas() {
   const page = await abrir("teclas", 1280, 800);
   const opciones = page.locator(".opcion");
@@ -811,6 +829,7 @@ try {
     sinSaber(),
     sinExamen(),
     conTeclas(),
+    conCodigo(),
     conRepaso(),
     abandonarMixto(),
     enElMovil(),

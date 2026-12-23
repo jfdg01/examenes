@@ -1,6 +1,7 @@
 <script lang="ts" module>
   import type { Correccion, Edicion, PreguntaDeSesion } from "./nucleo/nucleo.js";
   import Pomodoro from "./Pomodoro.svelte";
+  import Texto from "./Texto.svelte";
 
   const OJO_CERRADO = "M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2";
 
@@ -220,7 +221,7 @@
       {#if enBlanco}<p class="m-0 mb-3 text-[12px] text-aviso">Ningún texto va en blanco.</p>{/if}
       {#if errorDeLaEdicion}<p class="m-0 mb-3 text-[12px] whitespace-pre-line text-aviso">{errorDeLaEdicion}</p>{/if}
     {:else}
-    <p class="mt-1 mb-3.5 text-[16px]/[1.4] font-semibold pc:mt-1.5 pc:mb-[18px] pc:text-[19px]/[1.5]">{q.pregunta}</p>
+    <p class="mt-1 mb-3.5 text-[16px]/[1.4] font-semibold pc:mt-1.5 pc:mb-[18px] pc:text-[19px]/[1.5]"><Texto texto={q.pregunta} /></p>
     {#if tapadas}
       <button
         class="mb-2 w-full cursor-pointer rounded-[10px] border-2 border-linea bg-tarjeta px-3 py-10 text-[14px] pc:mb-2.5 pc:rounded-xl pc:text-[15px]"
@@ -251,8 +252,8 @@
           class="flex-1 cursor-pointer px-3 py-[11px] text-left text-[13.5px] disabled:cursor-default pc:p-3.5 pc:text-[15px]"
           disabled={fija}
           onclick={() => oncontestar(k)}
-          >{opcion.texto}{#if explicada}<span class="explicacion block" transition:slide={{ duration: pc.current ? despliegue : 0 }}
-              ><span class="mt-2 block border-t border-linea pt-2 text-[12.5px] text-tenue pc:text-[13.5px]">{opcion.explicacion}</span></span
+          ><Texto texto={opcion.texto} />{#if explicada}<span class="explicacion block" transition:slide={{ duration: pc.current ? despliegue : 0 }}
+              ><span class="mt-2 block border-t border-linea pt-2 text-[12.5px] text-tenue pc:text-[13.5px]"><Texto texto={opcion.explicacion} /></span></span
             >{/if}</button
         >
         {#if !fija}

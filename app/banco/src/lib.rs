@@ -106,6 +106,10 @@ pub fn comprobar(preguntas: &[Pregunta], conceptos: Option<&[Concepto]>, materia
         if std::iter::once(&p.correcta).chain(&p.distractores).any(|o| o.texto.trim().is_empty()) {
             errores.push(format!("{id}: una opción va en blanco"));
         }
+        let mut textos = std::iter::once(&p.correcta).chain(&p.distractores).flat_map(|o| [&o.texto, &o.explicacion]);
+        if textos.any(|t| sin_cerrar(t)) || sin_cerrar(&p.pregunta) {
+            errores.push(format!("{id}: un bloque de código no se cierra con ```"));
+        }
         if p.distractores.len() != distractores {
             errores.push(format!("{id}: {} distractores, y no {distractores}", p.distractores.len()));
         }
@@ -139,6 +143,10 @@ pub fn comprobar(preguntas: &[Pregunta], conceptos: Option<&[Concepto]>, materia
         errores.extend(cuentas(preguntas, conceptos).mal);
     }
     errores
+}
+
+fn sin_cerrar(texto: &str) -> bool {
+    texto.matches("```").count() % 2 == 1
 }
 
 pub struct Cuentas {
@@ -1507,6 +1515,17 @@ DPD es el Delegado de Protección de Datos.
         let mut p = pregunta("rgpd-001");
         p.distractores[1].texto = String::new();
         un_error(&con_pareja(p), "una opción va en blanco");
+    }
+
+    #[test]
+    fn un_bloque_de_codigo_sin_cerrar_es_un_error() {
+        let mut p = pregunta("rgpd-001");
+        p.pregunta = "¿Qué imprime?\n```rust\nfn main() {}\n```".into();
+        let (dir, materia) = carpeta();
+        let bien = comprobar(&con_pareja(p.clone()), Some(&base()), &materia, &paginas_de(&materia, dir.path()));
+        assert_eq!(bien, Vec::<String>::new());
+        p.distractores[0].texto = "```\n1".into();
+        un_error(&con_pareja(p), "un bloque de código no se cierra con ```");
     }
 
     #[test]
